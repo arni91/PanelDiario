@@ -11,9 +11,9 @@ Widget de escritorio para Windows: una píldora con el tiempo que, al hacer clic
 - Ejecutar: `uv run python -m panel_diario [--consola] [--demo] [--asistente]` · Instalar o reiniciar: `instalar.bat` (`/silencioso` sin pausas)
 - Privacidad: `uv run python scripts/revisar_privacidad.py` · Fuentes reales: `uv run python -m panel_diario.probar_fuentes`
 ## Convenciones
-- `main` protegida: rama por cambio (feat/, fix/, docs/…), Pull Request con CI en verde y squash. Conventional Commits en inglés, con el email noreply de GitHub.
+- `main` protegida: rama por cambio desde `main` (feat/, fix/, docs/…), juntadas en local en la `release/X.Y.Z` de su versión; un push y un Pull Request por versión, con CI en verde y merge commit (sin squash y sin borrar las ramas). Los cambios del propio CI, en un PR aparte. Conventional Commits en inglés, con el email noreply de GitHub.
 - Un módulo por responsabilidad, con cabecera de 1-3 líneas; type hints; comentarios del porqué. Nombres nuevos en inglés; comentarios y docs en castellano.
-- Cada cambio visible sube VERSION en `src/panel_diario/__init__.py`. Si cambia config.json o la arquitectura: README y docs/configuracion.md al día.
+- Versión `X.Y.Z` (VERSION en `src/panel_diario/__init__.py`, visible al pie del panel): sube una vez por versión, en su rama `release/X.Y.Z`; al fusionarla en `main`, etiqueta `vX.Y.Z` en ese commit. Si cambia config.json o la arquitectura: README y docs/configuracion.md al día.
 - Capturas solo con `--demo`, recortando cada ventana y revisándolas antes de guardarlas.
 ## Reglas de dominio / trampas conocidas
 - Una fuente caída nunca rompe el panel: lanza excepción y state.py conserva el último dato bueno (aviso en el pie). Sin su clave, devuelve `{"sin_clave"/"sin_url"/"sin_configurar": True}` y la interfaz la oculta.
@@ -31,7 +31,7 @@ Widget de escritorio para Windows: una píldora con el tiempo que, al hacer clic
 ## Memoria
 - Al empezar, lee `.privado/memoria.md` (fuera de git). Al terminar una tarea, actualízalo: estado, decisiones (con su porqué) y errores a evitar. Máximo ~50 líneas. Nunca datos sensibles.
 ## Límites
-- ✅ Siempre: tests, ruff, mypy y revisión de privacidad en verde antes de cada commit; subir VERSION si el cambio se ve.
+- ✅ Siempre: tests, ruff, mypy y revisión de privacidad en verde antes de cada commit; subir VERSION en la `release/X.Y.Z`.
 - ⚠️ Pregunta antes: dependencias nuevas, fuentes de datos nuevas, cambios en el formato de config.json o de cache.json.
 - 🚫 Nunca: datos personales en ficheros versionados; saltarse pre-commit; editar `CLAUDE.md` (solo importa `@AGENTS.md`); loguear `str(ex)` de una petición con secretos en la URL.
 ## Verificación
