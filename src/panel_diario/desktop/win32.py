@@ -218,6 +218,21 @@ def cambiar_ancho(
     return x
 
 
+def tamano_ventana(hwnd: int | None) -> tuple[int, int] | None:
+    """(ancho, alto) reales de la ventana en píxeles de pantalla, o None si no se sabe.
+
+    Con zoom en WebView2 no coinciden con los px de la página (ver docs/trampas.md).
+    """
+    if os.name != "nt" or not hwnd:
+        return None
+    from ctypes import wintypes
+
+    r = wintypes.RECT()
+    if not _user32().GetWindowRect(hwnd, ctypes.byref(r)):
+        return None
+    return r.right - r.left, r.bottom - r.top
+
+
 def dentro_de_pantalla(x: int, y: int, ancho: int, alto: int) -> list[int]:
     """Limita una posición para que la ventana no se salga del escritorio (todos los monitores)."""
     vx, vy, vw, vh = escritorio_virtual()

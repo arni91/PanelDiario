@@ -82,3 +82,18 @@ def test_el_ancho_de_la_vista_llega_a_windows(llamadas: list[tuple]) -> None:
     ficha._hwnd = 7
     ficha.ajustar_ancho(134, 107.2)
     assert ("vista", 107.2) in llamadas
+
+
+def test_al_arrastrar_no_se_sale_por_la_derecha_aunque_tenga_zoom(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Con zoom, la ventana real (186 px) es más ancha que el ancho de la página (150 px):
+    # el límite de la pantalla se calcula con el tamaño real, si no, sobresale un trozo.
+    monkeypatch.setattr(app, "tamano_ventana", lambda hwnd: (186, 40))
+    monkeypatch.setattr(app, "dentro_de_pantalla", lambda x, y, w, h: [min(x, 1920 - w), max(y, 0)])
+    movida: list[list[int]] = []
+    monkeypatch.setattr(app, "mover_hija", lambda hwnd, padre, pos: movida.append(pos))
+    ficha = _ficha()
+    ficha._hwnd, ficha.anclaje, ficha.ancho = 7, (7, 99), 150
+    ficha.mover_rel(5000, -50)
+    if ficha._guardar_tm:
+        ficha._guardar_tm.cancel()
+    assert movida == [[1920 - 186, 0]]

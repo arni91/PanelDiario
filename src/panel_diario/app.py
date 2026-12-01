@@ -50,6 +50,7 @@ from panel_diario.desktop.win32 import (
     poner_icono,
     redondear_esquinas,
     tamano_pantalla,
+    tamano_ventana,
     ya_en_marcha,
 )
 from panel_diario.sources import traduccion
@@ -303,7 +304,9 @@ class ApiFicha:
 
     def mover_rel(self, dx: float, dy: float) -> bool:
         """Arrastre: mueve la ficha dx, dy desde donde está y guarda la posición."""
-        nueva = dentro_de_pantalla(self.pos[0] + int(dx), self.pos[1] + int(dy), self.ancho, ALTO_FICHA)
+        # El límite va con el tamaño real: con zoom, la ventana es más ancha que `ancho` (px de página)
+        ancho, alto = tamano_ventana(self._hwnd) or (self.ancho, ALTO_FICHA)
+        nueva = dentro_de_pantalla(self.pos[0] + int(dx), self.pos[1] + int(dy), ancho, alto)
         try:
             if self.anclaje:  # hija del escritorio: la movemos con Win32 directamente
                 mover_hija(self.anclaje[0], self.anclaje[1], nueva)
