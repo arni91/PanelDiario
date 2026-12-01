@@ -2,3 +2,13 @@
 # Los .bat necesitan CRLF: cmd.exe puede fallar con goto y etiquetas si solo tienen LF.
 * text=auto eol=lf
 *.bat text eol=crlf
+
+# Binarios: nunca tocar su contenido. Un PDF generado es casi todo ASCII y git podría tomarlo
+# por texto, convertir sus saltos de línea y corromperlo al descargarlo en otro PC.
+*.pdf binary
+*.jpg binary
+*.jpeg binary
+*.png binary
+*.ico binary
+*.db binary
+*.xlsx binary

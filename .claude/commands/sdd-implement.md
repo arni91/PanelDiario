@@ -1,5 +1,5 @@
 ---
-description: SDD · Implementa UNA tarea, tests primero (uso - /sdd-implement 002-nombre T3)
+description: SDD · Implementa UNA tarea, tests primero (uso - /sdd-implement [área/]002-nombre T3)
 ---
 Implementa SOLO la tarea $1 de specs/$0/tasks.md, siguiendo specs/$0/plan.md,
 docs/constitution.md y la skill sdd.

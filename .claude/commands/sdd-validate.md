@@ -9,4 +9,4 @@ así verifícalos con el MCP de Chrome DevTools (incluida la vista móvil de 375
 
 Si algún RF no está cubierto o falla, dilo claramente. NO arregles nada todavía.
 Después comprueba los criterios de finalización y dame un veredicto:
-¿la spec está cumplida? Si lo está, propón el push y la PR, pero no los hagas sin mi OK.
+¿la spec está cumplida? Si lo está, propón juntarla en la `release/X.Y.Z` de su versión (push y PR solo con la release y con mi OK).
