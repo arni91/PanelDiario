@@ -1,5 +1,5 @@
 ---
-description: SDD · Entrevista y genera la spec (uso - /sdd-spec 002-nombre idea inicial)
+description: SDD · Entrevista y genera la spec (uso - /sdd-spec [área/]002-nombre idea inicial)
 ---
 NO escribas código en ningún momento. Lee docs/constitution.md y .privado/memoria.md, y usa la skill sdd.
 
