@@ -40,7 +40,6 @@ packages = ["src/panel_diario"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["scripts"]   # para los tests de scripts/revisar_privacidad.py
 
 [tool.ruff]
 line-length = 120
@@ -53,7 +52,6 @@ select = ["E", "W", "F", "I", "B", "UP", "BLE"]
 [tool.mypy]
 python_version = "3.12"
 files = ["src", "tests", "scripts"]
-mypy_path = "scripts"
 disallow_untyped_defs = true   # type hints obligatorios en todas las funciones
 warn_unused_ignores = true
 

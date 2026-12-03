@@ -25,7 +25,7 @@ jobs:
         run: uv sync --locked
       # Sin .privado/ (no está en git) solo busca formas de claves, no los términos personales
       - name: Revisión de privacidad
-        run: uv run python scripts/revisar_privacidad.py
+        run: uv run python scripts/check_privacy.py
       # Las skills viven en .agents/skills/ con copia idéntica en .claude/skills/: falla si se desincronizan.
       - name: Skills idénticas en las dos carpetas
         shell: bash

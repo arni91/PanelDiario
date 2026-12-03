@@ -9,7 +9,7 @@ Widget de escritorio para Windows: una píldora con el tiempo que, al hacer clic
 - Tests: `uv run python -m pytest` (red simulada, sin internet)
 - Lint, formato y tipos: `uv run python -m ruff check` · `uv run python -m ruff format` · `uv run python -m mypy`
 - Ejecutar: `uv run python -m panel_diario [--consola] [--demo] [--asistente]` · Instalar o reiniciar: `instalar.bat` (`/silencioso` sin pausas)
-- Privacidad: `uv run python scripts/revisar_privacidad.py` · Fuentes reales: `uv run python -m panel_diario.probar_fuentes`
+- Privacidad: `uv run python scripts/check_privacy.py` · Fuentes reales: `uv run python -m panel_diario.probar_fuentes`
 ## Convenciones
 - `main` protegida: rama por cambio desde `main` (feat/, fix/, docs/…), juntadas en local en la `release/X.Y.Z` de su versión; un push y un Pull Request por versión, con CI en verde y merge commit (sin squash y sin borrar las ramas). Los cambios del propio CI, en un PR aparte. Conventional Commits en inglés, con el email noreply de GitHub.
 - Un módulo por responsabilidad, con cabecera de 1-3 líneas; type hints; comentarios del porqué. Nombres nuevos en inglés; comentarios y docs en castellano.
