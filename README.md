@@ -119,9 +119,9 @@ uv run python -m ruff check && uv run python -m mypy
 uv run python scripts/check_privacy.py       # privacy check
 ```
 
-## Status and roadmap
+## Status
 
-Working daily on Windows 11: all sections above, the wizard and the tray. Planned: UV index, mobility (road traffic and commuter rail), wildfire risk and drought status in Catalonia.
+Complete and in maintenance: all sections above, the wizard and the tray work daily on Windows 11. Changes are limited to keeping data sources working when an upstream API or feed changes.
 
 ## License
 
