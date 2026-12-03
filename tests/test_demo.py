@@ -51,7 +51,21 @@ def test_labels_follow_today(datos: dict[str, Any]) -> None:
     assert s["agenda"]["eventos"][0] == s["agenda"]["eventos"][0] | {"dia": "Avui", "es_hoy": True}
     assert s["agenda"]["eventos"][2]["dia"] == "Demà"
     assert s["avisos"][0]["cuando"] == "fins demà 02:00"
-    assert s["borsa"]["indexs"][0]["hora"] == "17/03 18:10"
+    assert s["borsa"]["indexs"][0]["hora"] == "17/03 17:35"
+
+
+@pytest.mark.parametrize(
+    ("ahora", "cierre"),
+    [
+        (AHORA.replace(hour=2), "16/03 17:35"),  # de madrugada: el cierre de ayer
+        (datetime(2027, 3, 22, 9, 0, tzinfo=comun.TZ), "19/03 17:35"),  # lunes por la mañana: el viernes
+    ],
+)
+def test_market_time_is_the_last_close(monkeypatch: pytest.MonkeyPatch, ahora: datetime, cierre: str) -> None:
+    monkeypatch.setattr(comun, "ahora_local", lambda: ahora)
+    datos = demo.cargar(ahora)["secciones"]
+    assert datos["borsa"]["indexs"][0]["hora"] == cierre
+    assert datos["drawdown"]["hora"] == cierre
 
 
 def test_clear_hours_show_the_moon_only_at_night(monkeypatch: pytest.MonkeyPatch) -> None:
