@@ -18,62 +18,62 @@
     {
      "temp": 18,
      "lluvia": 0,
-     "icono": "⛅"
+     "codi": 2
     },
     {
      "temp": 19,
      "lluvia": 0,
-     "icono": "⛅"
+     "codi": 2
     },
     {
      "temp": 20,
      "lluvia": 10,
-     "icono": "☁️"
+     "codi": 3
     },
     {
      "temp": 20,
      "lluvia": 20,
-     "icono": "🌦️"
+     "codi": 61
     },
     {
      "temp": 21,
      "lluvia": 40,
-     "icono": "🌧️"
+     "codi": 63
     },
     {
      "temp": 20,
      "lluvia": 60,
-     "icono": "🌧️"
+     "codi": 63
     },
     {
      "temp": 19,
      "lluvia": 30,
-     "icono": "🌦️"
+     "codi": 61
     },
     {
      "temp": 18,
      "lluvia": 10,
-     "icono": "☁️"
+     "codi": 3
     },
     {
      "temp": 17,
      "lluvia": 0,
-     "icono": "🌙"
+     "codi": 1
     },
     {
      "temp": 16,
      "lluvia": 0,
-     "icono": "🌙"
+     "codi": 1
     },
     {
      "temp": 16,
      "lluvia": 0,
-     "icono": "🌙"
+     "codi": 1
     },
     {
      "temp": 15,
      "lluvia": 0,
-     "icono": "🌙"
+     "codi": 1
     }
    ],
    "dias": [

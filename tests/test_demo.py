@@ -46,11 +46,21 @@ def test_news_are_minutes_or_hours_old(datos: dict[str, Any]) -> None:
 def test_labels_follow_today(datos: dict[str, Any]) -> None:
     s = datos["secciones"]
     assert s["tiempo"]["horas"][0]["hora"] == "18h"
+    assert s["tiempo"]["horas"][9]["hora"] == "03h"
     assert [x["dia"] for x in s["tiempo"]["dias"][:3]] == ["Avui", "dj", "dv"]
     assert s["agenda"]["eventos"][0] == s["agenda"]["eventos"][0] | {"dia": "Avui", "es_hoy": True}
     assert s["agenda"]["eventos"][2]["dia"] == "Demà"
     assert s["avisos"][0]["cuando"] == "fins demà 02:00"
     assert s["borsa"]["indexs"][0]["hora"] == "17/03 18:10"
+
+
+def test_clear_hours_show_the_moon_only_at_night(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(comun, "ahora_local", lambda: AHORA)
+    for ahora, icono in ((AHORA.replace(hour=2), "🌤️"), (AHORA.replace(hour=12), "🌙")):
+        horas = demo.cargar(ahora)["secciones"]["tiempo"]["horas"]
+        # las horas despejadas (código 1) caen 8-10 h después de `ahora`: de día a las 10, de noche a las 20
+        claras = {h["icono"] for h in horas[8:11]}
+        assert claras == {icono}, (ahora, claras)
 
 
 def test_demo_refresh_never_calls_the_network(monkeypatch: pytest.MonkeyPatch) -> None:

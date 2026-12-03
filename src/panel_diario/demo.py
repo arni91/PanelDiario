@@ -12,7 +12,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 
-from panel_diario.sources import agenda, avisos, comun, plans
+from panel_diario.sources import agenda, avisos, comun, plans, tiempo
 
 DEMO = Path(__file__).resolve().parent / "demo.json"
 
@@ -25,9 +25,13 @@ def cargar(ahora: datetime, ruta: Path = DEMO) -> dict[str, Any]:
     s = d["secciones"]
     d["actualizado"] = ahora.strftime("%H:%M")
 
-    for i, h in enumerate(s["tiempo"]["horas"]):
-        h["hora"] = f"{(ahora + timedelta(hours=i)).hour}h"
-    for i, x in enumerate(s["tiempo"]["dias"]):
+    t = s["tiempo"]
+    for i, h in enumerate(t["horas"]):
+        hhmm = (ahora + timedelta(hours=i)).strftime("%H:%M")
+        h["hora"] = hhmm[:2] + "h"
+        # Código WMO y de día o de noche, como la fuente real: de madrugada, luna y no sol
+        h["icono"], _ = tiempo._wmo(h.pop("codi"), t["salida_sol"] <= hhmm < t["puesta_sol"])
+    for i, x in enumerate(t["dias"]):
         x["dia"] = "Avui" if i == 0 else comun.DIAS[(hoy + timedelta(days=i)).weekday()]
 
     for a in s["avisos"]:
