@@ -25,6 +25,7 @@ from logging.handlers import RotatingFileHandler
 import webview
 
 from panel_diario import VERSION
+from panel_diario import demo as demo_datos
 from panel_diario.config import (
     CONFIG,
     DATOS_DIR,
@@ -53,7 +54,7 @@ from panel_diario.desktop.win32 import (
     tamano_ventana,
     ya_en_marcha,
 )
-from panel_diario.sources import traduccion
+from panel_diario.sources import comun, traduccion
 from panel_diario.state import Estado, actualizar
 from panel_diario.wizard.asistente import ApiAsistente
 
@@ -91,9 +92,10 @@ def configurar_log(consola: bool) -> None:
 class Api:
     """Puente con el JavaScript del panel desplegado (ui/panel/index.html): datos, abrir enlaces, mostrar y ocultar."""
 
-    def __init__(self, estado: Estado, cfg: dict, icono_ref: dict) -> None:
+    def __init__(self, estado: Estado, cfg: dict, icono_ref: dict, demo: bool = False) -> None:
         """La ventana y la píldora se asignan después, en main(), cuando ya existen."""
         self._estado = estado
+        self._demo = demo  # en la demo no se sale a la red ni se toca la caché de verdad
         self._cfg = cfg
         self._icono_ref = icono_ref
         self._ventana: webview.Window | None = None
@@ -112,6 +114,10 @@ class Api:
         return d
 
     def refrescar(self) -> bool:
+        if self._demo:
+            self._repintar()  # los datos de la demo no se actualizan: actualizar() iría a internet
+            return True
+
         def tarea() -> None:
             actualizar(self._estado, self._cfg)
             refrescar_icono(self._estado, self._icono_ref)
@@ -418,14 +424,14 @@ def main() -> None:
     traduccion.configurar_pausa(DATOS_DIR / "traductor_pausa.json")
 
     if demo:
-        datos_demo = json.loads((PAQUETE / "demo.json").read_text(encoding="utf-8"))
+        datos_demo = demo_datos.cargar(comun.ahora_local())
         # Las pestañas de la demo sustituyen a las de config.json solo en memoria: así la
         # demostración (y sus capturas) no depende de la configuración personal.
         cfg["pestanas"] = datos_demo.pop("pestanas")
         estado.datos.update(datos_demo)
 
     icono_ref: dict = {}
-    api = Api(estado, cfg, icono_ref)
+    api = Api(estado, cfg, icono_ref, demo=demo)
     sw, sh = tamano_pantalla()
     api._alto = min(860, sh - 90)
 

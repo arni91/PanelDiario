@@ -1,0 +1,67 @@
+"""Datos de la demostración (--demo): demo.json con las fechas relativas al momento de arrancar.
+
+demo.json guarda desfases (en_dies, fa_min, fins_hores…) y aquí se convierten con los mismos
+formateadores que las fuentes reales: la demo no envejece (partidos siempre por venir, noticias de
+hace minutos) y no necesita red.
+"""
+
+from __future__ import annotations
+
+import json
+from datetime import datetime, timedelta
+from pathlib import Path
+from typing import Any
+
+from panel_diario.sources import agenda, avisos, comun, plans
+
+DEMO = Path(__file__).resolve().parent / "demo.json"
+
+
+def cargar(ahora: datetime, ruta: Path = DEMO) -> dict[str, Any]:
+    """Los datos de demo.json con todas las fechas calculadas a partir de `ahora` (con zona)."""
+    d: dict[str, Any] = json.loads(ruta.read_text(encoding="utf-8"))
+    hoy = ahora.date()
+    hora_mercado = lambda m: (ahora - timedelta(minutes=m)).strftime("%d/%m %H:%M")  # noqa: E731
+    s = d["secciones"]
+    d["actualizado"] = ahora.strftime("%H:%M")
+
+    for i, h in enumerate(s["tiempo"]["horas"]):
+        h["hora"] = f"{(ahora + timedelta(hours=i)).hour}h"
+    for i, x in enumerate(s["tiempo"]["dias"]):
+        x["dia"] = "Avui" if i == 0 else comun.DIAS[(hoy + timedelta(days=i)).weekday()]
+
+    for a in s["avisos"]:
+        fin = ahora.replace(minute=0, second=0, microsecond=0) + timedelta(hours=a.pop("fins_hores"))
+        a["cuando"] = "fins " + avisos._fmt_aviso(fin)
+
+    for e in s["agenda"]["eventos"]:
+        dia = hoy + timedelta(days=e.pop("en_dies"))
+        e["dia"], e["es_hoy"] = agenda._etiqueta_dia(dia, hoy), dia == hoy
+
+    for i in s["borsa"]["indexs"]:
+        i["hora"] = hora_mercado(i.pop("fa_min"))
+    s["drawdown"]["hora"] = hora_mercado(s["drawdown"].pop("fa_min"))
+
+    for eq in s["esports"]["equips"]:
+        for m in [*eq["proxims"], eq["ultim"]]:
+            h, mi = (int(p) for p in m["hora"].split(":"))
+            cuando = datetime.combine(hoy + timedelta(days=m.pop("en_dies")), datetime.min.time(), ahora.tzinfo)
+            cuando = cuando.replace(hour=h, minute=mi)
+            m["data"], m["ts"] = comun.dia_curt(cuando.date()), int(cuando.timestamp())
+    for k in ("f1", "motogp"):
+        pr = s["esports"][k]["proxim"]
+        pr["data"] = comun.dia_curt(hoy + timedelta(days=pr.pop("en_dies")))
+
+    for lista in (s["plans"]["per_a_tu"], s["plans"]["tot"]):
+        for x in lista:
+            if "fins_en_dies" in x:
+                x["quan"] = plans._when(hoy, hoy + timedelta(days=x.pop("fins_en_dies")), hoy)
+            else:
+                dia = hoy + timedelta(days=x.pop("en_dies"))
+                x["quan"] = plans._when(dia, dia, hoy)
+
+    for items in s["noticias"].values():
+        for n in items:
+            if "fa_min" in n:
+                n["ts"] = (ahora - timedelta(minutes=n.pop("fa_min"))).timestamp()
+    return d
