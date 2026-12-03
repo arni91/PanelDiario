@@ -9,8 +9,6 @@
    "sensacion": 17,
    "viento": 12,
    "humedad": 70,
-   "icono": "⛅",
-   "texto": "Parcialment ennuvolat",
    "lluvia_12h": 60,
    "salida_sol": "08:12",
    "puesta_sol": "18:41",
@@ -78,48 +76,43 @@
    ],
    "dias": [
     {
-     "icono": "🌦️",
-     "texto": "Pluja feble",
      "max": 21,
      "min": 13,
-     "lluvia": 60
+     "lluvia": 60,
+     "codi": 61
     },
     {
-     "icono": "⛅",
-     "texto": "Parcialment ennuvolat",
      "max": 20,
      "min": 12,
-     "lluvia": 10
+     "lluvia": 10,
+     "codi": 2
     },
     {
-     "icono": "☀️",
-     "texto": "Serè",
      "max": 22,
      "min": 12,
-     "lluvia": 0
+     "lluvia": 0,
+     "codi": 0
     },
     {
-     "icono": "☀️",
-     "texto": "Serè",
      "max": 23,
      "min": 13,
-     "lluvia": 0
+     "lluvia": 0,
+     "codi": 0
     },
     {
-     "icono": "☁️",
-     "texto": "Ennuvolat",
      "max": 19,
      "min": 12,
-     "lluvia": 20
+     "lluvia": 20,
+     "codi": 3
     },
     {
-     "icono": "🌧️",
-     "texto": "Pluja",
      "max": 17,
      "min": 11,
-     "lluvia": 80
+     "lluvia": 80,
+     "codi": 63
     }
-   ]
+   ],
+   "codi": 2
   },
   "avisos": [
    {
