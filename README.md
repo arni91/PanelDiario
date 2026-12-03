@@ -1,86 +1,128 @@
-<p align="center"><img src="src/panel_diario/ui/common/logo.png" width="96" alt="Logo de Panel Diario"></p>
+<p align="center">
+  <img src="src/panel_diario/ui/common/logo.png" width="96" alt="Panel Diario logo">
+</p>
 
 # Panel Diario
 
-[![CI](https://github.com/arni91/PanelDiario/actions/workflows/ci.yml/badge.svg)](https://github.com/arni91/PanelDiario/actions/workflows/ci.yml)
-![Python 3.12](https://img.shields.io/badge/python-3.12-blue)
-![Windows](https://img.shields.io/badge/plataforma-Windows-0078d4)
-[![Licencia MIT](https://img.shields.io/badge/licencia-MIT-green)](LICENSE)
+A Windows desktop widget that brings the day's essentials into one dark, glanceable panel: weather and official alerts, calendar, nearby cultural events, markets, electricity and fuel prices, air quality, sports and news from a catalogue of 72 outlets. A small pill on the desktop shows the temperature; one click opens the panel.
 
-Widget de escritorio para Windows que reúne en un panel el tiempo, la agenda, el deporte, la bolsa y las noticias de los medios que elija cada usuario. Una píldora en el escritorio muestra la temperatura; un clic despliega el panel. La primera vez, un asistente lo configura todo con listas y casillas.
+[![CI](https://github.com/arni91/PanelDiario/actions/workflows/ci.yml/badge.svg)](https://github.com/arni91/PanelDiario/actions/workflows/ci.yml)
+
+## Demo
 
 <p align="center">
-  <img src="docs/capturas/panel.png" width="31%" alt="Panel: avisos, tiempo, agenda y bolsa">
-  <img src="docs/capturas/panel-noticias.png" width="31%" alt="Panel: deportes y noticias por secciones">
-  <img src="docs/capturas/asistente.png" width="34%" alt="Asistente: paso de medios">
+  <img src="docs/capturas/panel.png" width="31%" alt="Panel with weather alerts, hourly and six-day forecast, and today's calendar">
+  <img src="docs/capturas/panel-noticias.png" width="31%" alt="Panel with folded sections and news by tab">
+  <img src="docs/capturas/asistente.png" width="34%" alt="Setup wizard, news outlets step">
 </p>
-<p align="center"><sub>Capturas con <code>--demo</code> (datos inventados). Interfaz en catalán.</sub></p>
 
-## Funciones
+From left to right: alerts, weather and calendar; folded sections and news by tab; the setup wizard. Taken with `--demo`: invented data, no network, and a fixed clock (today at 10:30). The interface is in Catalan; each headline stays in its outlet's language, with optional translation.
 
-| Sección | Qué muestra | Fuente de datos |
+Every section folds, and the panel opens with all of them folded: the headers alone tell you whether there is an alert or how many events are nearby.
+
+| Section | What it shows | Data source |
 |---|---|---|
-| Tiempo | Ahora, próximas horas, 6 días y avisos oficiales | Open-Meteo, MeteoAlarm |
-| Agenda | Eventos de hoy y de la semana | Calendario iCal (Google, Outlook, iCloud) |
-| Planes | Exposiciones, conciertos, charlas y festivales de los próximos días a menos de 20 km; primero los de los interesos elegidos (LGTBIQ+, música electrónica, performance…) | Agenda Cultural de Catalunya |
-| Aire y polen | Calidad del aire (índice europeo) y polen de hoy | Open-Meteo |
-| Luz | Precio de cada hora de hoy (PVPC), las horas más baratas y la más cara | Red Eléctrica |
-| Carburantes | Precio medio de la gasolina 95, la 98 y el diésel a menos de 10 km | Ministerio de Industria |
-| Deportes | Próximos partidos y último resultado de los equipos elegidos (fútbol, baloncesto, fútbol americano, hockey sobre hielo y béisbol), la Fórmula 1 y MotoGP | ESPN, motogp.com |
-| Bolsa | Índices con la variación del día y los valores que más suben, bajan o se negocian | Yahoo Finance |
-| ETF propio (opcional) | Caída desde el máximo y aportación extra por niveles (en %) | Yahoo Finance |
-| Noticias | 72 medios para elegir: diarios generalistas (Catalunya, España, Europa, mundo) y especializados por tema (economía, tecnología, laboratorios de IA, ciencia, deportes, cultura y revistas), y secciones por tema (con «IA»: medios especializados y anuncios oficiales de los laboratorios); «Portades» resume las noticias principales de todas las portades. Cada titular en su idioma, con traducción opcional | RSS, Google Noticias |
+| Weather and alerts | Now, next hours, six days, official warnings | Open-Meteo, MeteoAlarm |
+| Calendar | Today's and this week's events | Any iCal calendar (Google, Outlook, iCloud) |
+| Nearby events | Exhibitions, concerts and talks within a set radius, preferred interests first | Agenda Cultural de Catalunya (open data) |
+| Air and pollen | European air quality index and today's pollen | Open-Meteo |
+| Electricity | Hourly price today, current and average price, the three cheapest hours and the most expensive one | Red Eléctrica (PVPC) |
+| Fuel | Average price of petrol 95, 98 and diesel near home | Spanish Ministry of Industry |
+| Markets | Indices and today's top movers; optional drawdown tracker for one ETF | Yahoo Finance |
+| Sports | Upcoming matches (up to three) and last result of chosen teams, Formula 1 and MotoGP | ESPN, motogp.com |
+| News | 72 outlets (general and by topic, including AI labs' announcements) in tabs | RSS, Google News |
 
-## Stack
+## How it works
 
-| Capa | Tecnología |
-|---|---|
-| Lenguajes | Python 3.12 · HTML, CSS y JavaScript (sin framework) |
-| Interfaz de escritorio | [pywebview](https://pywebview.flowrl.com/) (WebView2) · pystray (icono de la bandeja) · API Win32 con `ctypes` |
-| Datos | `requests` · `feedparser` (RSS) · `icalendar` |
-| Entorno y dependencias | [uv](https://docs.astral.sh/uv/) con `uv.lock` |
-| Calidad | pytest (red simulada) · mypy estricto · ruff · pre-commit |
-| CI | GitHub Actions en Windows |
-
-## Arquitectura
-
+```mermaid
+flowchart LR
+    subgraph Internet
+        APIs["Public APIs<br/>and RSS feeds"]
+    end
+    subgraph Python
+        comun["sources/comun.get<br/>single HTTP entry"]
+        sources["sources/*<br/>one module per source"]
+        state["state.py<br/>parallel refresh,<br/>last good value"]
+        app["app.py<br/>windows, bridge,<br/>refresh loop"]
+        wizard["wizard/*<br/>setup steps"]
+    end
+    subgraph Disk
+        config[("config.json<br/>personal, not in git")]
+        cache[("cache.json")]
+    end
+    subgraph UI["WebView2 (HTML/CSS/JS)"]
+        pill["Pill"]
+        panel["Panel"]
+        wiz["Wizard"]
+    end
+    APIs --> comun --> sources --> state
+    state <--> cache
+    config --> state
+    state --> app
+    app <-->|js_api| panel
+    app <-->|js_api| pill
+    wiz <-->|js_api| wizard --> config
 ```
-src/panel_diario/
-├── app.py          arranque, ventanas, puente Python ↔ JavaScript y bucle de actualización
-├── config.py       lectura y escritura de config.json
-├── state.py        último dato bueno de cada sección y caché
-├── sources/        back: una fuente de datos por módulo (HTTP común en comun.py)
-├── catalog/        datos públicos: catálogo de medios con sus feeds RSS
-├── wizard/         lógica del asistente de configuración
-├── desktop/        integración con Windows: icono de la bandeja y API Win32
-└── ui/             front: una carpeta por ventana (panel, pill, wizard) con HTML, CSS y JS
-tests/              misma estructura que src/
-scripts/            revisión de privacidad (pre-commit y CI)
-docs/               referencia de configuración y catálogo de medios
-```
 
-Principios: cada fuente se consulta en paralelo y por separado, y si una falla se muestra su último dato bueno; la configuración personal vive solo en `config.json`, fuera de git; los secretos (como la dirección iCal) nunca llegan al log.
+- **Refresh.** Every `actualizar_minutos` minutes (30 by default, never under 10), `state.py` asks every source at once, each in its own thread. A source that fails raises; its section keeps the last good value and the panel footer names the sections that could not refresh (and counts news feeds that are down).
+- **Sources.** Each module in `sources/` turns one API into plain data, never HTML. All network traffic goes through `comun.get`, so tests replace that single function and never touch the internet. A source that is turned off or missing its settings (iCal URL, location…) returns a "not configured" marker and the panel hides it.
+- **Cache.** The latest data is saved to `cache.json`, so the panel shows something before the first refresh. A cache written by another version is dropped, because a section may have changed format.
+- **Windows.** `app.py` creates three pywebview windows (pill, panel, wizard) and exposes a Python API to their JavaScript through `js_api`. pystray adds the tray icon and its menu, and a global hotkey (`atajo_teclado`, Ctrl+Alt+N in the default config) toggles the panel. Win32 calls through `ctypes` handle placement across monitors.
+- **Setup.** The wizard writes `config.json` step by step (city, calendar, daily items, events, sports, markets, ETF, outlets, tabs). Every step can be skipped and reopened later from the tray.
 
-## Instalación
+## Tech stack
 
-Requisitos: Windows 10/11 y [uv](https://docs.astral.sh/uv/) (`winget install astral-sh.uv`). uv descarga Python. Con Smart App Control activado (Windows 11), instala antes el Python oficial, que va firmado: `winget install Python.Python.3.12`; instalar.bat lo usa si lo encuentra.
+| Technology | Used for | Why | Alternative ruled out |
+|---|---|---|---|
+| Python 3.12 | Sources, state, windows, wizard | Readable, rich standard library, good HTTP and feed tooling | — |
+| pywebview (WebView2) | The three windows | Lightweight, uses the WebView2 already in Windows, styled with CSS | Electron (heavy), Tkinter (dated look) |
+| HTML, CSS and JavaScript, no framework | Pill, panel and wizard UI | Three small views need no build step or dependency tree | A front-end framework |
+| pystray, keyboard, ctypes (Win32) | Tray icon, global hotkey, window placement | Native desktop behaviour without extra services | — |
+| requests, feedparser, icalendar | HTTP, RSS and CAP alerts, calendars | Mature libraries for each format | — |
+| uv with `uv.lock` | Environment and dependencies | Reproducible and fast; downloads Python itself | pip + requirements |
+| ruff, mypy, pytest | Lint and format, types, tests | One fast tool per job | flake8 + black + isort |
+| pre-commit and GitHub Actions | Local and CI checks | Same pinned versions locally and in CI | Separate hook versions |
 
-1. Descarga el repositorio (**Code → Download ZIP** o `git clone`).
-2. Ejecuta **`instalar.bat`**: instala las dependencias, crea los accesos directos y abre el panel.
-3. Sigue el asistente. Cada paso se puede saltar y cambiar después desde el icono junto al reloj → **Configura…**
+## Key decisions
 
-Uso: clic en la píldora para abrir el panel, arrastrar para moverla, **Ctrl+Alt+N** para abrirlo. Referencia completa de `config.json`: [docs/configuracion.md](docs/configuracion.md).
+- **A failing source never breaks the panel**: it keeps its last good value and the footer reports it, because a dashboard that empties on a network blip is worse than one that is a few minutes old.
+- **All network traffic goes through one function** (`comun.get`), so the whole test suite runs offline by replacing it in one place.
+- **Personal settings live only in `config.json`** (and its backup), outside git and written by the wizard; runtime data stays in `%APPDATA%`; in `--demo` the panel reads the invented `demo.json` and the wizard starts from the public `config.example.json`, so screenshots never show real settings.
+- **Sections, tabs, teams and texts come from `config.json`**, never hard-coded: the panel is configured, not edited.
+- **CI runs on Windows**, not Linux, because the code and its tests use the Win32 API.
 
-## Desarrollo
+Product principles: [docs/constitution.md](docs/constitution.md). Known pitfalls with pywebview, Win32 and uv: [docs/trampas.md](docs/trampas.md) (in Spanish).
+
+## Quality
+
+- **Tests**: pytest with the network mocked, laid out like `src/` (sources, catalog, wizard, desktop, state, app and UI file references).
+- **Lint, format and types**: ruff and mypy, with type hints required on every function.
+- **Privacy check**: `scripts/check_privacy.py` blocks key-shaped strings and a local list of personal terms in every commit, because the repository is public.
+- **CI** on every pull request and push to `main` (Windows): privacy check, skill folders in sync, ruff (lint and format), mypy and pytest. pre-commit runs ruff, mypy and the privacy check before every commit.
+
+## Getting started
+
+Requirements: Windows 10 or 11 and [uv](https://docs.astral.sh/uv/) (`winget install astral-sh.uv`). uv downloads Python. With Smart App Control on, install the signed official Python first (`winget install Python.Python.3.12`); `instalar.bat` uses it when it finds it.
+
+1. Download the repository (**Code → Download ZIP** or `git clone`).
+2. Run **`instalar.bat`**: it installs the dependencies, creates the shortcuts and opens the panel.
+3. Follow the wizard. Click the pill to open the panel, drag it to move it. Full `config.json` reference: [docs/configuracion.md](docs/configuracion.md) (in Spanish).
+
+Development:
 
 ```bash
-uv sync                                   # dependencias y herramientas de desarrollo
-uv run python -m pre_commit install                 # comprobaciones antes de cada commit
-uv run python -m panel_diario --demo      # interfaz con datos inventados
-uv run python -m pytest                             # tests
-uv run python -m ruff check && uv run python -m mypy          # lint y tipos
+uv sync                                      # dependencies and dev tools
+uv run python -m pre_commit install          # checks before every commit
+uv run python -m panel_diario --demo         # UI with invented data, no internet
+uv run python -m pytest                      # tests
+uv run python -m ruff check && uv run python -m mypy
+uv run python scripts/check_privacy.py       # privacy check
 ```
 
-## Licencia
+## Status
+
+Complete and in maintenance: all sections above, the wizard and the tray work daily on Windows 11. Changes are limited to keeping data sources working when an upstream API or feed changes.
+
+## License
 
 [MIT](LICENSE)

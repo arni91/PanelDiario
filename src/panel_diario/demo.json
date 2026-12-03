@@ -1,14 +1,7 @@
 {
- "actualizado": "10:32",
  "leidos": [],
  "errores": {},
- "fuentes_caidas": [
-  {
-   "fuente": "Ejemplo",
-   "categoria": "cultura",
-   "error": "demo"
-  }
- ],
+ "fuentes_caidas": [],
  "secciones": {
   "tiempo": {
    "lugar": "Girona",
@@ -16,135 +9,110 @@
    "sensacion": 17,
    "viento": 12,
    "humedad": 70,
-   "icono": "⛅",
-   "texto": "Parcialment ennuvolat",
    "lluvia_12h": 60,
    "salida_sol": "08:12",
    "puesta_sol": "18:41",
    "horas": [
     {
-     "hora": "10h",
      "temp": 18,
      "lluvia": 0,
-     "icono": "⛅"
+     "codi": 2
     },
     {
-     "hora": "11h",
      "temp": 19,
      "lluvia": 0,
-     "icono": "⛅"
+     "codi": 2
     },
     {
-     "hora": "12h",
      "temp": 20,
      "lluvia": 10,
-     "icono": "☁️"
+     "codi": 3
     },
     {
-     "hora": "13h",
      "temp": 20,
      "lluvia": 20,
-     "icono": "🌦️"
+     "codi": 61
     },
     {
-     "hora": "14h",
      "temp": 21,
      "lluvia": 40,
-     "icono": "🌧️"
+     "codi": 63
     },
     {
-     "hora": "15h",
      "temp": 20,
      "lluvia": 60,
-     "icono": "🌧️"
+     "codi": 63
     },
     {
-     "hora": "16h",
      "temp": 19,
      "lluvia": 30,
-     "icono": "🌦️"
+     "codi": 61
     },
     {
-     "hora": "17h",
      "temp": 18,
      "lluvia": 10,
-     "icono": "☁️"
+     "codi": 3
     },
     {
-     "hora": "18h",
      "temp": 17,
      "lluvia": 0,
-     "icono": "🌙"
+     "codi": 1
     },
     {
-     "hora": "19h",
      "temp": 16,
      "lluvia": 0,
-     "icono": "🌙"
+     "codi": 1
     },
     {
-     "hora": "20h",
      "temp": 16,
      "lluvia": 0,
-     "icono": "🌙"
+     "codi": 1
     },
     {
-     "hora": "21h",
      "temp": 15,
      "lluvia": 0,
-     "icono": "🌙"
+     "codi": 1
     }
    ],
    "dias": [
     {
-     "dia": "Avui",
-     "icono": "🌦️",
-     "texto": "Pluja feble",
      "max": 21,
      "min": 13,
-     "lluvia": 60
+     "lluvia": 60,
+     "codi": 61
     },
     {
-     "dia": "ds",
-     "icono": "⛅",
-     "texto": "Parcialment ennuvolat",
      "max": 20,
      "min": 12,
-     "lluvia": 10
+     "lluvia": 10,
+     "codi": 2
     },
     {
-     "dia": "dg",
-     "icono": "☀️",
-     "texto": "Serè",
      "max": 22,
      "min": 12,
-     "lluvia": 0
+     "lluvia": 0,
+     "codi": 0
     },
     {
-     "dia": "dl",
-     "icono": "☀️",
-     "texto": "Serè",
      "max": 23,
      "min": 13,
-     "lluvia": 0
+     "lluvia": 0,
+     "codi": 0
     },
     {
-     "dia": "dt",
-     "icono": "☁️",
-     "texto": "Ennuvolat",
      "max": 19,
      "min": 12,
-     "lluvia": 20
+     "lluvia": 20,
+     "codi": 3
     },
     {
-     "dia": "dc",
-     "icono": "🌧️",
-     "texto": "Pluja",
      "max": 17,
      "min": 11,
-     "lluvia": 80
+     "lluvia": 80,
+     "codi": 63
     }
-   ]
+   ],
+   "codi": 2
   },
   "avisos": [
    {
@@ -152,7 +120,7 @@
     "orden": 1,
     "evento": "Pluges (exemple)",
     "zona": "Litoral de Girona",
-    "cuando": "fins avui 21:00"
+    "fins_hores": 8
    }
   ],
   "noticias": {
@@ -161,38 +129,38 @@
      "titulo": "[Demo] Cimera internacional sobre el clima amb acords de mínims",
      "enlace": "https://example.com/93594222",
      "medio": "Mitjà A",
-     "ts": 1792732288.3972666,
      "resumen": "",
      "tema": "",
      "otros_medios": [
       "Mitjà B",
       "Mitjà C"
      ],
-     "enlaces": []
+     "enlaces": [],
+     "fa_min": 72
     },
     {
      "titulo": "[Demo] El Parlament aprova una llei d'exemple",
      "enlace": "https://example.com/19826129",
      "medio": "Mitjà A",
-     "ts": 1792735888.3972666,
      "resumen": "",
      "tema": "",
      "otros_medios": [
       "Mitjà C"
      ],
-     "enlaces": []
+     "enlaces": [],
+     "fa_min": 12
     },
     {
      "titulo": "[Demo] Nou model d'IA obert per a programadors",
      "enlace": "https://example.com/99827918",
      "medio": "Mitjà B",
-     "ts": 1792707088.3972666,
      "resumen": "",
      "tema": "",
      "otros_medios": [
       "Mitjà D"
      ],
-     "enlaces": []
+     "enlaces": [],
+     "fa_min": 492
     }
    ],
    "politica": [
@@ -200,23 +168,23 @@
      "titulo": "[Demo] El Parlament aprova una llei d'exemple",
      "enlace": "https://example.com/19826129",
      "medio": "Mitjà A",
-     "ts": 1792735888.3972666,
      "resumen": "",
      "tema": "",
      "otros_medios": [
       "Mitjà C"
      ],
-     "enlaces": []
+     "enlaces": [],
+     "fa_min": 12
     },
     {
      "titulo": "[Demo] Nova línia de tren regional en estudi",
      "enlace": "https://example.com/45020326",
      "medio": "Mitjà C",
-     "ts": 1792714288.3972666,
      "resumen": "",
      "tema": "",
      "otros_medios": [],
-     "enlaces": []
+     "enlaces": [],
+     "fa_min": 372
     }
    ],
    "internacional": [
@@ -224,24 +192,24 @@
      "titulo": "[Demo] Cimera internacional sobre el clima amb acords de mínims",
      "enlace": "https://example.com/93594222",
      "medio": "Mitjà A",
-     "ts": 1792732288.3972666,
      "resumen": "",
      "tema": "",
      "otros_medios": [
       "Mitjà B",
       "Mitjà C"
      ],
-     "enlaces": []
+     "enlaces": [],
+     "fa_min": 72
     },
     {
      "titulo": "[Demo] Eleccions en un país europeu d'exemple",
      "enlace": "https://example.com/68193921",
      "medio": "Mitjà B",
-     "ts": 1792721488.3972666,
      "resumen": "",
      "tema": "",
      "otros_medios": [],
-     "enlaces": []
+     "enlaces": [],
+     "fa_min": 252
     }
    ],
    "tecnologia": [
@@ -249,23 +217,23 @@
      "titulo": "[Demo] Un robot d'exemple aprèn tasques domèstiques",
      "enlace": "https://example.com/27819856",
      "medio": "Mitjà D",
-     "ts": 1792728688.3972666,
      "resumen": "",
      "tema": "",
      "otros_medios": [],
-     "enlaces": []
+     "enlaces": [],
+     "fa_min": 132
     },
     {
      "titulo": "[Demo] Nou model d'IA obert per a programadors",
      "enlace": "https://example.com/99827918",
      "medio": "Mitjà B",
-     "ts": 1792707088.3972666,
      "resumen": "",
      "tema": "",
      "otros_medios": [
       "Mitjà D"
      ],
-     "enlaces": []
+     "enlaces": [],
+     "fa_min": 492
     }
    ],
    "ia": [
@@ -309,41 +277,37 @@
      "titulo": "[Demo] Reunió de projecte",
      "lugar": "Oficina",
      "enlace": "",
-     "dia": "Avui",
-     "es_hoy": true,
      "hora": "10:00",
      "hora_fin": "11:00",
-     "todo_el_dia": false
+     "todo_el_dia": false,
+     "en_dies": 0
     },
     {
      "titulo": "[Demo] Gimnàs",
      "lugar": "",
      "enlace": "",
-     "dia": "Avui",
-     "es_hoy": true,
      "hora": "19:30",
      "hora_fin": "20:30",
-     "todo_el_dia": false
+     "todo_el_dia": false,
+     "en_dies": 0
     },
     {
      "titulo": "[Demo] Aniversari",
      "lugar": "",
      "enlace": "",
-     "dia": "Demà",
-     "es_hoy": false,
      "hora": "",
      "hora_fin": "",
-     "todo_el_dia": true
+     "todo_el_dia": true,
+     "en_dies": 1
     },
     {
      "titulo": "[Demo] Videotrucada",
      "lugar": "🔗 meet.example.com",
      "enlace": "https://meet.example.com/demo",
-     "dia": "dl 9/11",
-     "es_hoy": false,
      "hora": "09:15",
      "hora_fin": "",
-     "todo_el_dia": false
+     "todo_el_dia": false,
+     "en_dies": 4
     }
    ]
   },
@@ -354,32 +318,28 @@
      "nom": "IBEX 35",
      "preu": 12000.0,
      "canvi_pct": 0.85,
-     "moneda": "EUR",
-     "hora": "09/11 17:35"
+     "moneda": "EUR"
     },
     {
      "simbol": "^STOXX50E",
      "nom": "Euro Stoxx 50",
      "preu": 5000.0,
      "canvi_pct": -0.32,
-     "moneda": "EUR",
-     "hora": "09/11 17:35"
+     "moneda": "EUR"
     },
     {
      "simbol": "^GSPC",
      "nom": "S&P 500",
      "preu": 6000.0,
      "canvi_pct": 1.12,
-     "moneda": "USD",
-     "hora": "09/11 17:35"
+     "moneda": "USD"
     },
     {
      "simbol": "^IXIC",
      "nom": "Nasdaq",
      "preu": 20000.0,
      "canvi_pct": 1.54,
-     "moneda": "USD",
-     "hora": "09/11 17:35"
+     "moneda": "USD"
     }
    ],
    "moviments": [
@@ -426,7 +386,6 @@
    "ticker": "EXEMPLE.DE",
    "moneda": "EUR",
    "precio": 108.4,
-   "hora": "23/10 17:35",
    "maximo": 142.6,
    "fecha_maximo": "14/02/2026",
    "primer_dato": "24/07/2019",
@@ -471,43 +430,39 @@
        "rival": "Rival A",
        "local": true,
        "competicio": "LaLiga",
-       "data": "ds 14/11",
        "hora": "21:00",
-       "ts": 0,
        "gols_equip": null,
-       "gols_rival": null
+       "gols_rival": null,
+       "en_dies": 5
       },
       {
        "rival": "Rival B",
        "local": false,
        "competicio": "Champions League",
-       "data": "dc 18/11",
        "hora": "18:45",
-       "ts": 0,
        "gols_equip": null,
-       "gols_rival": null
+       "gols_rival": null,
+       "en_dies": 9
       },
       {
        "rival": "Rival C",
        "local": true,
        "competicio": "LaLiga",
-       "data": "dg 22/11",
        "hora": "16:15",
-       "ts": 0,
        "gols_equip": null,
-       "gols_rival": null
+       "gols_rival": null,
+       "en_dies": 13
       }
      ],
      "ultim": {
       "rival": "Rival D",
       "local": false,
       "competicio": "LaLiga",
-      "data": "dg 8/11",
       "hora": "21:00",
-      "ts": 0,
       "gols_equip": 2,
       "gols_rival": 1,
-      "resultat": "v"
+      "resultat": "v",
+      "en_dies": -1
      }
     },
     {
@@ -518,30 +473,28 @@
        "rival": "Rival E",
        "local": false,
        "competicio": "NBA",
-       "data": "dj 12/11",
        "hora": "01:00",
-       "ts": 0,
        "gols_equip": null,
-       "gols_rival": null
+       "gols_rival": null,
+       "en_dies": 3
       }
      ],
      "ultim": {
       "rival": "Rival F",
       "local": true,
       "competicio": "NBA",
-      "data": "dl 9/11",
       "hora": "02:00",
-      "ts": 0,
       "gols_equip": 98,
       "gols_rival": 104,
-      "resultat": "d"
+      "resultat": "d",
+      "en_dies": -1
      }
     }
    ],
    "f1": {
     "proxim": {
      "nom": "Gran Premi d'exemple",
-     "data": "dg 22/11"
+     "en_dies": 13
     },
     "ultim": {
      "nom": "Gran Premi anterior",
@@ -551,7 +504,7 @@
    "motogp": {
     "proxim": {
      "nom": "Gran Premi de motos d'exemple",
-     "data": "dg 29/11"
+     "en_dies": 20
     },
     "ultim": {
      "nom": "Gran Premi de motos anterior",
@@ -719,26 +672,26 @@
      "titol": "[Demo] Nit de música electrònica i visuals",
      "lloc": "Sala d'exemple",
      "km": 3,
-     "quan": "ds 14/11",
      "categoria": "concerts",
      "interessos": [
       "Música electrònica"
      ],
      "gratuit": false,
-     "enllac": "https://example.com/plans/1"
+     "enllac": "https://example.com/plans/1",
+     "en_dies": 5
     },
     {
      "titol": "[Demo] Cicle de performance i cos",
      "lloc": "Centre d'art d'exemple",
      "km": 12,
-     "quan": "fins dg 29/11",
      "categoria": "festivals i mostres",
      "interessos": [
       "Performance",
       "LGTBIQ+"
      ],
      "gratuit": true,
-     "enllac": "https://example.com/plans/2"
+     "enllac": "https://example.com/plans/2",
+     "fins_en_dies": 20
     }
    ],
    "tot": [
@@ -746,46 +699,46 @@
      "titol": "[Demo] Nit de música electrònica i visuals",
      "lloc": "Sala d'exemple",
      "km": 3,
-     "quan": "ds 14/11",
      "categoria": "concerts",
      "interessos": [
       "Música electrònica"
      ],
      "gratuit": false,
-     "enllac": "https://example.com/plans/1"
+     "enllac": "https://example.com/plans/1",
+     "en_dies": 5
     },
     {
      "titol": "[Demo] Xerrada sobre la ciutat i el futur",
      "lloc": "Biblioteca d'exemple",
      "km": 1,
-     "quan": "dt 17/11",
      "categoria": "conferencies",
      "interessos": [],
      "gratuit": true,
-     "enllac": "https://example.com/plans/3"
+     "enllac": "https://example.com/plans/3",
+     "en_dies": 8
     },
     {
      "titol": "[Demo] Cicle de performance i cos",
      "lloc": "Centre d'art d'exemple",
      "km": 12,
-     "quan": "fins dg 29/11",
      "categoria": "festivals i mostres",
      "interessos": [
       "Performance",
       "LGTBIQ+"
      ],
      "gratuit": true,
-     "enllac": "https://example.com/plans/2"
+     "enllac": "https://example.com/plans/2",
+     "fins_en_dies": 20
     },
     {
      "titol": "[Demo] Exposició de fotografia contemporània",
      "lloc": "Museu d'exemple",
      "km": 15,
-     "quan": "fins dg 17/1",
      "categoria": "exposicions",
      "interessos": [],
      "gratuit": false,
-     "enllac": "https://example.com/plans/4"
+     "enllac": "https://example.com/plans/4",
+     "fins_en_dies": 69
     }
    ]
   }

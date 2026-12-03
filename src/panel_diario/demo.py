@@ -1,0 +1,89 @@
+"""Datos de la demostración (--demo): demo.json con las fechas relativas a hoy a las 10:30.
+
+demo.json guarda desfases (en_dies, fa_min, fins_hores…) y códigos WMO, y aquí se convierten con
+los mismos formateadores que las fuentes reales: la demo no envejece (partidos siempre por venir,
+noticias de hace minutos) ni necesita red. El «ahora» es fijo (HORA_DEMO) para que las capturas y
+los tests no dependan de la hora en que se ejecutan; el panel lo recibe en "ahora".
+"""
+
+from __future__ import annotations
+
+import json
+from datetime import datetime, time, timedelta
+from pathlib import Path
+from typing import Any
+
+from panel_diario.sources import agenda, avisos, comun, plans, tiempo
+
+DEMO = Path(__file__).resolve().parent / "demo.json"
+HORA_DEMO = time(10, 30)
+
+
+def _ultimo_cierre(ahora: datetime) -> datetime:
+    """El último cierre de bolsa (17:35 de un día laborable) hasta `ahora`: de madrugada, el de ayer."""
+    cierre = ahora.replace(hour=17, minute=35, second=0, microsecond=0)
+    if cierre > ahora:
+        cierre -= timedelta(days=1)
+    while cierre.weekday() >= 5:
+        cierre -= timedelta(days=1)
+    return cierre
+
+
+def cargar(ahora: datetime, ruta: Path = DEMO) -> dict[str, Any]:
+    """Los datos de demo.json con las fechas calculadas desde el día de `ahora` a las HORA_DEMO."""
+    ahora = datetime.combine(ahora.date(), HORA_DEMO, ahora.tzinfo)
+    d: dict[str, Any] = json.loads(ruta.read_text(encoding="utf-8"))
+    hoy = ahora.date()
+    hora_mercado = _ultimo_cierre(ahora).strftime("%d/%m %H:%M")
+    s = d["secciones"]
+    d["actualizado"] = ahora.strftime("%H:%M")
+    d["ahora"] = ahora.timestamp()  # el panel mide «fa X min» y la hora de la luz desde aquí
+
+    # Iconos y textos por el mismo _wmo que la fuente real, de día o de noche según la hora
+    t = s["tiempo"]
+    es_dia = lambda hhmm: t["salida_sol"] <= hhmm < t["puesta_sol"]  # noqa: E731
+    t["icono"], t["texto"] = tiempo._wmo(t.pop("codi"), es_dia(ahora.strftime("%H:%M")))
+    for i, h in enumerate(t["horas"]):
+        hhmm = (ahora + timedelta(hours=i)).strftime("%H:%M")
+        h["hora"] = hhmm[:2] + "h"
+        h["icono"], _ = tiempo._wmo(h.pop("codi"), es_dia(hhmm))
+    for i, x in enumerate(t["dias"]):
+        x["dia"] = "Avui" if i == 0 else comun.DIAS[(hoy + timedelta(days=i)).weekday()]
+        x["icono"], x["texto"] = tiempo._wmo(x.pop("codi"))
+
+    for a in s["avisos"]:
+        fin = ahora.replace(minute=0, second=0, microsecond=0) + timedelta(hours=a.pop("fins_hores"))
+        a["cuando"] = "fins " + avisos._fmt_aviso(fin)
+
+    for e in s["agenda"]["eventos"]:
+        dia = hoy + timedelta(days=e.pop("en_dies"))
+        e["dia"], e["es_hoy"] = agenda._etiqueta_dia(dia, hoy), dia == hoy
+
+    for i in s["borsa"]["indexs"]:
+        i["hora"] = hora_mercado
+    s["drawdown"]["hora"] = hora_mercado
+
+    for eq in s["esports"]["equips"]:
+        for m in [*eq["proxims"], eq["ultim"]]:
+            h, mi = (int(p) for p in m["hora"].split(":"))
+            cuando = datetime.combine(hoy + timedelta(days=m.pop("en_dies")), datetime.min.time(), ahora.tzinfo)
+            cuando = cuando.replace(hour=h, minute=mi)
+            m["data"], m["ts"] = comun.dia_curt(cuando.date()), int(cuando.timestamp())
+    for k in ("f1", "motogp"):
+        pr = s["esports"][k]["proxim"]
+        dia = hoy + timedelta(days=pr.pop("en_dies"))
+        pr["data"] = comun.dia_curt(dia + timedelta(days=(6 - dia.weekday()) % 7))  # las carreras, en domingo
+
+    for lista in (s["plans"]["per_a_tu"], s["plans"]["tot"]):
+        for x in lista:
+            if "fins_en_dies" in x:
+                x["quan"] = plans._when(hoy, hoy + timedelta(days=x.pop("fins_en_dies")), hoy)
+            else:
+                dia = hoy + timedelta(days=x.pop("en_dies"))
+                x["quan"] = plans._when(dia, dia, hoy)
+
+    for items in s["noticias"].values():
+        for n in items:
+            if "fa_min" in n:
+                n["ts"] = (ahora - timedelta(minutes=n.pop("fa_min"))).timestamp()
+    return d

@@ -19,9 +19,15 @@ function api() {
 }
 
 
+// Ahora en segundos: el reloj, salvo en la demo, que fija el suyo ("ahora") para que las capturas
+// no dependan de la hora en que se hacen
+function ahoraTs() {
+  return (D && D.ahora) || Date.now() / 1000;
+}
+
 function hace(ts) {
   if (!ts) return "";
-  const m = Math.round((Date.now() / 1000 - ts) / 60);
+  const m = Math.round((ahoraTs() - ts) / 60);
   if (m < 1) return "ara";
   if (m < 60) return `fa ${m} min`;
   const h = Math.round(m / 60);
@@ -213,7 +219,7 @@ function pintarLlum(l, error) {
   const el = document.getElementById("llum");
   if (ocultarSi(el, !l || !!l.sin_configurar)) return;
   const max = Math.max(...l.hores.map(h => h.preu));
-  const ara = new Date().getHours();
+  const ara = new Date(ahoraTs() * 1000).getHours();
   el.innerHTML = `<h3>⚡ Preu de la llum</h3>
     <div class="llum-top">
       ${l.ara !== null ? `<div class="llum-ara" style="color:${colorLlum(l.ara, l.mitjana)}">${euros(l.ara)}</div>` : ""}
@@ -337,7 +343,7 @@ function pintarLista() {
     : "";
   if (conPeriodo) {
     // Filtra por fecha de publicación de la noticia (no es la fecha del evento)
-    const limite = Date.now() / 1000 - periodo * 86400;
+    const limite = ahoraTs() - periodo * 86400;
     lista = lista.filter(n => !n.ts || n.ts >= limite);
   }
   const leidos = new Set((D && D.leidos) || []);

@@ -19,8 +19,10 @@ repos:
         language: system
         types: [python]
         pass_filenames: false   # mypy revisa todo el proyecto (configurado en pyproject.toml)
+      # Nada personal en lo versionado (lista local en .privado/terminos.txt). Igual que la plantilla.
       - id: privacidad
         name: revisión de privacidad
-        entry: uv run python scripts/revisar_privacidad.py
+        entry: uv run --no-project python scripts/check_privacy.py
         language: system
-        types: [text]
+        pass_filenames: false
+        always_run: true
