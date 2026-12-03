@@ -1,20 +1,22 @@
-"""Datos de la demostración (--demo): demo.json con las fechas relativas al momento de arrancar.
+"""Datos de la demostración (--demo): demo.json con las fechas relativas a hoy a las 10:30.
 
-demo.json guarda desfases (en_dies, fa_min, fins_hores…) y aquí se convierten con los mismos
-formateadores que las fuentes reales: la demo no envejece (partidos siempre por venir, noticias de
-hace minutos) y no necesita red.
+demo.json guarda desfases (en_dies, fa_min, fins_hores…) y códigos WMO, y aquí se convierten con
+los mismos formateadores que las fuentes reales: la demo no envejece (partidos siempre por venir,
+noticias de hace minutos) ni necesita red. El «ahora» es fijo (HORA_DEMO) para que las capturas y
+los tests no dependan de la hora en que se ejecutan; el panel lo recibe en "ahora".
 """
 
 from __future__ import annotations
 
 import json
-from datetime import datetime, timedelta
+from datetime import datetime, time, timedelta
 from pathlib import Path
 from typing import Any
 
 from panel_diario.sources import agenda, avisos, comun, plans, tiempo
 
 DEMO = Path(__file__).resolve().parent / "demo.json"
+HORA_DEMO = time(10, 30)
 
 
 def _ultimo_cierre(ahora: datetime) -> datetime:
@@ -28,21 +30,26 @@ def _ultimo_cierre(ahora: datetime) -> datetime:
 
 
 def cargar(ahora: datetime, ruta: Path = DEMO) -> dict[str, Any]:
-    """Los datos de demo.json con todas las fechas calculadas a partir de `ahora` (con zona)."""
+    """Los datos de demo.json con las fechas calculadas desde el día de `ahora` a las HORA_DEMO."""
+    ahora = datetime.combine(ahora.date(), HORA_DEMO, ahora.tzinfo)
     d: dict[str, Any] = json.loads(ruta.read_text(encoding="utf-8"))
     hoy = ahora.date()
     hora_mercado = _ultimo_cierre(ahora).strftime("%d/%m %H:%M")
     s = d["secciones"]
     d["actualizado"] = ahora.strftime("%H:%M")
+    d["ahora"] = ahora.timestamp()  # el panel mide «fa X min» y la hora de la luz desde aquí
 
+    # Iconos y textos por el mismo _wmo que la fuente real, de día o de noche según la hora
     t = s["tiempo"]
+    es_dia = lambda hhmm: t["salida_sol"] <= hhmm < t["puesta_sol"]  # noqa: E731
+    t["icono"], t["texto"] = tiempo._wmo(t.pop("codi"), es_dia(ahora.strftime("%H:%M")))
     for i, h in enumerate(t["horas"]):
         hhmm = (ahora + timedelta(hours=i)).strftime("%H:%M")
         h["hora"] = hhmm[:2] + "h"
-        # Código WMO y de día o de noche, como la fuente real: de madrugada, luna y no sol
-        h["icono"], _ = tiempo._wmo(h.pop("codi"), t["salida_sol"] <= hhmm < t["puesta_sol"])
+        h["icono"], _ = tiempo._wmo(h.pop("codi"), es_dia(hhmm))
     for i, x in enumerate(t["dias"]):
         x["dia"] = "Avui" if i == 0 else comun.DIAS[(hoy + timedelta(days=i)).weekday()]
+        x["icono"], x["texto"] = tiempo._wmo(x.pop("codi"))
 
     for a in s["avisos"]:
         fin = ahora.replace(minute=0, second=0, microsecond=0) + timedelta(hours=a.pop("fins_hores"))
