@@ -54,7 +54,8 @@ def cargar(ahora: datetime, ruta: Path = DEMO) -> dict[str, Any]:
             m["data"], m["ts"] = comun.dia_curt(cuando.date()), int(cuando.timestamp())
     for k in ("f1", "motogp"):
         pr = s["esports"][k]["proxim"]
-        pr["data"] = comun.dia_curt(hoy + timedelta(days=pr.pop("en_dies")))
+        dia = hoy + timedelta(days=pr.pop("en_dies"))
+        pr["data"] = comun.dia_curt(dia + timedelta(days=(6 - dia.weekday()) % 7))  # las carreras, en domingo
 
     for lista in (s["plans"]["per_a_tu"], s["plans"]["tot"]):
         for x in lista:

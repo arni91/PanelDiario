@@ -34,7 +34,7 @@ def test_upcoming_matches_and_races_are_in_the_future(datos: dict[str, Any]) -> 
         dia, fecha = esports[k]["proxim"]["data"].split()
         d, m = (int(x) for x in fecha.split("/"))
         assert (m, d) > (AHORA.month, AHORA.day)
-        assert dia in comun.DIAS
+        assert dia == "dg"  # Gran Premio en domingo, como en la realidad
 
 
 def test_news_are_minutes_or_hours_old(datos: dict[str, Any]) -> None:
