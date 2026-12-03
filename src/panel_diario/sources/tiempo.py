@@ -39,7 +39,8 @@ WMO = {  # descripcions en català (codis WMO d'Open-Meteo)
     96: ("⛈️", "Tempesta amb calamarsa"),
     99: ("⛈️", "Tempesta forta amb calamarsa"),
 }
-NOCHE = {0: "🌙", 1: "🌙"}
+# De noche, cada icono con sol pasa a su versión sin sol: luna si está despejado, nube o lluvia si no
+NOCHE = {0: "🌙", 1: "🌙", 2: "☁️", 51: "🌧️", 53: "🌧️", 61: "🌧️", 80: "🌧️"}
 
 
 def _wmo(code: int | None, es_dia: bool = True) -> tuple[str, str]:
