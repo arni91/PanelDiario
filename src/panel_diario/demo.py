@@ -17,11 +17,21 @@ from panel_diario.sources import agenda, avisos, comun, plans, tiempo
 DEMO = Path(__file__).resolve().parent / "demo.json"
 
 
+def _ultimo_cierre(ahora: datetime) -> datetime:
+    """El último cierre de bolsa (17:35 de un día laborable) hasta `ahora`: de madrugada, el de ayer."""
+    cierre = ahora.replace(hour=17, minute=35, second=0, microsecond=0)
+    if cierre > ahora:
+        cierre -= timedelta(days=1)
+    while cierre.weekday() >= 5:
+        cierre -= timedelta(days=1)
+    return cierre
+
+
 def cargar(ahora: datetime, ruta: Path = DEMO) -> dict[str, Any]:
     """Los datos de demo.json con todas las fechas calculadas a partir de `ahora` (con zona)."""
     d: dict[str, Any] = json.loads(ruta.read_text(encoding="utf-8"))
     hoy = ahora.date()
-    hora_mercado = lambda m: (ahora - timedelta(minutes=m)).strftime("%d/%m %H:%M")  # noqa: E731
+    hora_mercado = _ultimo_cierre(ahora).strftime("%d/%m %H:%M")
     s = d["secciones"]
     d["actualizado"] = ahora.strftime("%H:%M")
 
@@ -43,8 +53,8 @@ def cargar(ahora: datetime, ruta: Path = DEMO) -> dict[str, Any]:
         e["dia"], e["es_hoy"] = agenda._etiqueta_dia(dia, hoy), dia == hoy
 
     for i in s["borsa"]["indexs"]:
-        i["hora"] = hora_mercado(i.pop("fa_min"))
-    s["drawdown"]["hora"] = hora_mercado(s["drawdown"].pop("fa_min"))
+        i["hora"] = hora_mercado
+    s["drawdown"]["hora"] = hora_mercado
 
     for eq in s["esports"]["equips"]:
         for m in [*eq["proxims"], eq["ultim"]]:

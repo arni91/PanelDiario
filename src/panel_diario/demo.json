@@ -325,32 +325,28 @@
      "nom": "IBEX 35",
      "preu": 12000.0,
      "canvi_pct": 0.85,
-     "moneda": "EUR",
-     "fa_min": 20
+     "moneda": "EUR"
     },
     {
      "simbol": "^STOXX50E",
      "nom": "Euro Stoxx 50",
      "preu": 5000.0,
      "canvi_pct": -0.32,
-     "moneda": "EUR",
-     "fa_min": 20
+     "moneda": "EUR"
     },
     {
      "simbol": "^GSPC",
      "nom": "S&P 500",
      "preu": 6000.0,
      "canvi_pct": 1.12,
-     "moneda": "USD",
-     "fa_min": 20
+     "moneda": "USD"
     },
     {
      "simbol": "^IXIC",
      "nom": "Nasdaq",
      "preu": 20000.0,
      "canvi_pct": 1.54,
-     "moneda": "USD",
-     "fa_min": 20
+     "moneda": "USD"
     }
    ],
    "moviments": [
@@ -429,8 +425,7 @@
     }
    ],
    "desactualizado": false,
-   "error": null,
-   "fa_min": 20
+   "error": null
   },
   "esports": {
    "equips": [
