@@ -118,7 +118,15 @@
    {
     "nivel": "amarillo",
     "orden": 1,
-    "evento": "Pluges (exemple)",
+    "tipo": 10,
+    "evento": {
+     "es": "Aviso de lluvias de nivel amarillo (ejemplo)",
+     "en": "Moderate rain warning (example)"
+    },
+    "descripcion": {
+     "es": "Acumulada en 12 horas: 60 mm (ejemplo).",
+     "en": "Accumulated in 12 hours: 60 mm (example)."
+    },
     "zona": "Litoral de Girona",
     "fins_hores": 8
    }
@@ -345,7 +353,6 @@
    "moviments": [
     {
      "id": "day_gainers",
-     "nombre": "Les que més pugen",
      "valors": [
       {
        "simbol": "EXA",
@@ -363,7 +370,6 @@
     },
     {
      "id": "day_losers",
-     "nombre": "Les que més baixen",
      "valors": [
       {
        "simbol": "EXC",
@@ -387,8 +393,8 @@
    "moneda": "EUR",
    "precio": 108.4,
    "maximo": 142.6,
-   "fecha_maximo": "14/02/2026",
-   "primer_dato": "24/07/2019",
+   "fecha_maximo": "2026-02-14",
+   "primer_dato": "2019-07-24",
    "caida": -23.98,
    "nivel": 2,
    "niveles": [
@@ -629,36 +635,37 @@
   },
   "aire": {
    "ica": 24,
-   "qualitat": "Acceptable",
    "nivell": 1,
    "pollen": [
     {
-     "nom": "Gramínies",
+     "id": "grass_pollen",
      "valor": 14.2,
-     "nivell": "moderat"
+     "nivell": 2
     },
     {
-     "nom": "Artemísia",
+     "id": "mugwort_pollen",
      "valor": 2.1,
-     "nivell": "baix"
+     "nivell": 1
     }
    ]
   },
   "carburants": {
-   "zona": "a menys de 10 km",
+   "zona": {
+    "km": 10
+   },
    "preus": [
     {
-     "nom": "Gasolina 95",
+     "id": "gasolina95",
      "mitjana": 1.598,
      "gasolineres": 412
     },
     {
-     "nom": "Gasolina 98",
+     "id": "gasolina98",
      "mitjana": 1.742,
      "gasolineres": 287
     },
     {
-     "nom": "Dièsel",
+     "id": "diesel",
      "mitjana": 1.549,
      "gasolineres": 405
     }
@@ -674,7 +681,7 @@
      "km": 3,
      "categoria": "concerts",
      "interessos": [
-      "Música electrònica"
+      "electronica"
      ],
      "gratuit": false,
      "enllac": "https://example.com/plans/1",
@@ -686,8 +693,8 @@
      "km": 12,
      "categoria": "festivals i mostres",
      "interessos": [
-      "Performance",
-      "LGTBIQ+"
+      "performance",
+      "lgtbi"
      ],
      "gratuit": true,
      "enllac": "https://example.com/plans/2",
@@ -701,7 +708,7 @@
      "km": 3,
      "categoria": "concerts",
      "interessos": [
-      "Música electrònica"
+      "electronica"
      ],
      "gratuit": false,
      "enllac": "https://example.com/plans/1",
@@ -723,8 +730,8 @@
      "km": 12,
      "categoria": "festivals i mostres",
      "interessos": [
-      "Performance",
-      "LGTBIQ+"
+      "performance",
+      "lgtbi"
      ],
      "gratuit": true,
      "enllac": "https://example.com/plans/2",
@@ -745,24 +752,19 @@
  },
  "pestanas": [
   {
-   "id": "portades",
-   "nombre": "Portades"
+   "id": "portades"
   },
   {
-   "id": "politica",
-   "nombre": "Política"
+   "id": "politica"
   },
   {
-   "id": "internacional",
-   "nombre": "Internacional"
+   "id": "internacional"
   },
   {
-   "id": "tecnologia",
-   "nombre": "Tecnologia"
+   "id": "tecnologia"
   },
   {
    "id": "ia",
-   "nombre": "IA",
    "filtro_periodo": true
   }
  ]

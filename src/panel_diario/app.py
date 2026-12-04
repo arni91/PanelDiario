@@ -1,15 +1,15 @@
 """
 Panel Diario — arranque y ventanas.
 
-Crea las tres ventanas de pywebview (la píldora del escritorio, el panel desplegado y el asistente
-de configuración), el puente con su JavaScript (Api, ApiFicha; ApiAsistente está en asistente.py),
+Crea las tres ventanas de pywebview (la píldora del escritorio, el panel desplegado y Ajustes),
+el puente con su JavaScript (Api, ApiFicha; ApiAjustes está en settings/ajustes.py),
 el icono de la bandeja y el bucle que actualiza los datos cada N minutos.
 
 Uso (desde la raíz del proyecto, con el entorno de uv):
     uv run pythonw -m panel_diario          (normal, sin consola)
     uv run python -m panel_diario --demo    (datos de prueba, sin internet)
     uv run python -m panel_diario --consola (muestra el log en consola)
-    uv run python -m panel_diario --asistente (abre el asistente de configuración al arrancar)
+    uv run python -m panel_diario --asistente (abre Ajustes en modo guiado al arrancar)
 """
 
 from __future__ import annotations
@@ -20,11 +20,13 @@ import sys
 import threading
 import time
 import webbrowser
+from collections.abc import Callable
 from logging.handlers import RotatingFileHandler
+from typing import Any
 
 import webview
 
-from panel_diario import VERSION
+from panel_diario import VERSION, i18n
 from panel_diario import demo as demo_datos
 from panel_diario.config import (
     CONFIG,
@@ -34,10 +36,12 @@ from panel_diario.config import (
     POSICION,
     ConfigError,
     aplicar_zona_horaria,
+    borrar_ficheros_obsoletos,
     cargar_config,
+    es_de_version_futura,
     guardar_config,
 )
-from panel_diario.desktop.bandeja import iniciar_bandeja, refrescar_icono
+from panel_diario.desktop.bandeja import iniciar_bandeja, refrescar_icono, rehacer_menu
 from panel_diario.desktop.win32 import (
     anclar_al_escritorio,
     area_del_monitor,
@@ -45,6 +49,7 @@ from panel_diario.desktop.win32 import (
     buscar_ventana,
     cambiar_ancho,
     dentro_de_pantalla,
+    desanclar_del_escritorio,
     escritorio_virtual,
     mover_hija,
     ocultar_de_barra_tareas,
@@ -54,9 +59,11 @@ from panel_diario.desktop.win32 import (
     tamano_ventana,
     ya_en_marcha,
 )
-from panel_diario.sources import comun, traduccion
-from panel_diario.state import Estado, actualizar
-from panel_diario.wizard.asistente import ApiAsistente
+from panel_diario.sections import registry
+from panel_diario.settings import esquema as esquema_ajustes
+from panel_diario.settings.ajustes import ApiAjustes
+from panel_diario.sources import comun, tiempo
+from panel_diario.state import Estado, actualizar, vencidas
 
 ANCHO = 440  # ancho del panel desplegado
 ANCHO_FICHA = 176  # ancho inicial de la ficha; luego se ajusta a lo que lleva dentro (ajustar_ancho)
@@ -69,7 +76,6 @@ ALTO_FICHA = 34
 RADIO_FICHA = 6
 TITULO_PANEL = "Panel Diario"
 TITULO_FICHA = "Panel Diario - ficha"
-TITULO_ASISTENTE = "Panel Diario · Configuració"
 
 log = logging.getLogger("panel")
 
@@ -100,6 +106,7 @@ class Api:
         self._icono_ref = icono_ref
         self._ventana: webview.Window | None = None
         self._ficha: ApiFicha | None = None  # para colocar el panel junto a ella
+        self._abrir_ajustes: Callable[[str | None], None] | None = None  # lo asigna main()
         self._alto = 860
         self._pos = [0, 0]  # posición actual del panel (la llevamos nosotros)
         self._visible = False
@@ -111,7 +118,25 @@ class Api:
     def obtener(self) -> dict:
         d = self._estado.instantanea()
         d["pestanas"] = self._cfg.get("pestanas", [])  # nombre y orden de las pestañas de noticias
+        d["idioma"] = i18n.idioma()  # si cambia, el panel pide los textos nuevos (textos())
+        d["config_futura"] = es_de_version_futura(self._cfg)
+        d["hoy"] = comun.ahora_local().date().isoformat()  # las fechas de las secciones son ISO locales
+        # Secciones visibles en su orden, y si tienen pintor propio (ui/panel/sections/<id>.js)
+        d["secciones_orden"] = [{"id": s.id, "pintor": s.pintor} for s in registry.visibles(self._cfg)]
         return d
+
+    def textos(self) -> dict:
+        """Los textos de la interfaz en el idioma elegido (ui/i18n/<idioma>.json)."""
+        return {"idioma": i18n.idioma(), "textos": i18n.textos(i18n.idioma())}
+
+    def ajustes(self, seccion: str | None = None, grupo: str | None = None) -> bool:
+        """Botón ⚙ del pie, aviso «N per configurar» (con la primera sección pendiente) o enlace a
+        un grupo: abre Ajustes en ese grupo o en el de la sección (RF-30)."""
+        if self._abrir_ajustes:
+            if grupo not in esquema_ajustes.GRUPOS:
+                grupo = esquema_ajustes.grupo_de_seccion(seccion) if seccion else None
+            self._abrir_ajustes(grupo)
+        return True
 
     def refrescar(self) -> bool:
         if self._demo:
@@ -178,6 +203,14 @@ class Api:
         if self._visible and self._ventana:
             try:
                 self._ventana.evaluate_js("window.alMostrar && window.alMostrar()")
+            except Exception:  # noqa: BLE001
+                pass
+
+    def _recargar(self) -> None:
+        """Repinta con los datos actuales sin plegar nada (cambio de idioma: RF-15)."""
+        if self._visible and self._ventana:
+            try:
+                self._ventana.evaluate_js("window.cargar && window.cargar()")
             except Exception:  # noqa: BLE001
                 pass
 
@@ -262,7 +295,7 @@ class ApiFicha:
         return {
             "temp": t.get("temp"),
             "icono": t.get("icono"),
-            "texto": t.get("texto"),
+            "texto": tiempo.texto(t.get("codigo")) if t else None,
             "codigo": t.get("codigo"),
             "es_dia": t.get("es_dia", True),
             "max": hoy.get("max"),
@@ -270,7 +303,11 @@ class ApiFicha:
             "lluvia": t.get("lluvia_12h"),
             "lugar": t.get("lugar"),
             "aviso": lista_avisos[0]["nivel"] if lista_avisos else None,
+            "idioma": i18n.idioma(),
         }
+
+    def textos(self) -> dict:
+        return self._panel.textos()
 
     def clic(self) -> bool:
         log.info("Clic en la ficha")
@@ -356,15 +393,34 @@ def posicion_inicial_ficha() -> list[int]:
 # ---------------------------------------------------------------------------
 
 
+def paso_actualizacion(estado: Estado, cfg: dict) -> bool:
+    """Pide las secciones cuyo intervalo ha vencido (RF-36); True si ha pedido alguna."""
+    toca = vencidas(estado, cfg, comun.ahora_local())
+    if toca:
+        actualizar(estado, cfg, ids=toca)
+    return bool(toca)
+
+
+def argumento(nombre: str) -> str | None:
+    """El valor que sigue a `nombre` en la línea de órdenes ("--idioma es"), o None."""
+    try:
+        return sys.argv[sys.argv.index(nombre) + 1]
+    except (ValueError, IndexError):
+        return None
+
+
 def bucle_actualizacion(estado: Estado, cfg: dict, api: Api, icono_ref: dict, ficha: ApiFicha | None) -> None:
-    minutos = max(10, int(cfg.get("actualizar_minutos", 30)))
+    # Despierta cada minuto: cada sección tiene su intervalo (el general o el suyo). Lee cfg en cada
+    # vuelta, así un cambio de intervalo en Ajustes vale sin reiniciar.
+    primera = True  # al arrancar se repinta todo aunque no venza nada: icono y ficha, desde la caché
     while True:
-        actualizar(estado, cfg)
-        refrescar_icono(estado, icono_ref)
-        api._repintar()
-        refrescar_ficha(ficha)
-        estado.guardar()
-        time.sleep(minutos * 60)
+        if paso_actualizacion(estado, cfg) or primera:
+            primera = False
+            refrescar_icono(estado, icono_ref)
+            api._repintar()
+            refrescar_ficha(ficha)
+            estado.guardar()
+        time.sleep(60)
 
 
 def refrescar_ficha(ficha: ApiFicha | None) -> None:
@@ -375,17 +431,28 @@ def refrescar_ficha(ficha: ApiFicha | None) -> None:
             pass
 
 
-def registrar_atajo(cfg: dict, api: Api) -> None:
-    atajo = cfg.get("atajo_teclado")
-    if not atajo:
-        return
+def registrar_atajo(cfg: dict, api: Api, anterior: Any = None) -> Any:
+    """Registra el atajo de config.json; si había otro (`anterior`, lo que devolvió la vez
+    anterior), antes lo quita: así un cambio en Ajustes vale sin reiniciar. Devuelve el nuevo."""
     try:
         import keyboard
-
-        keyboard.add_hotkey(atajo, api.alternar)
+    except ImportError:
+        return None
+    if anterior is not None:
+        try:
+            keyboard.remove_hotkey(anterior)
+        except (KeyError, ValueError):
+            pass
+    atajo = cfg.get("atajo_teclado")
+    if not atajo:
+        return None
+    try:
+        registrado = keyboard.add_hotkey(atajo, api.alternar)
         log.info("Atajo %s registrado", atajo)
+        return registrado
     except Exception as ex:  # noqa: BLE001
         log.warning("No se pudo registrar el atajo %s: %s", atajo, ex)
+        return None
 
 
 def hwnd_de(ventana: webview.Window) -> int | None:
@@ -401,6 +468,33 @@ def hwnd_de(ventana: webview.Window) -> int | None:
         return None
 
 
+def aplicar_ficha(ficha: ApiFicha | None, antes: dict, ahora: dict) -> None:
+    """Cambios de la ficha hechos en Ajustes, sin reiniciar: mostrarla u ocultarla y pasarla del
+    escritorio (detrás de las ventanas) a «siempre encima» o al revés."""
+    if not ficha or not ficha._ventana:
+        return
+    activa, modo = bool(ahora.get("activa", True)), ahora.get("modo", "escritorio")
+    ventana = ficha._ventana
+    try:
+        if not activa:
+            ventana.hide()
+            ficha._panel._ficha = None
+            return
+        if modo != antes.get("modo", "escritorio") and ficha._hwnd:
+            if modo == "encima" and ficha.anclaje:
+                desanclar_del_escritorio(ficha._hwnd, ficha.pos)
+                ficha.anclaje = None
+                ventana.on_top = True
+            elif modo == "escritorio":
+                ventana.on_top = False
+                ficha.anclaje = anclar_al_escritorio(ficha._hwnd, ficha.pos)
+        ficha._panel._ficha = ficha
+        if not antes.get("activa", True):
+            ventana.show()  # al mostrarse por primera vez se ancla según el modo (al_mostrar_ficha)
+    except Exception as ex:  # noqa: BLE001  (Win32 o pywebview: la ficha se queda como estaba)
+        log.warning("No se pudo aplicar el cambio de la ficha: %s", ex)
+
+
 def main() -> None:
     """Arranca el panel: config, estado, las tres ventanas, la bandeja, el atajo y el bucle de actualización."""
     demo = "--demo" in sys.argv
@@ -409,19 +503,22 @@ def main() -> None:
     if not demo and ya_en_marcha():
         log.info("El panel ya está en marcha; se cierra esta segunda copia.")
         return
-    # La primera vez (sin config.json) se arranca con la plantilla y se abre el asistente
+    # La primera vez (sin config.json) se arranca con la plantilla y se abre Ajustes en modo guiado
     primera_vez = not CONFIG.exists()
     try:
-        cfg = cargar_config(EJEMPLO if primera_vez else CONFIG)
+        cfg = cargar_config(EJEMPLO, escribir_migracion=False) if primera_vez else cargar_config(CONFIG)
         aplicar_zona_horaria(cfg)
     except ConfigError as ex:
         log.error("%s", ex)
         avisar_error(str(ex))
         return
+    # Idioma: el de config.json; la primera vez (sin «idioma»), el de Windows o inglés (RF-14).
+    # --idioma xx lo cambia solo en esta sesión (capturas de la demo en cada idioma).
+    i18n.cambiar(argumento("--idioma") or i18n.idioma_de(cfg))
+    log.info("Idioma: %s", i18n.idioma())
     cfg_ficha = cfg.get("ficha_escritorio") or {}
     estado = Estado()
-    traduccion.configurar_memoria(DATOS_DIR / "traduccions.json")
-    traduccion.configurar_pausa(DATOS_DIR / "traductor_pausa.json")
+    borrar_ficheros_obsoletos(DATOS_DIR)
 
     if demo:
         datos_demo = demo_datos.cargar(comun.ahora_local())
@@ -463,85 +560,123 @@ def main() -> None:
     logo = PAQUETE / "ui" / "common" / "logo.ico"
     ventana.events.shown += lambda: poner_icono(hwnd_de(ventana), logo)
 
-    # Asistente de configuración (oculto salvo la primera vez o con --asistente)
+    def aplicar_idioma(nuevo: str) -> None:
+        """Cambio de idioma sin reiniciar (RF-15): la bandeja, ahora; el panel y la píldora piden
+        sus textos nuevos al repintarse (ven que ha cambiado "idioma")."""
+        if nuevo == i18n.idioma():
+            return
+        i18n.cambiar(nuevo)
+        log.info("Idioma: %s", nuevo)
+        if ventana_ajustes:
+            ventana_ajustes.set_title(i18n.t("ajustes.titulo_ventana"))
+        rehacer_menu(estado, icono_ref)
+        api._recargar()
+        refrescar_ficha(api._ficha)
+
+    atajo_ref: dict = {}  # el atajo registrado, para cambiarlo desde Ajustes
+    ficha_ref: dict = {}  # la píldora, cuando existe (para aplicar su modo desde Ajustes)
+
     def al_guardar(nueva: dict) -> None:
-        """El asistente ha terminado: se guarda config.json y se aplica sin reiniciar."""
-        if demo:
-            log.info("Modo demo: la configuración del asistente no se guarda")
+        """Ajustes ha validado la config: se guarda (con copia .bak) y se aplica sin reiniciar (RF-27).
+        En la demo solo se aplica en memoria: config.json no se toca."""
+        if es_de_version_futura(cfg):
+            log.warning("config.json es de una versión más nueva: no se sobrescribe (spec 002, RF-8)")
             return
         aplicar_zona_horaria(nueva)  # antes de guardar: si la zona no existe, no se escribe nada
-        guardar_config(nueva)
+        if demo:
+            log.info("Modo demo: la configuración de Ajustes se aplica sin guardarla")
+        else:
+            guardar_config(nueva)
+        ficha_antes = dict(cfg.get("ficha_escritorio") or {})
+        atajo_antes = cfg.get("atajo_teclado")
         cfg.clear()
         cfg.update(nueva)  # es el mismo dict que usan el panel y el bucle: ven la config nueva
+        aplicar_idioma(i18n.idioma_de(cfg))
+        if cfg.get("atajo_teclado") != atajo_antes and not demo:
+            atajo_ref["atajo"] = registrar_atajo(cfg, api, atajo_ref.get("atajo"))
+        aplicar_ficha(ficha_ref.get("ficha"), ficha_antes, cfg.get("ficha_escritorio") or {})
         api.refrescar()
 
-    # En demo, el asistente parte de la plantilla pública: así sus capturas nunca enseñan claves personales
-    api_asistente = ApiAsistente(cargar_config(EJEMPLO) if demo else cfg, al_guardar)
-    ventana_asistente = webview.create_window(
-        TITULO_ASISTENTE,
-        url=str(PAQUETE / "ui" / "wizard" / "asistente.html"),
-        js_api=api_asistente,
-        width=640,
-        height=760,
-        min_size=(520, 560),
-        hidden=not (primera_vez or "--asistente" in sys.argv),
+    # Ajustes (oculto salvo la primera vez o con --asistente, que lo abren en modo guiado)
+    guiado = primera_vez or "--asistente" in sys.argv
+    # En demo parte de la plantilla pública: así sus capturas nunca enseñan datos personales
+    api_ajustes = ApiAjustes(
+        cargar_config(EJEMPLO, escribir_migracion=False) if demo else cfg,
+        al_guardar,
+        modo="guiat" if guiado else "ajustes",
+    )
+    ventana_ajustes = webview.create_window(
+        i18n.t("ajustes.titulo_ventana"),
+        url=str(PAQUETE / "ui" / "settings" / "ajustes.html"),
+        js_api=api_ajustes,
+        width=820,
+        height=720,
+        min_size=(620, 520),
+        hidden=not guiado,
         background_color="#0f1419",
     )
-    if ventana_asistente is None:
-        raise RuntimeError("pywebview no ha podido crear la ventana del asistente")
-    api_asistente._ventana = ventana_asistente
+    if ventana_ajustes is None:
+        raise RuntimeError("pywebview no ha podido crear la ventana de Ajustes")
+    api_ajustes._ventana = ventana_ajustes
+    api._abrir_ajustes = lambda grupo: api_ajustes._mostrar("ajustes", grupo)
 
-    def al_cerrar_asistente() -> bool:
-        ventana_asistente.hide()
-        return False  # se oculta para poder reabrirlo desde la bandeja
+    def al_cerrar_ajustes() -> bool:
+        api_ajustes._pedir_cierre()  # la página pregunta si hay cambios sin guardar (RF-29)
+        return False  # se oculta, no se cierra: así se reabre la misma (RF-33)
 
-    ventana_asistente.events.closing += al_cerrar_asistente
-    ventana_asistente.events.shown += lambda: poner_icono(hwnd_de(ventana_asistente), logo)
+    ventana_ajustes.events.closing += al_cerrar_ajustes
+    ventana_ajustes.events.shown += lambda: poner_icono(hwnd_de(ventana_ajustes), logo)
 
     # Ficha del escritorio
+    # Se crea siempre, oculta si está desactivada: así Ajustes la activa sin reiniciar
+    ficha_activa = bool(cfg_ficha.get("activa", True))
     ficha: ApiFicha | None = None
-    if cfg_ficha.get("activa", True):
-        # "escritorio" = a la altura de los iconos (detrás de las ventanas); "encima" = siempre visible
-        modo = cfg_ficha.get("modo", "escritorio")
-        nueva_ficha = ApiFicha(estado, api, posicion_inicial_ficha())
-        ficha = api._ficha = nueva_ficha
-        vf = webview.create_window(
-            TITULO_FICHA,
-            url=str(PAQUETE / "ui" / "pill" / "ficha.html"),
-            js_api=ficha,
-            width=ANCHO_FICHA,
-            height=ALTO_FICHA,
-            x=ficha.pos[0],
-            y=ficha.pos[1],
-            # Sin esto pywebview impone un mínimo de 200x100 px: era el motivo de que la ficha
-            # saliera siempre grande (y ovalada al redondearla) hasta la v1.8. Con el mínimo
-            # del ajuste, no el inicial: si no, Windows no deja estrecharla (ajustar_ancho).
-            min_size=(ANCHO_FICHA_MIN, ALTO_FICHA),
-            frameless=True,
-            on_top=(modo == "encima"),
-            resizable=False,
-            background_color="#222a35",  # el de ui/pill/pill.css, para que no parpadee al cargar
-            easy_drag=False,
-        )
-        if vf is None:
-            raise RuntimeError("pywebview no ha podido crear la ventana de la ficha")
-        nueva_ficha._ventana = vf
-        vf.events.closing += lambda: False  # la ficha no se cierra con Alt+F4
+    # "escritorio" = a la altura de los iconos (detrás de las ventanas); "encima" = siempre visible
+    modo = cfg_ficha.get("modo", "escritorio")
+    nueva_ficha = ApiFicha(estado, api, posicion_inicial_ficha())
+    ficha = nueva_ficha
+    ficha_ref["ficha"] = nueva_ficha
+    if ficha_activa:
+        api._ficha = nueva_ficha
+    vf = webview.create_window(
+        TITULO_FICHA,
+        url=str(PAQUETE / "ui" / "pill" / "ficha.html"),
+        js_api=ficha,
+        width=ANCHO_FICHA,
+        height=ALTO_FICHA,
+        x=ficha.pos[0],
+        y=ficha.pos[1],
+        # Sin esto pywebview impone un mínimo de 200x100 px: era el motivo de que la ficha
+        # saliera siempre grande (y ovalada al redondearla) hasta la v1.8. Con el mínimo
+        # del ajuste, no el inicial: si no, Windows no deja estrecharla (ajustar_ancho).
+        min_size=(ANCHO_FICHA_MIN, ALTO_FICHA),
+        frameless=True,
+        on_top=(modo == "encima"),
+        resizable=False,
+        hidden=not ficha_activa,
+        background_color="#222a35",  # el de ui/pill/pill.css, para que no parpadee al cargar
+        easy_drag=False,
+    )
+    if vf is None:
+        raise RuntimeError("pywebview no ha podido crear la ventana de la ficha")
+    nueva_ficha._ventana = vf
+    vf.events.closing += lambda: False  # la ficha no se cierra con Alt+F4
 
-        def al_mostrar_ficha() -> None:
-            """Al aparecer la píldora: fuera de la barra de tareas, esquinas redondeadas y anclada al escritorio."""
-            ocultar_de_barra_tareas(TITULO_FICHA, reaparecer=True)
-            # Buscamos la ventana por su título AHORA: una vez anclada al escritorio deja de ser
-            # una ventana "de primer nivel" y FindWindowW ya no la encuentra (fallo de la v1.7).
-            hwnd = buscar_ventana(TITULO_FICHA)
-            redondear_esquinas(hwnd, radio_css=RADIO_FICHA, alto_css=ALTO_FICHA)
-            if modo == "escritorio" and hwnd:
-                nueva_ficha.anclaje = anclar_al_escritorio(hwnd, nueva_ficha.pos)
-            # Si la página ya ha medido su contenido antes de que existiera la ventana, se aplica ahora
-            nueva_ficha._hwnd = hwnd
-            nueva_ficha.aplicar_ancho()
+    def al_mostrar_ficha() -> None:
+        """Al aparecer la píldora: fuera de la barra de tareas, esquinas redondeadas y anclada al escritorio."""
+        ocultar_de_barra_tareas(TITULO_FICHA, reaparecer=True)
+        # Buscamos la ventana por su título AHORA: una vez anclada al escritorio deja de ser
+        # una ventana "de primer nivel" y FindWindowW ya no la encuentra (fallo de la v1.7).
+        hwnd = buscar_ventana(TITULO_FICHA)
+        redondear_esquinas(hwnd, radio_css=RADIO_FICHA, alto_css=ALTO_FICHA)
+        modo_ahora = (cfg.get("ficha_escritorio") or {}).get("modo", "escritorio")  # el de ahora
+        if modo_ahora == "escritorio" and hwnd and not nueva_ficha.anclaje:
+            nueva_ficha.anclaje = anclar_al_escritorio(hwnd, nueva_ficha.pos)
+        # Si la página ya ha medido su contenido antes de que existiera la ventana, se aplica ahora
+        nueva_ficha._hwnd = hwnd
+        nueva_ficha.aplicar_ancho()
 
-        vf.events.shown += al_mostrar_ficha
+    vf.events.shown += al_mostrar_ficha
 
     def arranque() -> None:
         iniciar_bandeja(
@@ -549,9 +684,9 @@ def main() -> None:
             icono_ref,
             abrir_panel=api.alternar,
             actualizar_ahora=api.refrescar,
-            abrir_asistente=ventana_asistente.show,
+            abrir_ajustes=lambda: api_ajustes._mostrar("ajustes"),
         )
-        registrar_atajo(cfg, api)
+        atajo_ref["atajo"] = registrar_atajo(cfg, api)
         if demo:
             api.mostrar()
         else:

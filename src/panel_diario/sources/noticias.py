@@ -1,7 +1,7 @@
 """Noticias por pestañas a partir de RSS (medios y búsquedas de Google Noticias).
 
 Lee los feeds de config.json en paralelo, junta la misma noticia publicada por varios medios,
-filtra por palabras y antigüedad y traduce lo que haga falta (traduccion.py).
+filtra por palabras y antigüedad. Cada noticia sale en su idioma, sin traducir.
 """
 
 from __future__ import annotations
@@ -16,7 +16,6 @@ from concurrent.futures import ThreadPoolExecutor
 import feedparser
 
 from panel_diario.sources import comun
-from panel_diario.sources.traduccion import traduir_noticies
 
 log = logging.getLogger("panel")
 
@@ -91,7 +90,7 @@ def _leer_feed(fuente: dict, categoria: str, horas_max: int) -> tuple[list, str 
                 "categoria": categoria,
                 "portada": bool(fuente.get("portada")),
                 "tema": fuente.get("tema", ""),  # en Cultura: de qué búsqueda viene (museus, concerts...)
-                "idioma": fuente.get("idioma", ""),  # idioma conocido de la fuente ("ca", "es"...): evita el traductor
+                "idioma": fuente.get("idioma", ""),  # idioma de la fuente ("ca", "es"...), si se conoce
             }
         )
     return items, None
@@ -247,5 +246,4 @@ def obtener_noticias(cfg: dict) -> tuple[dict, list]:
         noticies = [_representante(g, prioridad) for g in grupos]
         noticies = limitar_per_font(noticies, cfg.get("max_per_font", {}).get(cat))
         salida[cat] = noticies[: por_cat.get(cat, n)]
-    traduir_noticies(salida, cfg)
     return salida, errores

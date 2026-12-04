@@ -2,7 +2,8 @@
 
 Datos de la API pública de calidad del aire de Open-Meteo (sin clave), la misma fuente que el
 tiempo. La calidad del aire es el índice europeo (EAQI); el polen solo existe en Europa y en
-temporada: fuera de ella llega vacío y no se muestra.
+temporada: fuera de ella llega vacío y no se muestra. Datos neutros (spec 002): tramos numéricos
+e ids de polen; los nombres los pone la interfaz.
 """
 
 from __future__ import annotations
@@ -13,43 +14,39 @@ from panel_diario.sources import comun
 
 API = "https://air-quality-api.open-meteo.com/v1/air-quality"
 
-# Índice europeo de calidad del aire: límite superior de cada tramo y su nombre (escala de la AEMA)
-AQI_LEVELS: tuple[tuple[float, str], ...] = (
-    (20, "Bona"),
-    (40, "Acceptable"),
-    (60, "Moderada"),
-    (80, "Dolenta"),
-    (100, "Molt dolenta"),
-    (math.inf, "Extremadament dolenta"),
+# Índice europeo de calidad del aire: límite superior de cada tramo (escala de la AEMA). El tramo 0
+# es «bona» y el 5, «extremadament dolenta»: los nombres, en la interfaz.
+AQI_LEVELS: tuple[float, ...] = (20, 40, 60, 80, 100, math.inf)
+
+# Pólenes de Open-Meteo (sus ids; los nombres, en la interfaz)
+POLLENS: tuple[str, ...] = (
+    "grass_pollen",
+    "olive_pollen",
+    "birch_pollen",
+    "alder_pollen",
+    "mugwort_pollen",
+    "ragweed_pollen",
 )
 
-# Pólenes de Open-Meteo y su nombre en catalán
-POLLENS: dict[str, str] = {
-    "grass_pollen": "Gramínies",
-    "olive_pollen": "Olivera",
-    "birch_pollen": "Bedoll",
-    "alder_pollen": "Vern",
-    "mugwort_pollen": "Artemísia",
-    "ragweed_pollen": "Ambròsia",
-}
-# Granos/m³: por debajo del primero no se muestra. Tramos orientativos, iguales para todos los pólenes
-POLLEN_LEVELS: tuple[tuple[float, str], ...] = ((1, ""), (10, "baix"), (50, "moderat"), (math.inf, "alt"))
+# Granos/m³: por debajo del primero (tramo 0) no se muestra; 1 bajo, 2 moderado, 3 alto.
+# Tramos orientativos, iguales para todos los pólenes
+POLLEN_LEVELS: tuple[float, ...] = (1, 10, 50, math.inf)
 
 
-def level_of(value: float, levels: tuple[tuple[float, str], ...]) -> tuple[int, str]:
-    """(número de tramo, nombre) del primer tramo cuyo límite supera el valor."""
-    return next((i, name) for i, (limit, name) in enumerate(levels) if value < limit)
+def level_of(value: float, levels: tuple[float, ...]) -> int:
+    """Número del primer tramo cuyo límite supera el valor."""
+    return next(i for i, limit in enumerate(levels) if value < limit)
 
 
 def pollen_today(hourly: dict) -> list[dict]:
     """Cada polen presente hoy (su máximo de las horas del día), de más a menos."""
     out = []
-    for key, name in POLLENS.items():
+    for key in POLLENS:
         values = [v for v in hourly.get(key) or [] if v is not None]
         peak = max(values, default=0.0)
-        tier, label = level_of(peak, POLLEN_LEVELS)
+        tier = level_of(peak, POLLEN_LEVELS)
         if tier > 0:
-            out.append({"nom": name, "valor": round(peak, 1), "nivell": label})
+            out.append({"id": key, "valor": round(peak, 1), "nivell": tier})
     return sorted(out, key=lambda p: p["valor"], reverse=True)
 
 
@@ -68,5 +65,4 @@ def obtener_aire(cfg: dict) -> dict:
     }
     data = comun.get(API, params=params).json()
     aqi = data["current"]["european_aqi"]
-    tier, label = level_of(aqi, AQI_LEVELS)
-    return {"ica": round(aqi), "qualitat": label, "nivell": tier, "pollen": pollen_today(data.get("hourly", {}))}
+    return {"ica": round(aqi), "nivell": level_of(aqi, AQI_LEVELS), "pollen": pollen_today(data.get("hourly", {}))}

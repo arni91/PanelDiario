@@ -41,7 +41,7 @@ def _winner(season_id: str, event_id: str) -> str | None:
 
 
 def obtener_motogp() -> dict:
-    """{"proxim": {nom, data} | None, "ultim": {nom, guanyador} | None}, como la F1."""
+    """{"proxim": {nom, fecha ISO} | None, "ultim": {nom, guanyador} | None}, como la F1."""
     season_id = _season_id()
     events = [e for e in _api("events", {"seasonUuid": season_id}) if not e.get("test")]
     events.sort(key=lambda e: e["date_end"])
@@ -50,7 +50,7 @@ def obtener_motogp() -> dict:
     out: dict = {"proxim": None, "ultim": None}
     if upcoming:
         nxt = upcoming[0]
-        out["proxim"] = {"nom": gp_name(nxt["name"]), "data": comun.dia_curt(date.fromisoformat(nxt["date_end"]))}
+        out["proxim"] = {"nom": gp_name(nxt["name"]), "fecha": date.fromisoformat(nxt["date_end"]).isoformat()}
     if finished:
         winner = _winner(season_id, finished[-1]["id"])
         if winner:

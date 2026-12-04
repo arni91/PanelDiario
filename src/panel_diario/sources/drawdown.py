@@ -1,4 +1,7 @@
-"""Caída de un ETF desde su máximo histórico y nivel de aportación extra (Yahoo Finance, no oficial)."""
+"""Caída de un ETF desde su máximo histórico y nivel de aportación extra (Yahoo Finance, no oficial).
+
+Datos neutros (spec 002): fechas ISO ("2026-02-14") y hora ISO local ("2026-12-04T17:35").
+"""
 
 from __future__ import annotations
 
@@ -59,8 +62,15 @@ def maximo_de_cierres(res: dict) -> tuple[float, str, str]:
     if not pares:
         raise RuntimeError("Yahoo no ha devuelto cierres")
     ts_max, maximo = max(pares, key=lambda p: p[1])
-    fecha = lambda ts: datetime.fromtimestamp(ts).strftime("%d/%m/%Y")  # noqa: E731
-    return maximo, fecha(ts_max), fecha(pares[0][0])
+    return maximo, _fecha(ts_max), _fecha(pares[0][0])
+
+
+def _fecha(ts: float) -> str:
+    return datetime.fromtimestamp(ts, comun.TZ).strftime("%Y-%m-%d")
+
+
+def _hora(ts: float) -> str:
+    return datetime.fromtimestamp(ts, comun.TZ).strftime("%Y-%m-%dT%H:%M")
 
 
 # Regla de compras extra: a partir de cada caída, cuánto añadir a la aportación habitual, en %
@@ -86,7 +96,9 @@ def obtener_drawdown(cfg: dict, cache_path: Path) -> dict:
     cache = {}
     try:
         cache = json.loads(cache_path.read_text(encoding="utf-8"))
-        if cache.get("ticker") != ticker:  # si cambias de ticker, se empieza de cero
+        # Si cambias de ticker, se empieza de cero; también con la caché de 5.x, que guardaba las
+        # fechas ya formateadas ("14/02/2026") y se mezclarían con las ISO
+        if cache.get("ticker") != ticker or "/" in str(cache.get("fecha_maximo", "")):
             cache = {}
     except Exception:  # noqa: BLE001  (no hay caché todavía o está dañada)
         cache = {}
@@ -109,12 +121,12 @@ def obtener_drawdown(cfg: dict, cache_path: Path) -> dict:
                 ticker=ticker,
                 precio=float(precio),
                 moneda=meta.get("currency", "EUR"),
-                hora=datetime.fromtimestamp(t).strftime("%d/%m %H:%M"),
+                hora=_hora(t),
                 precio_ts_consulta=ahora,
             )
             if cache["precio"] > cache["maximo"]:  # nuevo máximo histórico
                 cache["maximo"] = cache["precio"]
-                cache["fecha_maximo"] = datetime.fromtimestamp(t).strftime("%d/%m/%Y")
+                cache["fecha_maximo"] = _fecha(t)
             cache_path.write_text(json.dumps(cache, ensure_ascii=False), encoding="utf-8")
         except Exception as ex:  # noqa: BLE001
             if "precio" not in cache:

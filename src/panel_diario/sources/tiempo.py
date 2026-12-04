@@ -1,55 +1,58 @@
 """Tiempo actual, próximas 12 horas y 6 días (Open-Meteo, sin clave).
 
 Lo usa la píldora del escritorio (temperatura e icono) y la tarjeta de tiempo del panel.
+Devuelve datos neutros (spec 002): códigos WMO y fechas ISO locales; los textos los pone la interfaz.
 """
 
 from __future__ import annotations
 
-from datetime import datetime
-
+from panel_diario import i18n
 from panel_diario.sources import comun
 
-WMO = {  # descripcions en català (codis WMO d'Open-Meteo)
-    0: ("☀️", "Serè"),
-    1: ("🌤️", "Gairebé serè"),
-    2: ("⛅", "Parcialment ennuvolat"),
-    3: ("☁️", "Ennuvolat"),
-    45: ("🌫️", "Boira"),
-    48: ("🌫️", "Boira gebradora"),
-    51: ("🌦️", "Plugim feble"),
-    53: ("🌦️", "Plugim"),
-    55: ("🌧️", "Plugim intens"),
-    56: ("🌧️", "Plugim gelat"),
-    57: ("🌧️", "Plugim gelat"),
-    61: ("🌦️", "Pluja feble"),
-    63: ("🌧️", "Pluja"),
-    65: ("🌧️", "Pluja forta"),
-    66: ("🌧️", "Pluja gelada"),
-    67: ("🌧️", "Pluja gelada forta"),
-    71: ("🌨️", "Neu feble"),
-    73: ("🌨️", "Neu"),
-    75: ("❄️", "Neu forta"),
-    77: ("🌨️", "Calamarsa fina"),
-    80: ("🌦️", "Ruixats febles"),
-    81: ("🌧️", "Ruixats"),
-    82: ("⛈️", "Ruixats forts"),
-    85: ("🌨️", "Ruixats de neu"),
-    86: ("❄️", "Ruixats de neu forts"),
-    95: ("⛈️", "Tempesta"),
-    96: ("⛈️", "Tempesta amb calamarsa"),
-    99: ("⛈️", "Tempesta forta amb calamarsa"),
+WMO = {  # icono de cada código WMO de Open-Meteo; el texto, en ui/i18n (tiempo.codigo.<n>)
+    0: "☀️",
+    1: "🌤️",
+    2: "⛅",
+    3: "☁️",
+    45: "🌫️",
+    48: "🌫️",
+    51: "🌦️",
+    53: "🌦️",
+    55: "🌧️",
+    56: "🌧️",
+    57: "🌧️",
+    61: "🌦️",
+    63: "🌧️",
+    65: "🌧️",
+    66: "🌧️",
+    67: "🌧️",
+    71: "🌨️",
+    73: "🌨️",
+    75: "❄️",
+    77: "🌨️",
+    80: "🌦️",
+    81: "🌧️",
+    82: "⛈️",
+    85: "🌨️",
+    86: "❄️",
+    95: "⛈️",
+    96: "⛈️",
+    99: "⛈️",
 }
 # De noche, cada icono con sol pasa a su versión sin sol: luna si está despejado, nube o lluvia si no
 NOCHE = {0: "🌙", 1: "🌙", 2: "☁️", 51: "🌧️", 53: "🌧️", 61: "🌧️", 80: "🌧️"}
 
 
-def _wmo(code: int | None, es_dia: bool = True) -> tuple[str, str]:
-    """Icono y texto en catalán de un código de tiempo WMO (de noche, luna en vez de sol)."""
-    codigo = int(code or 0)
-    icono, texto = WMO.get(codigo, ("🌡️", "—"))
-    if not es_dia and codigo in NOCHE:
-        icono = NOCHE[codigo]
-    return icono, texto
+def texto(codigo: int | None) -> str:
+    """Descripción de un código WMO en el idioma elegido (la usan la bandeja y la píldora)."""
+    clave = f"tiempo.codigo.{int(codigo or 0)}"
+    return i18n.t(clave) if i18n.existe(clave) else "—"
+
+
+def icono(codigo: int | None, es_dia: bool = True) -> str:
+    """Icono (emoji) de un código WMO; de noche, sin sol (luna si está despejado)."""
+    c = int(codigo or 0)
+    return NOCHE[c] if not es_dia and c in NOCHE else WMO.get(c, "🌡️")
 
 
 def obtener_tiempo(cfg: dict) -> dict:
@@ -68,34 +71,35 @@ def obtener_tiempo(cfg: dict) -> dict:
     }
     d = comun.get("https://api.open-meteo.com/v1/forecast", params=params).json()
     c = d["current"]
-    icono, texto = _wmo(c["weather_code"], c.get("is_day", 1) == 1)
+    es_dia = c.get("is_day", 1) == 1
+    codigo = int(c.get("weather_code") or 0)
 
-    # Próximas 12 horas desde la hora actual
+    # Próximas 12 horas desde la hora actual (las horas de Open-Meteo ya son locales: "YYYY-MM-DDTHH:MM")
     horas = []
     h = d["hourly"]
     hora_actual = c["time"][:13]  # "YYYY-MM-DDTHH"
     inicio = next((i for i, t in enumerate(h["time"]) if t[:13] >= hora_actual), 0)
     for i in range(inicio, min(inicio + 12, len(h["time"]))):
-        ic, _ = _wmo(h["weather_code"][i], h["is_day"][i] == 1)
+        cod = int(h["weather_code"][i] or 0)
         horas.append(
             {
-                "hora": h["time"][i][11:13] + "h",
+                "hora": h["time"][i][:16],
                 "temp": round(h["temperature_2m"][i]),
                 "lluvia": h["precipitation_probability"][i] or 0,
-                "icono": ic,
+                "codigo": cod,
+                "icono": icono(cod, h["is_day"][i] == 1),
             }
         )
 
     dias = []
     dd = d["daily"]
     for i, fecha in enumerate(dd["time"]):
-        f = datetime.strptime(fecha, "%Y-%m-%d")
-        ic, tx = _wmo(dd["weather_code"][i])
+        cod = int(dd["weather_code"][i] or 0)
         dias.append(
             {
-                "dia": "Avui" if i == 0 else comun.DIAS[f.weekday()],
-                "icono": ic,
-                "texto": tx,
+                "fecha": fecha,
+                "codigo": cod,
+                "icono": icono(cod),
                 "max": round(dd["temperature_2m_max"][i]),
                 "min": round(dd["temperature_2m_min"][i]),
                 "lluvia": dd["precipitation_probability_max"][i] or 0,
@@ -109,13 +113,12 @@ def obtener_tiempo(cfg: dict) -> dict:
         "sensacion": round(c["apparent_temperature"]),
         "viento": round(c["wind_speed_10m"]),
         "humedad": c.get("relative_humidity_2m"),
-        "icono": icono,
-        "texto": texto,
-        "codigo": int(c.get("weather_code") or 0),  # código WMO: la ficha elige su color con él
-        "es_dia": c.get("is_day", 1) == 1,
+        "codigo": codigo,  # código WMO: la ficha elige su color con él y la interfaz, el texto
+        "icono": icono(codigo, es_dia),
+        "es_dia": es_dia,
         "lluvia_12h": lluvia_hoy,
-        "salida_sol": dd["sunrise"][0][11:16],
-        "puesta_sol": dd["sunset"][0][11:16],
+        "salida_sol": dd["sunrise"][0][:16],
+        "puesta_sol": dd["sunset"][0][:16],
         "horas": horas,
         "dias": dias[:6],
     }

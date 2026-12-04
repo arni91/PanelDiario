@@ -9,7 +9,8 @@ from typing import Any
 
 from PIL import Image, ImageDraw, ImageFont
 
-from panel_diario.config import CONFIG
+from panel_diario import i18n
+from panel_diario.sources import tiempo
 from panel_diario.state import Estado
 
 
@@ -44,7 +45,7 @@ def refrescar_icono(estado: Estado, icono_ref: dict) -> None:
     t = estado.datos["secciones"].get("tiempo")
     if t:
         icono.icon = icono_temperatura(t.get("temp"))
-        icono.title = f"{t['lugar']}: {t['temp']}° · {t['texto']}"
+        icono.title = f"{t['lugar']}: {t['temp']}° · {tiempo.texto(t.get('codigo'))}"
     else:
         icono.icon = icono_temperatura(None)
 
@@ -54,7 +55,7 @@ def iniciar_bandeja(
     icono_ref: dict,
     abrir_panel: Callable[[], Any],
     actualizar_ahora: Callable[[], Any],
-    abrir_asistente: Callable[[], Any],
+    abrir_ajustes: Callable[[], Any],
 ) -> None:
     """Crea el icono y su menú. Recibe las acciones como funciones para no depender de app.py.
 
@@ -62,21 +63,35 @@ def iniciar_bandeja(
     mensajes del icono pertenece al hilo que la crea y debe seguir vivo."""
     import pystray
 
+    def menu() -> Any:
+        """El menú en el idioma actual: se rehace al cambiarlo (rehacer_menu)."""
+        return pystray.Menu(
+            pystray.MenuItem(i18n.t("bandeja.abrir"), lambda: abrir_panel(), default=True),
+            pystray.MenuItem(i18n.t("bandeja.actualizar"), lambda: actualizar_ahora()),
+            # config.json se abre desde Ajustes › Avanzado (spec 002, RF-31)
+            pystray.MenuItem(i18n.t("bandeja.ajustes"), lambda: abrir_ajustes()),
+            pystray.MenuItem(i18n.t("bandeja.salir"), lambda icono: salir(icono)),
+        )
+
+    icono_ref["menu"] = menu
+
     def hilo() -> None:
         """Crea el menú y el icono y se queda atendiendo sus clics (bloquea este hilo)."""
-        menu = pystray.Menu(
-            pystray.MenuItem("Obre el panell", lambda: abrir_panel(), default=True),
-            pystray.MenuItem("Actualitza ara", lambda: actualizar_ahora()),
-            pystray.MenuItem("Configura…", lambda: abrir_asistente()),
-            pystray.MenuItem("Obre config.json", lambda: os.startfile(CONFIG)),
-            pystray.MenuItem("Surt", lambda icono: salir(icono)),
-        )
-        icono = pystray.Icon("PanelDiario", icono_temperatura(None), "Panel Diario", menu)
+        icono = pystray.Icon("PanelDiario", icono_temperatura(None), "Panel Diario", menu())
         icono_ref["icono"] = icono
         refrescar_icono(estado, icono_ref)
         icono.run()
 
     threading.Thread(target=hilo, daemon=True).start()
+
+
+def rehacer_menu(estado: Estado, icono_ref: dict) -> None:
+    """Tras cambiar de idioma: el menú y el texto emergente del icono, en el nuevo (RF-15)."""
+    icono, menu = icono_ref.get("icono"), icono_ref.get("menu")
+    if icono and menu:
+        icono.menu = menu()
+        icono.update_menu()
+    refrescar_icono(estado, icono_ref)
 
 
 def salir(icono: Any) -> None:

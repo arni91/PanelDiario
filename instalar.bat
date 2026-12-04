@@ -1,6 +1,6 @@
 @echo off
 rem Instala o actualiza el Panel Diario: entorno con uv, accesos directos (Inicio y Escritorio)
-rem y arranque. Si ya estaba abierto, lo reinicia. La primera vez se abre el asistente de configuracion.
+rem y arranque. Si ya estaba abierto, lo reinicia. La primera vez se abre Ajustes en modo guiado.
 rem Uso: instalar.bat [/silencioso]   (/silencioso: sin pausas, para lanzarlo desde otro programa)
 setlocal
 set "PAUSA=pause"
@@ -44,8 +44,8 @@ rem --no-dev: sin las herramientas de desarrollo. --inexact: si ya estan (quien 
 uv sync --locked --no-dev --inexact --quiet
 if errorlevel 1 goto :error
 
-rem --- La primera vez no hay config.json: el panel abre solo el asistente de configuracion,
-rem que pregunta ciudad, agenda, equipo, ETF y noticias y escribe config.json (no va a git).
+rem --- La primera vez no hay config.json: el panel abre solo Ajustes en modo guiado,
+rem que pregunta idioma, ciudad, agenda, equipos, mercados y noticias y escribe config.json (no va a git).
 
 
 rem --- Accesos directos: Inicio (arranca con Windows) y Escritorio (para reabrirlo) ---

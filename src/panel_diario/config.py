@@ -1,17 +1,25 @@
 """Rutas del proyecto y lectura de config.json (la configuración personal, fuera de git).
 
 Si config.json falta o está mal escrito, cargar_config() lanza ConfigError con un mensaje
-claro en catalán (lo ve el usuario) y el panel no arranca.
+claro en catalán (lo ve el usuario) y el panel no arranca. Si es de una versión de formato
+anterior, lo migra (config_migrations.py) y lo reescribe, con una copia del original antes.
 """
 
 from __future__ import annotations
 
+import copy
 import json
+import logging
 import os
 from pathlib import Path
+from typing import Any
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
+from panel_diario import config_migrations as migraciones
+from panel_diario import i18n
 from panel_diario.sources import comun
+
+log = logging.getLogger("panel")
 
 PAQUETE = Path(__file__).resolve().parent  # carpeta del paquete: ui/ y demo.json
 # config.json vive en la raíz del proyecto (src/panel_diario -> src -> raíz), donde lo edita cada uno.
@@ -30,20 +38,107 @@ class ConfigError(Exception):
     """config.json falta o no se puede leer: el panel no puede arrancar."""
 
 
-def cargar_config(ruta: Path = CONFIG) -> dict:
-    """Lee y valida config.json (o la plantilla). Lanza ConfigError con el motivo en catalán."""
-    if not ruta.exists():
-        raise ConfigError("No trobo config.json. Executa instalar.bat: el crea a partir de config.example.json.")
+# Valores por defecto de las claves generales; los de cada sección salen de su definición
+# (registro de secciones). Una clave que falta en config.json toma el valor de aquí (RF-7).
+DEFAULTS_GENERALES: dict[str, Any] = {
+    "ficha_escritorio": {"activa": True, "modo": "escritorio"},
+    "actualizar_minutos": 30,
+    "atajo_teclado": "ctrl+alt+n",
+}
+
+
+def defaults() -> dict[str, Any]:
+    """Todos los valores por defecto: los generales y los de cada sección del registro (copia)."""
+    from panel_diario.sections import registry  # aquí y no arriba: el registro importa las fuentes
+
+    todos = copy.deepcopy(DEFAULTS_GENERALES)
+    for s in registry.SECCIONES:
+        todos.update(copy.deepcopy(dict(s.claves)))
+    return todos
+
+
+_FALTA = object()
+
+
+def _buscar(d: Any, partes: list[str]) -> Any:
+    for parte in partes:
+        if not isinstance(d, dict) or parte not in d:
+            return _FALTA
+        d = d[parte]
+    return d
+
+
+def valor(cfg: dict, ruta: str) -> Any:
+    """El valor de una clave ("ficha_escritorio.modo"), o su valor por defecto si falta (o None)."""
+    partes = ruta.split(".")
+    v = _buscar(cfg, partes)
+    if v is _FALTA:
+        v = _buscar(defaults(), partes)
+    return None if v is _FALTA else v
+
+
+def es_de_version_futura(cfg: dict) -> bool:
+    """config.json escrito por una versión más nueva de la aplicación (no se modifica, RF-8)."""
     try:
-        cfg = json.loads(ruta.read_text(encoding="utf-8"))
+        return migraciones.version_de(cfg) > migraciones.VERSION_FORMATO
+    except migraciones.VersionInvalida:
+        return False
+
+
+def cargar_config(ruta: Path = CONFIG, escribir_migracion: bool = True) -> dict:
+    """Lee y valida config.json (o la plantilla). Lanza ConfigError con el motivo en el idioma de
+    config.json o, si no se puede leer, en el de Windows (spec 002, RF-9).
+
+    Si es de una versión de formato anterior, lo migra; con `escribir_migracion`, antes copia el
+    original a config.json.v<N>.bak (sin pisar una copia anterior) y después escribe el migrado.
+    """
+    if not ruta.exists():
+        raise ConfigError(i18n.t("config.no_existe", idioma=i18n.por_defecto()))
+    texto = ruta.read_text(encoding="utf-8")
+    try:
+        cfg = json.loads(texto)
     except json.JSONDecodeError as ex:
-        raise ConfigError(
-            f"config.json està mal escrit (línia {ex.lineno}, columna {ex.colno}): {ex.msg}.\n"
-            "Revisa comes, cometes i claus en aquella línia."
-        ) from ex
+        textos = {"linea": ex.lineno, "columna": ex.colno, "motivo": ex.msg}
+        raise ConfigError(i18n.t("config.json_invalido", idioma=i18n.por_defecto(), **textos)) from ex
     if not isinstance(cfg, dict):
-        raise ConfigError("config.json ha de ser un objecte JSON ({ ... }).")
+        raise ConfigError(i18n.t("config.no_es_objeto", idioma=i18n.por_defecto()))
+    try:
+        version = migraciones.version_de(cfg)
+    except migraciones.VersionInvalida as ex:
+        raise ConfigError(i18n.t("config.version_invalida", idioma=i18n.idioma_de(cfg), valor=ex)) from ex
+    if version > migraciones.VERSION_FORMATO:
+        log.warning(
+            "config.json es de una versión de formato más nueva (%d > %d): no se modifica",
+            version,
+            migraciones.VERSION_FORMATO,
+        )
+        return cfg
+    if version < migraciones.VERSION_FORMATO:
+        cfg = migraciones.migrar(cfg)
+        log.info("config.json migrado de la versión de formato %d a la %d", version, migraciones.VERSION_FORMATO)
+        if escribir_migracion:
+            copia = ruta.with_name(f"{ruta.name}.v{version}.bak")
+            # Copia exacta (bytes, no texto: en Windows cambiaría los saltos de línea), para volver a
+            # la versión anterior con solo copiarla encima. La primera es la buena: no se pisa.
+            if not copia.exists():
+                copia.write_bytes(ruta.read_bytes())
+            guardar_config(cfg, ruta)
     return cfg
+
+
+# Ficheros de datos que dejaron versiones anteriores y ya no usa nadie: el traductor de noticias
+# (memoria de traducciones y pausa tras un bloqueo), que se quitó en 6.0 (spec 002, RF-18).
+OBSOLETOS = ("traduccions.json", "traductor_pausa.json")
+
+
+def borrar_ficheros_obsoletos(datos_dir: Path = DATOS_DIR) -> None:
+    """Borra los ficheros de OBSOLETOS. Si no existen o no se pueden borrar (OneDrive los tiene
+    abiertos), sigue sin error: se vuelve a intentar en el arranque siguiente."""
+    for nombre in OBSOLETOS:
+        try:
+            (datos_dir / nombre).unlink(missing_ok=True)
+        except OSError as ex:
+            log.info("No se puede borrar %s (se reintentará al arrancar): %s", nombre, ex)
 
 
 def aplicar_zona_horaria(cfg: dict) -> None:
@@ -58,13 +153,11 @@ def aplicar_zona_horaria(cfg: dict) -> None:
     try:
         comun.TZ = ZoneInfo(nombre)
     except (ZoneInfoNotFoundError, ValueError) as ex:
-        raise ConfigError(
-            f"config.json: la zona horària «{nombre}» no existeix (ubicacion → zona_horaria). Exemple: Europe/Madrid."
-        ) from ex
+        raise ConfigError(i18n.t("config.zona_horaria", idioma=i18n.idioma_de(cfg), nombre=nombre)) from ex
 
 
 def guardar_config(cfg: dict, ruta: Path = CONFIG) -> None:
-    """Escribe config.json (lo usa el asistente). Antes copia el anterior a config.json.bak."""
+    """Escribe config.json (lo usa Ajustes). Antes copia el anterior a config.json.bak."""
     if ruta.exists():
         ruta.with_name(ruta.name + ".bak").write_text(ruta.read_text(encoding="utf-8"), encoding="utf-8")
     ruta.write_text(json.dumps(cfg, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

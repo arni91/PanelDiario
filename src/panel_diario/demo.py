@@ -9,11 +9,11 @@ los tests no dependan de la hora en que se ejecutan; el panel lo recibe en "ahor
 from __future__ import annotations
 
 import json
-from datetime import datetime, time, timedelta
+from datetime import date, datetime, time, timedelta
 from pathlib import Path
 from typing import Any
 
-from panel_diario.sources import agenda, avisos, comun, plans, tiempo
+from panel_diario.sources import tiempo
 
 DEMO = Path(__file__).resolve().parent / "demo.json"
 HORA_DEMO = time(10, 30)
@@ -29,35 +29,52 @@ def _ultimo_cierre(ahora: datetime) -> datetime:
     return cierre
 
 
+def _iso_local(dia: date, hhmm: str, ahora: datetime) -> str:
+    """«HH:MM» del día `dia` como fecha ISO local con desfase (como las fuentes reales)."""
+    h, m = (int(x) for x in hhmm.split(":"))
+    return datetime.combine(dia, time(h, m), ahora.tzinfo).isoformat(timespec="minutes")
+
+
 def cargar(ahora: datetime, ruta: Path = DEMO) -> dict[str, Any]:
     """Los datos de demo.json con las fechas calculadas desde el día de `ahora` a las HORA_DEMO."""
     ahora = datetime.combine(ahora.date(), HORA_DEMO, ahora.tzinfo)
     d: dict[str, Any] = json.loads(ruta.read_text(encoding="utf-8"))
     hoy = ahora.date()
-    hora_mercado = _ultimo_cierre(ahora).strftime("%d/%m %H:%M")
+    hora_mercado = _ultimo_cierre(ahora).strftime("%Y-%m-%dT%H:%M")
     s = d["secciones"]
     d["actualizado"] = ahora.strftime("%H:%M")
     d["ahora"] = ahora.timestamp()  # el panel mide «fa X min» y la hora de la luz desde aquí
+    # Cada sección, actualizada hace un rato (sale «fa 12 min» en su cabecera, RF-39)
+    hace_un_rato = (ahora - timedelta(minutes=12)).isoformat(timespec="seconds")
+    d["actualizado_en"] = dict.fromkeys(s, hace_un_rato)
 
-    # Iconos y textos por el mismo _wmo que la fuente real, de día o de noche según la hora
+    # Iconos por la misma función que la fuente real, de día o de noche según la hora
     t = s["tiempo"]
-    es_dia = lambda hhmm: t["salida_sol"] <= hhmm < t["puesta_sol"]  # noqa: E731
-    t["icono"], t["texto"] = tiempo._wmo(t.pop("codi"), es_dia(ahora.strftime("%H:%M")))
+    es_dia = lambda hhmm: t["salida_sol"][-5:] <= hhmm < t["puesta_sol"][-5:]  # noqa: E731
+    t["codigo"] = t.pop("codi")
+    t["icono"] = tiempo.icono(t["codigo"], es_dia(ahora.strftime("%H:%M")))
     for i, h in enumerate(t["horas"]):
-        hhmm = (ahora + timedelta(hours=i)).strftime("%H:%M")
-        h["hora"] = hhmm[:2] + "h"
-        h["icono"], _ = tiempo._wmo(h.pop("codi"), es_dia(hhmm))
+        cuando = ahora.replace(minute=0) + timedelta(hours=i)
+        h["hora"] = cuando.strftime("%Y-%m-%dT%H:%M")
+        h["codigo"] = h.pop("codi")
+        h["icono"] = tiempo.icono(h["codigo"], es_dia(cuando.strftime("%H:%M")))
     for i, x in enumerate(t["dias"]):
-        x["dia"] = "Avui" if i == 0 else comun.DIAS[(hoy + timedelta(days=i)).weekday()]
-        x["icono"], x["texto"] = tiempo._wmo(x.pop("codi"))
+        x["fecha"] = (hoy + timedelta(days=i)).isoformat()
+        x["codigo"] = x.pop("codi")
+        x["icono"] = tiempo.icono(x["codigo"])
+    for k in ("salida_sol", "puesta_sol"):
+        t[k] = f"{hoy.isoformat()}T{t[k]}"
 
     for a in s["avisos"]:
         fin = ahora.replace(minute=0, second=0, microsecond=0) + timedelta(hours=a.pop("fins_hores"))
-        a["cuando"] = "fins " + avisos._fmt_aviso(fin)
+        a["inicio"], a["fin"], a["futuro"] = None, fin.isoformat(timespec="minutes"), False
 
     for e in s["agenda"]["eventos"]:
         dia = hoy + timedelta(days=e.pop("en_dies"))
-        e["dia"], e["es_hoy"] = agenda._etiqueta_dia(dia, hoy), dia == hoy
+        e["fecha"] = dia.isoformat()
+        hora, hora_fin = e.pop("hora"), e.pop("hora_fin")
+        e["inicio"] = _iso_local(dia, hora, ahora) if hora else ""
+        e["fin"] = _iso_local(dia, hora_fin, ahora) if hora_fin else ""
 
     for i in s["borsa"]["indexs"]:
         i["hora"] = hora_mercado
@@ -65,22 +82,21 @@ def cargar(ahora: datetime, ruta: Path = DEMO) -> dict[str, Any]:
 
     for eq in s["esports"]["equips"]:
         for m in [*eq["proxims"], eq["ultim"]]:
-            h, mi = (int(p) for p in m["hora"].split(":"))
+            h, mi = (int(p) for p in m.pop("hora").split(":"))
             cuando = datetime.combine(hoy + timedelta(days=m.pop("en_dies")), datetime.min.time(), ahora.tzinfo)
             cuando = cuando.replace(hour=h, minute=mi)
-            m["data"], m["ts"] = comun.dia_curt(cuando.date()), int(cuando.timestamp())
+            m["inicio"] = cuando.strftime("%Y-%m-%dT%H:%M")
     for k in ("f1", "motogp"):
         pr = s["esports"][k]["proxim"]
         dia = hoy + timedelta(days=pr.pop("en_dies"))
-        pr["data"] = comun.dia_curt(dia + timedelta(days=(6 - dia.weekday()) % 7))  # las carreras, en domingo
+        pr["fecha"] = (dia + timedelta(days=(6 - dia.weekday()) % 7)).isoformat()  # las carreras, en domingo
 
     for lista in (s["plans"]["per_a_tu"], s["plans"]["tot"]):
         for x in lista:
             if "fins_en_dies" in x:
-                x["quan"] = plans._when(hoy, hoy + timedelta(days=x.pop("fins_en_dies")), hoy)
+                x["inicio"], x["fin"] = hoy.isoformat(), (hoy + timedelta(days=x.pop("fins_en_dies"))).isoformat()
             else:
-                dia = hoy + timedelta(days=x.pop("en_dies"))
-                x["quan"] = plans._when(dia, dia, hoy)
+                x["inicio"] = x["fin"] = (hoy + timedelta(days=x.pop("en_dies"))).isoformat()
 
     for items in s["noticias"].values():
         for n in items:

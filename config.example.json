@@ -1,4 +1,5 @@
 {
+  "config_version": 2,
   "ubicacion": {
     "nombre": "Girona",
     "lat": 41.9794,
@@ -85,36 +86,28 @@
   },
   "pestanas": [
     {
-      "id": "portades",
-      "nombre": "Portades"
+      "id": "portades"
     },
     {
-      "id": "politica",
-      "nombre": "Política"
+      "id": "politica"
     },
     {
-      "id": "economia",
-      "nombre": "Economia"
+      "id": "economia"
     },
     {
-      "id": "internacional",
-      "nombre": "Internacional"
+      "id": "internacional"
     },
     {
-      "id": "cultura",
-      "nombre": "Cultura"
+      "id": "cultura"
     },
     {
-      "id": "tecnologia",
-      "nombre": "Tecnologia"
+      "id": "tecnologia"
     },
     {
-      "id": "ciencia",
-      "nombre": "Ciència"
+      "id": "ciencia"
     },
     {
-      "id": "esports",
-      "nombre": "Esports"
+      "id": "esports"
     }
   ],
   "fuentes": {
@@ -657,14 +650,6 @@
     "Xataka"
   ],
   "paraules_excloses": {},
-  "traduccio": {
-    "activa": false,
-    "idioma": "ca",
-    "conservar": [
-      "ca",
-      "es"
-    ]
-  },
   "medios_triats": [
     "Ara",
     "VilaWeb",

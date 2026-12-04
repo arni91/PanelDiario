@@ -15,15 +15,13 @@ from panel_diario.sources import comun
 
 
 @dataclass(frozen=True)
-class Interest:
-    name: str
+class Interest:  # su nombre, en ui/i18n (plans.interes.<id>)
     keywords: tuple[str, ...]  # fragmentos de expresión regular, sin acentos y en minúsculas
 
 
-# En el orden del asistente
+# En el orden de Ajustes
 INTERESTS: dict[str, Interest] = {
     "lgtbi": Interest(
-        "LGTBIQ+",
         (
             "lgtb",
             "lgbt",
@@ -41,7 +39,6 @@ INTERESTS: dict[str, Interest] = {
         ),
     ),
     "electronica": Interest(
-        "Música electrònica",
         (
             "electronica",
             "electronic music",
@@ -56,13 +53,11 @@ INTERESTS: dict[str, Interest] = {
         ),
     ),
     "performance": Interest(
-        "Performance",
         ("performance", "performatiu", "performativa", "art d.accio", "happening", r"live art\b"),
     ),
-    "drag": Interest("Drag i cabaret", (r"drag\b", r"drags\b", "cabaret", "burlesc", "vogue")),
-    "feminisme": Interest("Feminisme", ("feminis", r"8m\b", r"25n\b", "masclis", "patriarca", "sororitat")),
+    "drag": Interest((r"drag\b", r"drags\b", "cabaret", "burlesc", "vogue")),
+    "feminisme": Interest(("feminis", r"8m\b", r"25n\b", "masclis", "patriarca", "sororitat")),
     "reivindicatiu": Interest(
-        "Reivindicatiu",
         (
             "activis",
             "reivindicativ",
@@ -77,7 +72,6 @@ INTERESTS: dict[str, Interest] = {
         ),
     ),
     "underground": Interest(
-        "Underground i experimental",
         (
             "underground",
             "experimental",
@@ -91,7 +85,6 @@ INTERESTS: dict[str, Interest] = {
         ),
     ),
     "art_contemporani": Interest(
-        "Art contemporani",
         ("art contemporani", "creacio contemporania", "videoart", "videocreaci", r"macba\b", r"cccb\b"),
     ),
 }

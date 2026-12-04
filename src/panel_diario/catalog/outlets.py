@@ -1,6 +1,6 @@
 """Catálogo público de medios: grupos, secciones y feeds RSS verificados.
 
-El asistente ofrece los medios en dos bloques: Actualitat (generalistas, por zona: Catalunya,
+Ajustes ofrece los medios en dos bloques: Actualitat (generalistas, por zona: Catalunya,
 Espanya, Europa, Món) y Per temes (Economia, Tecnologia, Ciència, Esports, Cultura); después, las
 secciones (Portades, Política, Economia...). Cada sección del panel junta el feed de esa sección de cada
 medio elegido; "portades" es la portada de cada medio. Feeds comprobados el 9 y el 10-11-2026 (responden,
@@ -12,45 +12,42 @@ from __future__ import annotations
 from collections.abc import Iterable
 from dataclasses import dataclass
 
-# Bloques del asistente: los diarios generalistas por zona y los medios especializados por tema
-BLOCKS: dict[str, str] = {
-    "actualitat": "Actualitat",
-    "temes": "Per temes",
-}
+# Bloques de Ajustes: los diarios generalistas por zona y los medios especializados por tema
+BLOCKS: tuple[str, ...] = ("actualitat", "temes")  # sus nombres, en ui/i18n (medios.bloque.<id>)
 
 
 @dataclass(frozen=True)
 class Group:
-    name: str
     block: str
 
 
-# Grupos en que el asistente ofrece los medios, en este orden
+# Grupos en que Ajustes ofrece los medios, en este orden (sus nombres, en ui/i18n: medios.grupo.<id>)
 GROUPS: dict[str, Group] = {
-    "catalunya": Group("Catalunya", "actualitat"),
-    "espanya": Group("Espanya", "actualitat"),
-    "europa": Group("Europa", "actualitat"),
-    "mon": Group("Món", "actualitat"),
-    "economia": Group("Economia", "temes"),
-    "tecnologia": Group("Tecnologia", "temes"),
-    "ia": Group("Laboratoris d'IA", "temes"),
-    "ciencia": Group("Ciència", "temes"),
-    "esports": Group("Esports", "temes"),
-    "cultura": Group("Cultura i revistes", "temes"),
+    "catalunya": Group("actualitat"),
+    "espanya": Group("actualitat"),
+    "europa": Group("actualitat"),
+    "mon": Group("actualitat"),
+    "economia": Group("temes"),
+    "tecnologia": Group("temes"),
+    "ia": Group("temes"),
+    "ciencia": Group("temes"),
+    "esports": Group("temes"),
+    "cultura": Group("temes"),
 }
 
-# Secciones del panel, en el orden en que salen las pestañas
-SECTIONS: dict[str, str] = {
-    "portades": "Portades",
-    "politica": "Política",
-    "economia": "Economia",
-    "internacional": "Internacional",
-    "cultura": "Cultura",
-    "tecnologia": "Tecnologia",
-    "ia": "IA",
-    "ciencia": "Ciència",
-    "esports": "Esports",
-}
+# Secciones del panel, en el orden en que salen las pestañas (sus ids: el nombre, en ui/i18n, pestanas.<id>;
+# config.json solo guarda el id, spec 002 RF-16)
+SECTIONS: tuple[str, ...] = (
+    "portades",
+    "politica",
+    "economia",
+    "internacional",
+    "cultura",
+    "tecnologia",
+    "ia",
+    "ciencia",
+    "esports",
+)
 
 
 # Secciones que miran un mes atrás, con los botones «Aquesta setmana / Aquest mes»: en IA, los

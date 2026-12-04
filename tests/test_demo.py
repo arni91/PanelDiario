@@ -1,6 +1,6 @@
 """Tests de la demo (demo.py y Api en modo demo): «ahora» fijo a las 10:30, fechas relativas y sin red."""
 
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from typing import Any
 
 import pytest
@@ -35,14 +35,13 @@ def test_no_source_is_down_and_clock_is_fixed(datos: dict[str, Any]) -> None:
 def test_upcoming_matches_and_races_are_in_the_future(datos: dict[str, Any]) -> None:
     esports = datos["secciones"]["esports"]
     for equipo in esports["equips"]:
-        assert all(m["ts"] > AHORA.timestamp() for m in equipo["proxims"])
-        assert equipo["ultim"]["ts"] < AHORA.timestamp()
-    # dia_curt sin año: el día y el mes bastan para comprobar que caen después de hoy
+        ahora = AHORA.strftime("%Y-%m-%dT%H:%M")
+        assert all(m["inicio"] > ahora for m in equipo["proxims"])
+        assert equipo["ultim"]["inicio"] < ahora
     for k in ("f1", "motogp"):
-        dia, fecha = esports[k]["proxim"]["data"].split()
-        d, m = (int(x) for x in fecha.split("/"))
-        assert (m, d) > (AHORA.month, AHORA.day)
-        assert dia == "dg"  # Gran Premio en domingo, como en la realidad
+        fecha = date.fromisoformat(esports[k]["proxim"]["fecha"])
+        assert fecha > AHORA.date()
+        assert fecha.weekday() == 6  # Gran Premio en domingo, como en la realidad
 
 
 def test_news_are_minutes_or_hours_old(datos: dict[str, Any]) -> None:
@@ -53,27 +52,29 @@ def test_news_are_minutes_or_hours_old(datos: dict[str, Any]) -> None:
 
 def test_labels_follow_today(datos: dict[str, Any]) -> None:
     s = datos["secciones"]
-    assert [h["hora"] for h in s["tiempo"]["horas"][:2]] == ["10h", "11h"]
-    assert [x["dia"] for x in s["tiempo"]["dias"][:3]] == ["Avui", "dj", "dv"]
-    assert s["agenda"]["eventos"][0] == s["agenda"]["eventos"][0] | {"dia": "Avui", "es_hoy": True}
-    assert s["agenda"]["eventos"][2]["dia"] == "Demà"
-    assert s["avisos"][0]["cuando"] == "fins avui 18:00"
-    assert s["borsa"]["indexs"][0]["hora"] == "16/03 17:35"  # a las 10:30, el cierre de ayer
-    assert s["drawdown"]["hora"] == "16/03 17:35"
+    assert [h["hora"] for h in s["tiempo"]["horas"][:2]] == ["2027-03-17T10:00", "2027-03-17T11:00"]
+    assert [x["fecha"] for x in s["tiempo"]["dias"][:2]] == ["2027-03-17", "2027-03-18"]
+    assert (s["tiempo"]["salida_sol"], s["tiempo"]["puesta_sol"]) == ("2027-03-17T08:12", "2027-03-17T18:41")
+    ev = s["agenda"]["eventos"]
+    assert ev[0] == ev[0] | {"fecha": "2027-03-17", "inicio": "2027-03-17T10:00+01:00", "fin": "2027-03-17T11:00+01:00"}
+    assert (ev[2]["fecha"], ev[2]["inicio"], ev[2]["todo_el_dia"]) == ("2027-03-18", "", True)
+    assert s["avisos"][0]["fin"] == "2027-03-17T18:00+01:00" and s["avisos"][0]["futuro"] is False
+    assert s["borsa"]["indexs"][0]["hora"] == "2027-03-16T17:35"  # a las 10:30, el cierre de ayer
+    assert s["drawdown"]["hora"] == "2027-03-16T17:35"
 
 
 def test_weather_icons_go_through_the_source_mapping(datos: dict[str, Any]) -> None:
     t = datos["secciones"]["tiempo"]
-    assert (t["icono"], t["texto"]) == ("⛅", "Parcialment ennuvolat")
+    assert (t["icono"], t["codigo"]) == ("⛅", 2)
     # Las horas despejadas (código 1) son las 18-21 h: sol antes de la puesta (18:41), luna después
     assert [h["icono"] for h in t["horas"][8:12]] == ["🌤️", "🌙", "🌙", "🌙"]
-    assert t["dias"][2] == t["dias"][2] | {"icono": "☀️", "texto": "Serè"}
+    assert t["dias"][2] == t["dias"][2] | {"icono": "☀️", "codigo": 0}
 
 
 def test_monday_market_time_is_friday_close(monkeypatch: pytest.MonkeyPatch) -> None:
     lunes = datetime(2027, 3, 22, 9, 0, tzinfo=comun.TZ)
     monkeypatch.setattr(comun, "ahora_local", lambda: lunes)
-    assert demo.cargar(lunes)["secciones"]["borsa"]["indexs"][0]["hora"] == "19/03 17:35"
+    assert demo.cargar(lunes)["secciones"]["borsa"]["indexs"][0]["hora"] == "2027-03-19T17:35"
 
 
 def test_demo_refresh_never_calls_the_network(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -83,3 +84,11 @@ def test_demo_refresh_never_calls_the_network(monkeypatch: pytest.MonkeyPatch) -
     monkeypatch.setattr(api, "_repintar", lambda: repintados.append(True))
     assert api.refrescar() is True
     assert repintados == [True]
+
+
+def test_every_section_was_updated_a_while_ago(datos: dict[str, Any]) -> None:
+    """Spec 002, RF-39: the demo shows «fa 12 min» on every section header."""
+    ahora = datos["ahora"]
+    assert set(datos["actualizado_en"]) == set(datos["secciones"])
+    for iso in datos["actualizado_en"].values():
+        assert ahora - datetime.fromisoformat(iso).timestamp() == 12 * 60

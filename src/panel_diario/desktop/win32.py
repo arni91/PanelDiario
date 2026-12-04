@@ -1,5 +1,5 @@
 """Llamadas a la API de Windows con ctypes: monitores, anclar la píldora al
-escritorio, quitar ventanas de la barra de tareas, esquinas redondeadas y mensajes de error.
+escritorio, quitar ventanas de la barra de tareas, esquinas redondeadas, mensajes de error e idioma.
 
 Trampa conocida: usar siempre _user32() (copia propia de user32). Declarar tipos en
 ctypes.windll.user32 rompe pywebview, que comparte ese objeto.
@@ -22,6 +22,26 @@ def avisar_error(texto: str) -> None:
     if os.name == "nt":
         MB_ICONERROR = 0x10
         _user32().MessageBoxW(None, texto, "Panel Diario", MB_ICONERROR)
+
+
+# Idioma principal de un LANGID de Windows (sus 10 bits bajos) -> código de los textos del panel
+_IDIOMAS_WINDOWS = {0x03: "ca", 0x0A: "es", 0x09: "en"}
+
+
+def idioma_windows() -> str:
+    """Idioma de la interfaz de Windows si el panel lo tiene ("ca", "es", "en"); si no, "".
+
+    kernel32 con copia propia, como _user32(): no se tocan los objetos que comparte pywebview.
+    """
+    if os.name != "nt":
+        return ""
+    try:
+        k = ctypes.WinDLL("kernel32")
+        k.GetUserDefaultUILanguage.restype = ctypes.c_ushort
+        langid = int(k.GetUserDefaultUILanguage())
+    except (OSError, AttributeError):
+        return ""
+    return _IDIOMAS_WINDOWS.get(langid & 0x3FF, "")
 
 
 def tamano_pantalla() -> tuple[int, int]:
@@ -326,6 +346,23 @@ def anclar_al_escritorio(hwnd: int, pos: list[int]) -> tuple[int, int] | None:
     except Exception as ex:  # noqa: BLE001
         log.warning("No se pudo anclar la ficha al escritorio: %s", ex)
         return None
+
+
+def desanclar_del_escritorio(hwnd: int, pos: list[int]) -> bool:
+    """Lo contrario de anclar_al_escritorio: la ficha vuelve a ser una ventana normal en `pos`
+    (coordenadas de pantalla). Al cambiar el modo de la ficha en Ajustes, sin reiniciar."""
+    if os.name != "nt" or not hwnd:
+        return False
+    try:
+        user32 = _user32()
+        user32.SetParent(hwnd, None)
+        SWP_NOSIZE, SWP_NOZORDER, SWP_NOACTIVATE = 0x1, 0x4, 0x10
+        user32.SetWindowPos(hwnd, None, pos[0], pos[1], 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE)
+        log.info("Ficha desanclada del escritorio")
+        return True
+    except Exception as ex:  # noqa: BLE001
+        log.warning("No se pudo desanclar la ficha del escritorio: %s", ex)
+        return False
 
 
 def poner_icono(hwnd: int | None, ico: Path) -> None:

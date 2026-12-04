@@ -6,6 +6,8 @@ async function pintar() {
   if (!a || !a.mini) return;
   try {
     const m = await a.mini();
+    // Textos del idioma elegido: al arrancar y cuando cambia (RF-15)
+    if (await I18n.cargar(a, m.idioma)) I18n.aplicar(document);
     if (m.temp === null || m.temp === undefined) return;
     document.getElementById("temp").textContent = m.temp + "°";
     document.getElementById("ico").textContent = m.icono || "🌡️";
@@ -15,7 +17,7 @@ async function pintar() {
     lluvia.textContent = m.lluvia != null ? `💧${m.lluvia}%` : "";
     lluvia.className = "lluvia" + (m.lluvia >= 40 ? " alta" : "");   // en azul si es probable
     document.getElementById("aviso").className = "aviso " + (m.aviso || "");
-    ficha.title = `${m.lugar || ""}: ${m.texto || ""}\nClic: obre · Arrossega: mou`;
+    ficha.title = `${m.lugar || ""}: ${m.texto || ""}\n${t("ficha.ayuda")}`;
     ajustarAncho(a);
   } catch (e) { /* se reintenta en el siguiente ciclo */ }
 }

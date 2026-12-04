@@ -1,0 +1,134 @@
+"""Noticias en Ajustes: medios (del catálogo o propios) y pestañas del panel.
+
+Se eligen los medios y las pestañas (Portades, Política...).
+Cada pestaña junta el feed de esa sección de cada medio elegido (catalog/outlets.py). Además:
+temas propios (búsquedas de Google Noticias). Las noticias salen en su idioma, sin traducir.
+"""
+
+from __future__ import annotations
+
+from urllib.parse import quote
+
+from panel_diario.catalog import outlets
+from panel_diario.settings.checks import Invalido
+
+# Las búsquedas de Google Noticias se hacen en catalán, en la edición de España
+GOOGLE_NEWS_LANG, GOOGLE_NEWS_COUNTRY = "ca", "ES"
+
+
+def google_news_source(query: str, topic: str = "") -> dict:
+    """Fuente de Google Noticias que busca `query` en los titulares."""
+    url = (
+        f"https://news.google.com/rss/search?q={quote(query)}"
+        f"&hl={GOOGLE_NEWS_LANG}&gl={GOOGLE_NEWS_COUNTRY}&ceid={GOOGLE_NEWS_COUNTRY}:{GOOGLE_NEWS_LANG}"
+    )
+    source = {"nombre": "Google Noticias", "url": url, "agregador": True}
+    if topic:
+        source["tema"] = topic
+    return source
+
+
+# ---------------------------------------------------------------------------
+# Opciones que se ofrecen y lo que ya hay configurado
+# ---------------------------------------------------------------------------
+
+
+def outlet_groups() -> list[dict]:
+    """Medios del catálogo por grupo (con el bloque de cada grupo), su idioma y las secciones que publican.
+
+    Los nombres de grupos y bloques, en ui/i18n: medios.grupo.<id> y medios.bloque.<id>."""
+    return [
+        {
+            "id": group,
+            "bloc": g.block,
+            "medios": [
+                {"nombre": o.name, "idioma": o.language, "seccions": list(o.feeds)}
+                for o in outlets.CATALOG
+                if o.group == group
+            ],
+        }
+        for group, g in outlets.GROUPS.items()
+    ]
+
+
+def current_choices(cfg: dict) -> dict:
+    """Lo que ya hay en config.json, para marcarlo en Ajustes."""
+    catalog_urls = {url: o.name for o in outlets.CATALOG for url in o.feeds.values()}
+    chosen: list[str] = []
+    own: list[dict] = []
+    topics: list[str] = []
+    for lista in (cfg.get("fuentes") or {}).values():
+        for f in lista:
+            name = catalog_urls.get(f.get("url", ""))
+            if name:  # del catálogo (su «tema», p. ej. «Oficial», no es un tema propio)
+                if name not in chosen:
+                    chosen.append(name)
+            elif f.get("agregador") and f.get("tema") and f["tema"] not in topics:
+                topics.append(f["tema"])
+            elif not name and not f.get("agregador") and f not in own:
+                own.append({"nombre": f["nombre"], "url": f["url"]})
+    tabs = [p["id"] for p in cfg.get("pestanas", [])]
+    return {
+        # La lista guardada manda: un medio sin feed en las secciones elegidas no sale en "fuentes"
+        "medios": cfg.get("medios_triats", chosen),
+        "propios": own,
+        "seccions": [t for t in tabs if t in outlets.SECTIONS] or ["portades"],
+        "temes": topics,
+    }
+
+
+# ---------------------------------------------------------------------------
+# Construir la parte de noticias de config.json
+# ---------------------------------------------------------------------------
+
+
+def _own_source(m: dict) -> dict:
+    name, url = (m.get("nombre") or "").strip(), (m.get("url") or "").strip()
+    if not name or not url.startswith("https://"):
+        raise Invalido("ajustes.error.medio_propio")
+    return {"nombre": name, "url": url}
+
+
+def build(outlets_answer: dict, sections_answer: dict) -> dict:
+    """Pestañas, fuentes y opciones de noticias de config.json a partir de los dos pasos.
+
+    `outlets_answer`: {"medios": [nombres del catálogo], "propios": [{"nombre", "url"}]}.
+    `sections_answer`: {"seccions": [ids], "temes": [palabras]};
+    sin pestañas elegidas, solo Portades. Los medios propios van a Portades.
+    """
+    names = list(outlets_answer.get("medios", []))
+    unknown = [n for n in names if outlets.find(n) is None]
+    if unknown:
+        raise Invalido("ajustes.error.no_catalogo", valor=unknown[0])
+    own = [_own_source(m) for m in outlets_answer.get("propios", [])]
+    chosen_sections = sections_answer.get("seccions") or ["portades"]
+
+    pestanas: list[dict] = []
+    fuentes: dict[str, list[dict]] = {}
+    for section in outlets.SECTIONS:
+        if section not in chosen_sections:
+            continue
+        sources = outlets.sources_for(section, names) + (own if section == "portades" else [])
+        if sources:
+            pestanas.append(
+                # Sin "nombre": el del catálogo sale en el idioma elegido (RF-16)
+                {"id": section} | ({"filtro_periodo": True} if section in outlets.PERIOD_SECTIONS else {})
+            )
+            fuentes[section] = sources
+
+    for i, text in enumerate(t.strip() for t in sections_answer.get("temes", [])):
+        if not text:
+            raise Invalido("ajustes.error.tema_vacio")
+        tab = f"tema{i + 1}"
+        pestanas.append({"id": tab, "nombre": text[:1].upper() + text[1:]})
+        fuentes[tab] = [google_news_source(text, topic=text)]
+
+    if not pestanas:
+        raise Invalido("ajustes.error.sin_pestanas")
+    return {
+        "medios_triats": names,
+        "pestanas": pestanas,
+        "fuentes": fuentes,
+        "titulares_por_categoria": {p["id"]: 20 if p["id"] == "portades" else 12 for p in pestanas},
+        "max_per_font": {p["id"]: 4 for p in pestanas},
+    }

@@ -8,6 +8,7 @@ import pytest
 import requests
 
 from panel_diario import state
+from panel_diario.sections import registry
 from panel_diario.sources import agenda, comun
 
 # Dirección inventada con la forma de las de Google: la parte secreta no puede salir en ningún error.
@@ -90,23 +91,18 @@ def test_el_panel_no_escribe_la_direccion_en_log_ni_cache(
     """Reproduce el fallo: state.py guardaba str(ex) del error de requests, con la URL entera."""
     monkeypatch.setattr(comun, "get", _falla_con(_http_error(404)))
     monkeypatch.setattr(state, "CACHE", tmp_path / "cache.json")
-    # Las demás secciones no salen a la red: solo interesa la agenda
-    monkeypatch.setattr(state.tiempo, "obtener_tiempo", lambda cfg: {})
-    monkeypatch.setattr(state.avisos, "obtener_avisos", lambda cfg: [])
-    monkeypatch.setattr(state.sports, "obtener_esports", lambda cfg: {})
-    monkeypatch.setattr(state.markets, "obtener_borsa", lambda cfg: {})
-    monkeypatch.setattr(state.noticias, "obtener_noticias", lambda cfg: ({}, []))
-    monkeypatch.setattr(state.drawdown, "obtener_drawdown", lambda cfg, ruta: {})
+    # Las demás secciones, ocultas: no salen a la red (solo interesa la agenda)
+    otras = [x.id for x in registry.SECCIONES if x.id != "agenda"]
     est = state.Estado()
     with caplog.at_level(logging.INFO, logger="panel"):
-        state.actualizar(est, {"agenda": {"ical_urls": [URL]}})
+        state.actualizar(est, {"agenda": {"ical_urls": [URL]}, "secciones": {"ocultas": otras}})
     assert "agenda" in est.datos["errores"]
     assert SECRETO not in caplog.text
     assert SECRETO not in str(est.datos["errores"])
     assert SECRETO not in (tmp_path / "cache.json").read_text(encoding="utf-8")
 
 
-# --- Comprobación desde el asistente --------------------------------------------------
+# --- Comprobación desde Ajustes --------------------------------------------------
 
 
 def test_comprobar_ical_cuenta_los_eventos(monkeypatch: pytest.MonkeyPatch) -> None:

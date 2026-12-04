@@ -1,7 +1,8 @@
 """Borsa: cotización y variación del día de los índices elegidos y listas de valores del día.
 
 Datos de Yahoo Finance (no oficial). Un índice que falla se omite con un aviso en el log; si
-fallan todos, se lanza la excepción y state.py conserva el último dato bueno.
+fallan todos, se lanza la excepción y state.py conserva el último dato bueno. Datos neutros
+(spec 002): la hora en ISO local y las listas del día por su id; los textos, en la interfaz.
 """
 
 from __future__ import annotations
@@ -40,7 +41,7 @@ def quote(symbol: str) -> dict:
         "preu": price,
         "canvi_pct": round(change_pct(price, previous), 2),
         "moneda": meta.get("currency", ""),
-        "hora": datetime.fromtimestamp(meta["regularMarketTime"], comun.TZ).strftime("%d/%m %H:%M"),
+        "hora": datetime.fromtimestamp(meta["regularMarketTime"], comun.TZ).strftime("%Y-%m-%dT%H:%M"),
     }
 
 
@@ -73,7 +74,5 @@ def obtener_borsa(cfg: dict) -> dict:
             errors.append(ex)
     if symbols and not indexs:
         raise RuntimeError("Yahoo Finance no respon") from errors[-1]
-    moviments = [
-        {"id": s, "nombre": markets.MOVERS.get(s, s), "valors": movers(s)} for s in screens if s in markets.MOVERS
-    ]
+    moviments = [{"id": s, "valors": movers(s)} for s in screens if s in markets.MOVERS]
     return {"indexs": indexs, "moviments": moviments}

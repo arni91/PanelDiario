@@ -1,7 +1,9 @@
 """Estado del panel: el último dato bueno de cada sección, guardado en disco (caché).
 
-actualizar() pide todas las fuentes en paralelo; la que falla conserva su dato anterior y su
-error queda en estado.datos["errores"] para avisar en el pie del panel.
+actualizar() pide las fuentes en paralelo (un pool de hilos) con un plazo total por ronda; la que
+falla o no acaba a tiempo conserva su dato anterior y su error queda en estado.datos["errores"]
+para avisar en el pie del panel. vencidas() dice qué secciones tocan, según el intervalo de cada una
+(RF-36): el bucle de app.py la consulta cada minuto.
 """
 
 from __future__ import annotations
@@ -9,27 +11,24 @@ from __future__ import annotations
 import json
 import logging
 import threading
+import time
 from collections.abc import Callable
+from concurrent.futures import Future, ThreadPoolExecutor, wait
+from datetime import datetime, timedelta
+from functools import partial
 from typing import Any
 
-from panel_diario import VERSION
+from panel_diario import VERSION, config
 from panel_diario.config import CACHE, DATOS_DIR
-from panel_diario.sources import (
-    agenda,
-    aire,
-    avisos,
-    carburants,
-    comun,
-    drawdown,
-    llum,
-    markets,
-    noticias,
-    plans,
-    sports,
-    tiempo,
-)
+from panel_diario.sections import registry
+from panel_diario.sections.base import GENERAL, Contexto, Seccion
+from panel_diario.sources import comun
 
 log = logging.getLogger("panel")
+
+PLAZO_RONDA = 90.0  # segundos que puede durar una ronda de actualización entera (RF-37)
+# Pool compartido entre rondas: sus hilos se reutilizan, y con ellos las sesiones HTTP de comun.
+_POOL = ThreadPoolExecutor(max_workers=8, thread_name_prefix="fuente")
 
 
 class Estado:
@@ -44,10 +43,26 @@ class Estado:
             "errores": {},
             "fuentes_caidas": [],
             "actualizado": None,
+            "actualizado_en": {},  # id de sección -> fecha ISO de su último dato bueno
             "leidos": [],
         }
         self._cargar_cache()
         self.actualizando = False
+        # id de sección -> cuándo se pidió por última vez (aunque fallara). Solo en memoria: sirve
+        # para no reintentar cada minuto una fuente caída; al arrancar se vuelve a probar.
+        self.intentado_en: dict[str, datetime] = {}
+
+    def empezar(self) -> bool:
+        """Marca que hay una actualización en curso; False si ya había una (no se lanza otra)."""
+        with self.lock:
+            if self.actualizando:
+                return False
+            self.actualizando = True
+            return True
+
+    def terminar(self) -> None:
+        with self.lock:
+            self.actualizando = False
 
     def _cargar_cache(self) -> None:
         """Los datos de la caché. Si los guardó otra versión, solo lo leído: una sección puede haber
@@ -73,59 +88,130 @@ class Estado:
         """Copia de los datos para enviar a JavaScript (sin compartir el dict entre hilos)."""
         with self.lock:
             d = json.loads(json.dumps(self.datos))
-        d["actualizando"] = self.actualizando
+            d["actualizando"] = self.actualizando
         d["version"] = VERSION
         return d
 
 
-def actualizar(estado: Estado, cfg: dict) -> None:
-    """Pide todas las fuentes en paralelo y guarda lo que llega; lo que falla conserva su dato anterior."""
-    if estado.actualizando:
+def sin_configurar(cfg: dict) -> dict[str, list[str]]:
+    """Secciones visibles cuya parte de config.json no es válida: no se piden (RF-3)."""
+    return {s.id: errores for s in registry.visibles(cfg) if (errores := s.validar(cfg))}
+
+
+def tareas(cfg: dict, ids: set[str] | None = None) -> dict[str, Callable[[], Any]]:
+    """Qué pedir: las secciones visibles y bien configuradas (de entre `ids`, si se da)."""
+    ctx = Contexto(datos_dir=DATOS_DIR)
+    malas = sin_configurar(cfg)
+    return {
+        s.id: partial(s.obtener, cfg, ctx)
+        for s in registry.visibles(cfg)
+        if s.id not in malas and (ids is None or s.id in ids)
+    }
+
+
+def minutos(seccion: Seccion, cfg: dict) -> int:
+    """Cada cuántos minutos se pide la sección: el intervalo general (10 como mínimo) o el suyo."""
+    if seccion.intervalo == GENERAL:
+        return max(10, int(config.valor(cfg, "actualizar_minutos")))
+    assert callable(seccion.intervalo)
+    return max(1, int(seccion.intervalo(cfg)))
+
+
+def vencidas(estado: Estado, cfg: dict, ahora: datetime) -> set[str]:
+    """Secciones visibles y bien configuradas cuyo intervalo ha pasado desde su último dato bueno o
+    su último intento (las que nunca se han pedido, también)."""
+    with estado.lock:
+        hechas = dict(estado.datos.get("actualizado_en") or {})
+        intentos = dict(estado.intentado_en)
+    malas = sin_configurar(cfg)
+    salida = set()
+    for s in registry.visibles(cfg):
+        if s.id in malas:
+            continue
+        marcas = [intentos[s.id]] if s.id in intentos else []
+        try:
+            marcas.append(datetime.fromisoformat(hechas[s.id]))
+        except (KeyError, TypeError, ValueError):
+            pass  # sin dato guardado (o ilegible): toca
+        if not marcas or ahora - max(marcas) >= timedelta(minutes=minutos(s, cfg)):
+            salida.add(s.id)
+    return salida
+
+
+def _con_plazo(fn: Callable[[], Any], plazo: float) -> Callable[[], Any]:
+    """La tarea, con el plazo de la ronda fijado en su hilo (comun.get no espera más allá)."""
+
+    def correr() -> Any:
+        token = comun.PLAZO.set(plazo)
+        try:
+            return fn()
+        finally:
+            comun.PLAZO.reset(token)
+
+    return correr
+
+
+def actualizar(
+    estado: Estado,
+    cfg: dict,
+    pendientes: dict[str, Callable[[], Any]] | None = None,
+    plazo_ronda: float = PLAZO_RONDA,
+    ids: set[str] | None = None,
+) -> None:
+    """Pide las secciones (todas las visibles, o solo `ids`) en paralelo y guarda lo que llega; lo
+    que falla o no acaba a tiempo conserva su dato anterior. Si ya hay una ronda en curso, no hace nada."""
+    if not estado.empezar():
+        log.info("Ya hay una actualización en curso: no se lanza otra")
         return
-    estado.actualizando = True
     log.info("Actualizando…")
     try:
-        tareas = {
-            "tiempo": lambda: tiempo.obtener_tiempo(cfg),
-            "avisos": lambda: avisos.obtener_avisos(cfg),
-            "noticias": lambda: noticias.obtener_noticias(cfg),
-            "esports": lambda: sports.obtener_esports(cfg),
-            "borsa": lambda: markets.obtener_borsa(cfg),
-            "drawdown": lambda: drawdown.obtener_drawdown(cfg, DATOS_DIR / "drawdown.json"),
-            "agenda": lambda: agenda.obtener_agenda(cfg),
-            "aire": lambda: aire.obtener_aire(cfg),
-            "llum": lambda: llum.obtener_llum(cfg),
-            "carburants": lambda: carburants.obtener_carburants(cfg),
-            "plans": lambda: plans.obtener_plans(cfg),
-        }
-        resultados, errores = {}, {}
-        hilos = []
+        invalidas = sin_configurar(cfg) if pendientes is None else {}
+        pendientes = tareas(cfg, ids) if pendientes is None else pendientes
+        inicio = comun.ahora_local()
+        plazo = time.monotonic() + plazo_ronda
+        futuros: dict[str, Future[Any]] = {n: _POOL.submit(_con_plazo(fn, plazo)) for n, fn in pendientes.items()}
+        wait(futuros.values(), timeout=max(0.0, plazo - time.monotonic()))
 
-        def correr(nombre: str, fn: Callable[[], Any]) -> None:
-            try:
-                resultados[nombre] = fn()
-            except Exception as ex:  # noqa: BLE001
+        resultados: dict[str, Any] = {}
+        errores: dict[str, str] = {}
+        for nombre, futuro in futuros.items():
+            if not futuro.done():
+                futuro.cancel()  # si aún no había empezado; si está en marcha, su resultado se ignora
+                errores[nombre] = "error.plazo"  # clave de texto: el pie lo muestra en el idioma elegido
+                log.warning("Sección %s: no acaba dentro del plazo de la ronda", nombre)
+                continue
+            ex = futuro.exception()
+            if ex is not None:
                 errores[nombre] = str(ex)[:200]
                 log.warning("Sección %s falla: %s", nombre, ex)
+            else:
+                resultados[nombre] = futuro.result()
 
-        for nombre, fn in tareas.items():
-            h = threading.Thread(target=correr, args=(nombre, fn), daemon=True)
-            h.start()
-            hilos.append(h)
-        for h in hilos:
-            h.join(timeout=90)
-
-        caidas = []
+        caidas: list = []
         if "noticias" in resultados:
             titulares, caidas = resultados["noticias"]
             resultados["noticias"] = titulares
 
+        ahora = comun.ahora_local()
         with estado.lock:
-            estado.datos["secciones"].update(resultados)  # lo que falla conserva el dato anterior
-            estado.datos["errores"] = errores
-            estado.datos["fuentes_caidas"] = caidas
-            estado.datos["actualizado"] = comun.ahora_local().strftime("%H:%M")
+            d = estado.datos
+            d["secciones"].update(resultados)  # lo que falla conserva el dato anterior
+            # Los errores de las secciones de esta ronda se sustituyen; los de las demás se quedan
+            d["errores"] = {k: v for k, v in d["errores"].items() if k not in pendientes} | errores
+            if "noticias" in pendientes:
+                d["fuentes_caidas"] = caidas
+            d.setdefault("actualizado_en", {}).update(dict.fromkeys(resultados, ahora.isoformat(timespec="seconds")))
+            d["actualizado"] = ahora.strftime("%H:%M")
+            d["sin_configurar"] = invalidas
+            estado.intentado_en.update(dict.fromkeys(pendientes, inicio))
         estado.guardar()
         log.info("Actualizado. Errores: %s. Fuentes caídas: %d", list(errores), len(caidas))
     finally:
-        estado.actualizando = False
+        estado.terminar()
+
+
+def ultima_actualizacion(estado: Estado, seccion: str) -> datetime | None:
+    """Cuándo llegó el último dato bueno de la sección (None si nunca)."""
+    with estado.lock:
+        valor = estado.datos.get("actualizado_en", {}).get(seccion)
+    return datetime.fromisoformat(valor) if valor else None

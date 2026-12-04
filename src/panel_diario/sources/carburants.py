@@ -3,7 +3,8 @@
 Datos de la API pública de precios de carburantes del Ministerio (sin clave, solo España). Una sola
 petición trae todas las gasolineras de la provincia con todos sus precios; de cada combustible de
 catalog/fuel.py se hace la media de las gasolineras a menos de RADIUS_KM que lo venden. Si no hay
-ninguna tan cerca, la media de toda la provincia.
+ninguna tan cerca, la media de toda la provincia. Datos neutros (spec 002): ids de combustible y la
+zona como radio o provincia; los textos, en la interfaz.
 """
 
 from __future__ import annotations
@@ -25,7 +26,7 @@ def averages(stations: list[dict]) -> list[dict]:
         prices = [p for s in stations if (p := comun.numero(s.get(product.ministry_field, ""))) is not None]
         result.append(
             {
-                "nom": product.name,
+                "id": product.id,
                 "mitjana": round(sum(prices) / len(prices), 3) if prices else None,
                 "gasolineres": len(prices),
             }
@@ -55,5 +56,6 @@ def obtener_carburants(cfg: dict) -> dict:
     u = cfg.get("ubicacion") or {}
     near = _near(stations, u["lat"], u["lon"]) if "lat" in u and "lon" in u else []
     if near:
-        return {"zona": f"a menys de {RADIUS_KM} km", "preus": averages(near)}
-    return {"zona": f"a {fuel.PROVINCES[province][0]}", "preus": averages(stations)}
+        return {"zona": {"km": RADIUS_KM}, "preus": averages(near)}
+    # El nombre de la provincia es un nombre propio: va tal cual (en catalán, el del catálogo)
+    return {"zona": {"provincia": fuel.PROVINCES[province][0]}, "preus": averages(stations)}

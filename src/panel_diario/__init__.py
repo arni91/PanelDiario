@@ -4,4 +4,4 @@ El arranque está en app.py; los datos de cada fuente, en sources/ (un módulo p
 """
 
 # Versión X.Y.Z visible abajo del panel: sube una vez por versión, en su release/X.Y.Z (pyproject.toml la lee)
-VERSION = "5.10.2"
+VERSION = "6.0.0"
