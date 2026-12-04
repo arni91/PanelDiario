@@ -118,8 +118,10 @@ def cargar_config(ruta: Path = CONFIG, escribir_migracion: bool = True) -> dict:
         log.info("config.json migrado de la versión de formato %d a la %d", version, migraciones.VERSION_FORMATO)
         if escribir_migracion:
             copia = ruta.with_name(f"{ruta.name}.v{version}.bak")
-            if not copia.exists():  # la primera copia es la buena: un segundo intento no la pisa
-                copia.write_text(texto, encoding="utf-8")
+            # Copia exacta (bytes, no texto: en Windows cambiaría los saltos de línea), para volver a
+            # la versión anterior con solo copiarla encima. La primera es la buena: no se pisa.
+            if not copia.exists():
+                copia.write_bytes(ruta.read_bytes())
             guardar_config(cfg, ruta)
     return cfg
 
