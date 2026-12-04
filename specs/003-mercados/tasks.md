@@ -11,9 +11,9 @@ Cada casilla, con sus tests en verde, lint, tipos y privacidad antes del commit.
 - [x] `buscar` por tipo; cripto con preferencia por EUR (RF-13, RF-16).
 
 ## 2. Catálogos (`feat/markets-catalog`)
-- [ ] Índices (sin Bitcoin), acciones, ETF y cripto con símbolo de TradingView, comprobados con peticiones reales (RF-12, RF-15).
-- [ ] `tradingview_de` por sufijo y bolsa (RF-17).
-- [ ] `probar_fuentes` comprueba todo el catálogo.
+- [x] Índices (sin Bitcoin), acciones, ETF y cripto con símbolo de TradingView, comprobados con peticiones reales (RF-12, RF-15).
+- [x] `tradingview_de` por sufijo y bolsa (RF-17).
+- [x] `probar_fuentes` comprueba todo el catálogo.
 
 ## 3. Listas en el panel (`feat/market-lists`)
 - [ ] Secciones `indices`, `acciones`, `etf`, `cripto` con fábrica común; `borsa` fuera (RF-1, RF-7).

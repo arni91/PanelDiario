@@ -432,5 +432,17 @@
  "ajustes.ciudad.lugar.bilbao": "Bilbao",
  "ajustes.ciudad.lugar.sevilla": "Seville",
  "ajustes.ciudad.lugar.zaragoza": "Zaragoza",
- "ajustes.ciudad.lugar.perpignan": "Perpignan"
+ "ajustes.ciudad.lugar.perpignan": "Perpignan",
+
+ "mercados.grupo.europa": "Europe",
+ "mercados.grupo.eeuu": "United States",
+ "mercados.grupo.asia": "Asia",
+ "mercados.grupo.materias": "Commodities",
+ "mercados.grupo.divisas": "Currencies",
+ "mercados.grupo.espana": "Spain",
+ "mercados.grupo.ucits": "UCITS (Xetra)",
+ "mercados.grupo.cripto": "Cryptocurrencies",
+ "mercados.valor.GC=F": "Gold",
+ "mercados.valor.BZ=F": "Brent crude",
+ "mercados.valor.EURUSD=X": "Euro / dollar"
 }
