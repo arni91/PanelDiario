@@ -61,6 +61,7 @@ La Agenda la alimentan los equipamientos y los ayuntamientos: museos, centros de
 - `ticker`: símbolo del ETF o la acción en Yahoo Finance (p. ej. `VWCE.DE` para el Vanguard FTSE All-World o `EUNL.DE` para el MSCI World; el asistente ofrece los 10 más negociados). Vacío = sección oculta. `nombre`: cómo quieres que aparezca.
 - `niveles`: a partir de qué caída (`caida`, en %) cuánto aportar de más ese mes, en % sobre tu aportación habitual (`extra_pct`; 100 = el doble). El último puede ser `"toda_la_reserva": true`. Por defecto: −10 % → +50 %, −20 % → +100 %, −30 % → +200 %, −40 % → toda la reserva. El widget no guarda importes.
 - Caída = (precio actual − máximo histórico) / máximo histórico, con todos los cierres del ETF desde que cotiza. Si Yahoo no responde, se muestra el último dato guardado con un aviso.
+- `actualizar_minutos` (30 por defecto): cada cuánto se pide el precio, independiente del intervalo general. `recalcular_dias` (7): cada cuántos días se vuelve a bajar el histórico entero.
 
 ## Noticias
 
@@ -78,4 +79,4 @@ El asistente lo escribe todo a partir de dos pasos: los medios (`medios_triats`)
 ## Otros
 
 - `ficha_escritorio.modo`: `"escritorio"` deja la píldora a la altura de los iconos (detrás de las ventanas, visible con Win+D); `"encima"`, siempre por encima. `activa: false` la quita.
-- `atajo_teclado`: atajo para abrir el panel. `actualizar_minutos`: cada cuánto se refrescan los datos (mínimo 10).
+- `atajo_teclado`: atajo para abrir el panel. `actualizar_minutos`: cada cuánto se refrescan los datos (mínimo 10). Lo siguen todas las secciones salvo el seguimiento de caídas, que tiene el suyo (`drawdown.actualizar_minutos`). «Actualitza ara» las refresca todas.

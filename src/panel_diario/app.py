@@ -58,7 +58,7 @@ from panel_diario.desktop.win32 import (
 )
 from panel_diario.sections import registry
 from panel_diario.sources import comun, tiempo
-from panel_diario.state import Estado, actualizar
+from panel_diario.state import Estado, actualizar, vencidas
 from panel_diario.wizard.asistente import ApiAsistente
 
 ANCHO = 440  # ancho del panel desplegado
@@ -363,15 +363,26 @@ def posicion_inicial_ficha() -> list[int]:
 # ---------------------------------------------------------------------------
 
 
+def paso_actualizacion(estado: Estado, cfg: dict) -> bool:
+    """Pide las secciones cuyo intervalo ha vencido (RF-36); True si ha pedido alguna."""
+    toca = vencidas(estado, cfg, comun.ahora_local())
+    if toca:
+        actualizar(estado, cfg, ids=toca)
+    return bool(toca)
+
+
 def bucle_actualizacion(estado: Estado, cfg: dict, api: Api, icono_ref: dict, ficha: ApiFicha | None) -> None:
-    minutos = max(10, int(cfg.get("actualizar_minutos", 30)))
+    # Despierta cada minuto: cada sección tiene su intervalo (el general o el suyo). Lee cfg en cada
+    # vuelta, así un cambio de intervalo en Ajustes vale sin reiniciar.
+    primera = True  # al arrancar se repinta todo aunque no venza nada: icono y ficha, desde la caché
     while True:
-        actualizar(estado, cfg)
-        refrescar_icono(estado, icono_ref)
-        api._repintar()
-        refrescar_ficha(ficha)
-        estado.guardar()
-        time.sleep(minutos * 60)
+        if paso_actualizacion(estado, cfg) or primera:
+            primera = False
+            refrescar_icono(estado, icono_ref)
+            api._repintar()
+            refrescar_ficha(ficha)
+            estado.guardar()
+        time.sleep(60)
 
 
 def refrescar_ficha(ficha: ApiFicha | None) -> None:

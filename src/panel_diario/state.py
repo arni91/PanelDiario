@@ -2,7 +2,8 @@
 
 actualizar() pide las fuentes en paralelo (un pool de hilos) con un plazo total por ronda; la que
 falla o no acaba a tiempo conserva su dato anterior y su error queda en estado.datos["errores"]
-para avisar en el pie del panel.
+para avisar en el pie del panel. vencidas() dice qué secciones tocan, según el intervalo de cada una
+(RF-36): el bucle de app.py la consulta cada minuto.
 """
 
 from __future__ import annotations
@@ -13,14 +14,14 @@ import threading
 import time
 from collections.abc import Callable
 from concurrent.futures import Future, ThreadPoolExecutor, wait
-from datetime import datetime
+from datetime import datetime, timedelta
 from functools import partial
 from typing import Any
 
-from panel_diario import VERSION
+from panel_diario import VERSION, config
 from panel_diario.config import CACHE, DATOS_DIR
 from panel_diario.sections import registry
-from panel_diario.sections.base import Contexto
+from panel_diario.sections.base import GENERAL, Contexto, Seccion
 from panel_diario.sources import comun
 
 log = logging.getLogger("panel")
@@ -47,6 +48,9 @@ class Estado:
         }
         self._cargar_cache()
         self.actualizando = False
+        # id de sección -> cuándo se pidió por última vez (aunque fallara). Solo en memoria: sirve
+        # para no reintentar cada minuto una fuente caída; al arrancar se vuelve a probar.
+        self.intentado_en: dict[str, datetime] = {}
 
     def empezar(self) -> bool:
         """Marca que hay una actualización en curso; False si ya había una (no se lanza otra)."""
@@ -94,11 +98,44 @@ def sin_configurar(cfg: dict) -> dict[str, list[str]]:
     return {s.id: errores for s in registry.visibles(cfg) if (errores := s.validar(cfg))}
 
 
-def tareas(cfg: dict) -> dict[str, Callable[[], Any]]:
-    """Qué pedir: las secciones visibles y bien configuradas, según el registro."""
+def tareas(cfg: dict, ids: set[str] | None = None) -> dict[str, Callable[[], Any]]:
+    """Qué pedir: las secciones visibles y bien configuradas (de entre `ids`, si se da)."""
     ctx = Contexto(datos_dir=DATOS_DIR)
     malas = sin_configurar(cfg)
-    return {s.id: partial(s.obtener, cfg, ctx) for s in registry.visibles(cfg) if s.id not in malas}
+    return {
+        s.id: partial(s.obtener, cfg, ctx)
+        for s in registry.visibles(cfg)
+        if s.id not in malas and (ids is None or s.id in ids)
+    }
+
+
+def minutos(seccion: Seccion, cfg: dict) -> int:
+    """Cada cuántos minutos se pide la sección: el intervalo general (10 como mínimo) o el suyo."""
+    if seccion.intervalo == GENERAL:
+        return max(10, int(config.valor(cfg, "actualizar_minutos")))
+    assert callable(seccion.intervalo)
+    return max(1, int(seccion.intervalo(cfg)))
+
+
+def vencidas(estado: Estado, cfg: dict, ahora: datetime) -> set[str]:
+    """Secciones visibles y bien configuradas cuyo intervalo ha pasado desde su último dato bueno o
+    su último intento (las que nunca se han pedido, también)."""
+    with estado.lock:
+        hechas = dict(estado.datos.get("actualizado_en") or {})
+        intentos = dict(estado.intentado_en)
+    malas = sin_configurar(cfg)
+    salida = set()
+    for s in registry.visibles(cfg):
+        if s.id in malas:
+            continue
+        marcas = [intentos[s.id]] if s.id in intentos else []
+        try:
+            marcas.append(datetime.fromisoformat(hechas[s.id]))
+        except (KeyError, TypeError, ValueError):
+            pass  # sin dato guardado (o ilegible): toca
+        if not marcas or ahora - max(marcas) >= timedelta(minutes=minutos(s, cfg)):
+            salida.add(s.id)
+    return salida
 
 
 def _con_plazo(fn: Callable[[], Any], plazo: float) -> Callable[[], Any]:
@@ -119,16 +156,18 @@ def actualizar(
     cfg: dict,
     pendientes: dict[str, Callable[[], Any]] | None = None,
     plazo_ronda: float = PLAZO_RONDA,
+    ids: set[str] | None = None,
 ) -> None:
-    """Pide las secciones en paralelo y guarda lo que llega; lo que falla o no acaba a tiempo
-    conserva su dato anterior. Si ya hay una ronda en curso, no hace nada."""
+    """Pide las secciones (todas las visibles, o solo `ids`) en paralelo y guarda lo que llega; lo
+    que falla o no acaba a tiempo conserva su dato anterior. Si ya hay una ronda en curso, no hace nada."""
     if not estado.empezar():
         log.info("Ya hay una actualización en curso: no se lanza otra")
         return
     log.info("Actualizando…")
     try:
         invalidas = sin_configurar(cfg) if pendientes is None else {}
-        pendientes = tareas(cfg) if pendientes is None else pendientes
+        pendientes = tareas(cfg, ids) if pendientes is None else pendientes
+        inicio = comun.ahora_local()
         plazo = time.monotonic() + plazo_ronda
         futuros: dict[str, Future[Any]] = {n: _POOL.submit(_con_plazo(fn, plazo)) for n, fn in pendientes.items()}
         wait(futuros.values(), timeout=max(0.0, plazo - time.monotonic()))
@@ -164,6 +203,7 @@ def actualizar(
             d.setdefault("actualizado_en", {}).update(dict.fromkeys(resultados, ahora.isoformat(timespec="seconds")))
             d["actualizado"] = ahora.strftime("%H:%M")
             d["sin_configurar"] = invalidas
+            estado.intentado_en.update(dict.fromkeys(pendientes, inicio))
         estado.guardar()
         log.info("Actualizado. Errores: %s. Fuentes caídas: %d", list(errores), len(caidas))
     finally:
