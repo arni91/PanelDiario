@@ -34,9 +34,8 @@ class Seccion:
     - obtener: pide los datos (a una fuente de sources/); lanza excepción si falla.
     - claves: claves de config.json de la sección y su valor por defecto.
     - validar: claves de texto de los errores de su parte de config.json (vacío = válida).
-    - intervalo: GENERAL o una función cfg -> minutos.
-    - pintor: True si tiene su pintor en ui/panel/sections/<id>.js; False mientras la pinta panel.js
-      (adaptador temporal de la spec 002, fase 4: desaparece al pasar todas las secciones).
+    - intervalo: GENERAL (el de config.json, "actualizar_minutos") o una función cfg -> minutos.
+    - pintor: True si tiene su pintor en ui/panel/sections/<id>.js (el panel lo carga por su id).
     - grupo_ajustes: grupo de la ventana de Ajustes donde salen sus controles.
     - prueba: nombre en probar_fuentes ("" = no se prueba) y resumen de sus datos.
     """
