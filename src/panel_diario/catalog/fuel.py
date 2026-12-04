@@ -16,15 +16,15 @@ from panel_diario.sources import comun
 
 @dataclass(frozen=True)
 class Product:
-    name: str
+    id: str  # el nombre lo pone la interfaz
     ministry_field: str  # campo con su precio en cada gasolinera de la API
 
 
 # Combustibles de los que el panel da el precio medio, en el orden en que salen
 PRODUCTS: tuple[Product, ...] = (
-    Product("Gasolina 95", "Precio Gasolina 95 E5"),
-    Product("Gasolina 98", "Precio Gasolina 98 E5"),
-    Product("Dièsel", "Precio Gasoleo A"),
+    Product("gasolina95", "Precio Gasolina 95 E5"),
+    Product("gasolina98", "Precio Gasolina 98 E5"),
+    Product("diesel", "Precio Gasoleo A"),
 )
 
 # Código de provincia -> (nombre en catalán, otros nombres con que puede llegar)

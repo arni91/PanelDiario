@@ -30,21 +30,21 @@ def test_calidad_del_aire_y_polenes_de_hoy(monkeypatch: pytest.MonkeyPatch) -> N
 
     monkeypatch.setattr(comun, "get", get)
     r = aire.obtener_aire(CFG)
-    assert (r["ica"], r["qualitat"], r["nivell"]) == (21, "Acceptable", 1)
+    assert (r["ica"], r["nivell"]) == (21, 1) and "qualitat" not in r  # el nombre, en la interfaz
     # El máximo de cada polen; los que no llegan a 1 grano/m³ (olivera) o no tienen datos (bedoll) no salen
     assert r["pollen"] == [
-        {"nom": "Gramínies", "valor": 30.5, "nivell": "moderat"},
-        {"nom": "Artemísia", "valor": 2.0, "nivell": "baix"},
+        {"id": "grass_pollen", "valor": 30.5, "nivell": 2},
+        {"id": "mugwort_pollen", "valor": 2.0, "nivell": 1},
     ]
     assert pedidas[0]["latitude"] == 41.98 and "grass_pollen" in pedidas[0]["hourly"]
 
 
 @pytest.mark.parametrize(
-    ("aqi", "nombre"),
-    [(0, "Bona"), (19.9, "Bona"), (20, "Acceptable"), (85, "Molt dolenta"), (140, "Extremadament dolenta")],
+    ("aqi", "tramo"),
+    [(0, 0), (19.9, 0), (20, 1), (85, 4), (140, 5)],
 )
-def test_tramos_del_indice_europeo(aqi: float, nombre: str) -> None:
-    assert aire.level_of(aqi, aire.AQI_LEVELS)[1] == nombre
+def test_tramos_del_indice_europeo(aqi: float, tramo: int) -> None:
+    assert aire.level_of(aqi, aire.AQI_LEVELS) == tramo
 
 
 def test_fuera_de_temporada_sin_polen() -> None:

@@ -32,6 +32,6 @@ def test_provincia_desconocida() -> None:
 
 
 def test_gasolina_95_98_y_diesel_sin_repetir() -> None:
-    assert [p.name for p in fuel.PRODUCTS] == ["Gasolina 95", "Gasolina 98", "Dièsel"]
+    assert [p.id for p in fuel.PRODUCTS] == ["gasolina95", "gasolina98", "diesel"]
     campos = [p.ministry_field for p in fuel.PRODUCTS]
     assert len(campos) == len(set(campos))

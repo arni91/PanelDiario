@@ -8,10 +8,7 @@ from __future__ import annotations
 
 from panel_diario.sections.base import Seccion
 from panel_diario.sources import (
-    aire,
-    carburants,
     drawdown,
-    llum,
     markets,
     noticias,
     sports,
@@ -40,24 +37,6 @@ def _intervalo_drawdown(cfg: dict) -> int:
 
 
 LEGADO: list[Seccion] = [
-    Seccion(
-        "aire",
-        lambda cfg, ctx: aire.obtener_aire(cfg),
-        prueba="Aire y polen (Open-Meteo)",
-        resumen=lambda r: "sin activar" if _sin(r) else f"ICA {r['ica']} · {len(r['pollen'])} pólenes",
-    ),
-    Seccion(
-        "llum",
-        lambda cfg, ctx: llum.obtener_llum(cfg),
-        prueba="Luz (Red Eléctrica)",
-        resumen=lambda r: "sin activar" if _sin(r) else f"ahora {r['ara']} €/kWh · {len(r['hores'])} horas",
-    ),
-    Seccion(
-        "carburants",
-        lambda cfg, ctx: carburants.obtener_carburants(cfg),
-        prueba="Carburantes (Ministerio)",
-        resumen=lambda r: "sin activar" if _sin(r) else ", ".join(f"{p['nom']} {p['mitjana']} €" for p in r["preus"]),
-    ),
     Seccion(
         "borsa",
         lambda cfg, ctx: markets.obtener_borsa(cfg),
