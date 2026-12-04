@@ -65,11 +65,13 @@ Cada sección en un solo paso: definición en el registro, fuente con datos neut
 - [x] Modo guiado con las mismas pantallas, idioma primero; una sola ventana (RF-32, RF-33). Borrar el asistente viejo.
 
 ## 9. Cierre
-- [ ] Migración 1 → 2 activa y probada con el fixture (RF-10, RF-16).
-- [ ] «fa X min» por sección (RF-39).
-- [ ] README, docs/configuracion.md, constitución punto 6, docs/trampas.md, AGENTS.md (carpetas nuevas).
-- [ ] Capturas `--demo` en ca, es y en, revisadas.
-- [ ] Vuelta a 5.10.2 documentada (README): `git checkout v5.10.2` en la copia, restaurar `config.json.v1.bak` como `config.json` (se pierde lo cambiado en 6.0) e `instalar.bat`.
+- [x] Migración 1 → 2 activa y probada con el fixture (RF-10, RF-16). Copia `config.json.v1.bak` idéntica byte a byte.
+- [x] «fa X min» por sección (RF-39); en las cabeceras con botones o con el precio del ETF, debajo del título.
+- [x] README, docs/configuracion.md, constitución punto 6, docs/trampas.md, AGENTS.md (carpetas nuevas).
+- [x] Capturas `--demo` en ca, es y en, revisadas (panel, píldora, Ajustes y modo guiado, con búsqueda de textos de otro idioma: solo nombres propios). En el README, las de ca.
+- [x] Vuelta a 5.10.2 documentada (README): `git checkout v5.10.2` en la copia, restaurar `config.json.v1.bak` como `config.json` (se pierde lo cambiado en 6.0) e `instalar.bat`.
 - [ ] Vuelta a 5.10.2 probada en un clon temporal con el config del fixture: instalar 6.0, migrar, volver y comprobar que 5.10.2 arranca con su config (con el panel real cerrado: comparten la carpeta de datos).
+  - [x] Sin ventanas, con APPDATA propio: 6.0 migra y deja la copia v1 exacta; tras `git checkout v5.10.2` y restaurar la copia, 5.10.2 lee el config original tal cual, descarta la caché de 6.0 y pasan sus 341 tests.
+  - [ ] Arranque con ventanas: 5.10.2 es de instancia única (mutex), así que hace falta cerrar antes el panel real.
 - [ ] Instalado sobre la copia real con su config de 5.10.2: migra y se ve igual salvo novedades.
-- [ ] VERSION 6.0.0, spec «implementada», push y PR.
+- [ ] VERSION 6.0.0 (hecho), spec «implementada», push y PR.
