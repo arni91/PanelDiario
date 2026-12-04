@@ -14,24 +14,14 @@ import time
 from collections.abc import Callable
 from concurrent.futures import Future, ThreadPoolExecutor, wait
 from datetime import datetime
+from functools import partial
 from typing import Any
 
 from panel_diario import VERSION
 from panel_diario.config import CACHE, DATOS_DIR
-from panel_diario.sources import (
-    agenda,
-    aire,
-    avisos,
-    carburants,
-    comun,
-    drawdown,
-    llum,
-    markets,
-    noticias,
-    plans,
-    sports,
-    tiempo,
-)
+from panel_diario.sections import registry
+from panel_diario.sections.base import Contexto
+from panel_diario.sources import comun
 
 log = logging.getLogger("panel")
 
@@ -99,21 +89,16 @@ class Estado:
         return d
 
 
+def sin_configurar(cfg: dict) -> dict[str, list[str]]:
+    """Secciones visibles cuya parte de config.json no es válida: no se piden (RF-3)."""
+    return {s.id: errores for s in registry.visibles(cfg) if (errores := s.validar(cfg))}
+
+
 def tareas(cfg: dict) -> dict[str, Callable[[], Any]]:
-    """Qué pedir para cada sección."""
-    return {
-        "tiempo": lambda: tiempo.obtener_tiempo(cfg),
-        "avisos": lambda: avisos.obtener_avisos(cfg),
-        "noticias": lambda: noticias.obtener_noticias(cfg),
-        "esports": lambda: sports.obtener_esports(cfg),
-        "borsa": lambda: markets.obtener_borsa(cfg),
-        "drawdown": lambda: drawdown.obtener_drawdown(cfg, DATOS_DIR / "drawdown.json"),
-        "agenda": lambda: agenda.obtener_agenda(cfg),
-        "aire": lambda: aire.obtener_aire(cfg),
-        "llum": lambda: llum.obtener_llum(cfg),
-        "carburants": lambda: carburants.obtener_carburants(cfg),
-        "plans": lambda: plans.obtener_plans(cfg),
-    }
+    """Qué pedir: las secciones visibles y bien configuradas, según el registro."""
+    ctx = Contexto(datos_dir=DATOS_DIR)
+    malas = sin_configurar(cfg)
+    return {s.id: partial(s.obtener, cfg, ctx) for s in registry.visibles(cfg) if s.id not in malas}
 
 
 def _con_plazo(fn: Callable[[], Any], plazo: float) -> Callable[[], Any]:
@@ -142,6 +127,7 @@ def actualizar(
         return
     log.info("Actualizando…")
     try:
+        invalidas = sin_configurar(cfg) if pendientes is None else {}
         pendientes = tareas(cfg) if pendientes is None else pendientes
         plazo = time.monotonic() + plazo_ronda
         futuros: dict[str, Future[Any]] = {n: _POOL.submit(_con_plazo(fn, plazo)) for n, fn in pendientes.items()}
@@ -177,6 +163,7 @@ def actualizar(
                 d["fuentes_caidas"] = caidas
             d.setdefault("actualizado_en", {}).update(dict.fromkeys(resultados, ahora.isoformat(timespec="seconds")))
             d["actualizado"] = ahora.strftime("%H:%M")
+            d["sin_configurar"] = invalidas
         estado.guardar()
         log.info("Actualizado. Errores: %s. Fuentes caídas: %d", list(errores), len(caidas))
     finally:

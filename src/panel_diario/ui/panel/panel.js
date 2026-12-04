@@ -390,7 +390,57 @@ function pintarPie() {
     + `<span style="margin-left:auto">v${esc((D && D.version) || "?")}</span>`;
 }
 
-// Secciones con datos propios: id de la sección (y de su <section>) -> función que la pinta
+// --- Registro de pintores (spec 002): cada ui/panel/sections/<id>.js llama a
+// Secciones.registrar(id, { pintar(el, datos, error) }). El panel los carga según la lista de
+// secciones que le da Python, así que una sección nueva no toca este fichero ni index.html.
+const Secciones = {
+  pintores: {},
+  registrar(id, def) { this.pintores[id] = def; },
+};
+window.Secciones = Secciones;
+
+const pintoresCargados = {};
+function cargarPintor(id) {
+  if (!pintoresCargados[id]) {
+    pintoresCargados[id] = new Promise((listo) => {
+      const s = document.createElement("script");
+      s.src = `sections/${encodeURIComponent(id)}.js`;
+      s.onload = listo;
+      s.onerror = () => { console.error(`No s'ha pogut carregar el pintor de ${id}`); listo(); };
+      document.head.appendChild(s);
+    });
+  }
+  return pintoresCargados[id];
+}
+
+// Crea las <section> que falten, las pone en el orden de config.json y marca las ocultas.
+// Sin lista (navegador sin Python) se queda el orden del HTML.
+let ordenAplicado = "";
+async function prepararSecciones() {
+  const orden = (D && D.secciones_orden) || null;
+  if (!orden) return [];
+  await Promise.all(orden.filter(x => x.pintor).map(x => cargarPintor(x.id)));
+  const clave = orden.map(x => x.id).join(",");
+  const main = document.querySelector("main");
+  if (clave !== ordenAplicado) {
+    for (const { id } of orden) {
+      let el = document.getElementById(id);
+      if (!el) {
+        el = document.createElement("section");
+        el.className = "card plegada";
+        el.id = id;
+      }
+      main.appendChild(el);   // appendChild mueve la que ya existe: queda en orden
+    }
+    ordenAplicado = clave;
+  }
+  const visibles = new Set(orden.map(x => x.id));
+  main.querySelectorAll(":scope > section.card").forEach(el => el.classList.toggle("oculta", !visibles.has(el.id)));
+  return orden;
+}
+
+// Secciones con datos propios aún pintadas aquí (adaptador temporal de la spec 002: cada una pasa
+// a su ui/panel/sections/<id>.js): id de la sección (y de su <section>) -> función que la pinta
 const PINTORES = {
   aire: pintarAire, agenda: pintarAgenda, plans: pintarPlans, llum: pintarLlum, carburants: pintarCarburants,
   esports: pintarEsports, borsa: pintarBorsa, drawdown: pintarDrawdown,
@@ -404,7 +454,7 @@ function pintarSeguro(id, fn) {
     fn();
   } catch (ex) {
     console.error(`Secció ${id}:`, ex);
-    const el = id in PINTORES && document.getElementById(id);
+    const el = (id in PINTORES || id in Secciones.pintores) && document.getElementById(id);
     if (el) { el.style.display = ""; el.innerHTML = `<div class="dd-aviso">⚠ No s'ha pogut mostrar aquesta secció</div>`; }
   }
 }
@@ -413,12 +463,17 @@ async function cargar() {
   D = await api().obtener();
   const s = (D && D.secciones) || {};
   const err = (D && D.errores) || {};
+  const orden = await prepararSecciones();
   pintarFecha();
   document.getElementById("actualizado").textContent = D && D.actualizado ? "Act. " + D.actualizado : "";
   document.getElementById("btn-ref").classList.toggle("girando", !!(D && D.actualizando));
   pintarSeguro("avisos", () => pintarAvisos(s.avisos));
   pintarSeguro("tiempo", () => pintarTiempo(s.tiempo));
   for (const [id, fn] of Object.entries(PINTORES)) pintarSeguro(id, () => fn(s[id], err[id]));
+  for (const { id } of orden) {
+    const p = Secciones.pintores[id];
+    if (p) pintarSeguro(id, () => p.pintar(document.getElementById(id), s[id], err[id]));
+  }
   pintarSeguro("noticias", () => { pintarTabs(); pintarLista(); });
   pintarSeguro("pie", pintarPie);
   clearTimeout(temporizador);

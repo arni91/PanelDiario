@@ -37,7 +37,7 @@ class ConfigError(Exception):
     """config.json falta o no se puede leer: el panel no puede arrancar."""
 
 
-# Valores por defecto de las claves generales; los de cada sección se añadirán desde su definición
+# Valores por defecto de las claves generales; los de cada sección salen de su definición
 # (registro de secciones). Una clave que falta en config.json toma el valor de aquí (RF-7).
 DEFAULTS_GENERALES: dict[str, Any] = {
     "ficha_escritorio": {"activa": True, "modo": "escritorio"},
@@ -49,8 +49,13 @@ DEFAULTS_GENERALES: dict[str, Any] = {
 
 
 def defaults() -> dict[str, Any]:
-    """Todos los valores por defecto (copia: quien la reciba la puede cambiar)."""
-    return copy.deepcopy(DEFAULTS_GENERALES)
+    """Todos los valores por defecto: los generales y los de cada sección del registro (copia)."""
+    from panel_diario.sections import registry  # aquí y no arriba: el registro importa las fuentes
+
+    todos = copy.deepcopy(DEFAULTS_GENERALES)
+    for s in registry.SECCIONES:
+        todos.update(copy.deepcopy(dict(s.claves)))
+    return todos
 
 
 _FALTA = object()

@@ -20,10 +20,10 @@ Cada casilla, con sus tests en verde, lint, tipos y privacidad antes del commit.
 - [x] Versión futura: no se escribe, aviso en el pie (RF-8). JSON inválido como hoy (RF-9).
 
 ## 4. Registro, infraestructura (`refactor/section-registry`)
-- [ ] Contrato `Seccion` y `registry` (RF-1); adaptador temporal para las secciones aún sin migrar.
-- [ ] `state`, `probar_fuentes` y demo recorren el registro; validación y «sin configurar» (RF-3).
-- [ ] Prueba de carga dinámica de `<script>` en WebView2 con `--demo`; cargador de pintores `ui/panel/sections/<id>.js`.
-- [ ] Contenedores del panel creados en el orden de config.
+- [x] Contrato `Seccion` y `registry` (RF-1); adaptador temporal para las secciones aún sin migrar.
+- [x] `state`, `probar_fuentes` y demo recorren el registro; validación y «sin configurar» (RF-3).
+- [x] Prueba de carga dinámica de `<script>` en WebView2 con `--demo`; cargador de pintores `ui/panel/sections/<id>.js`.
+- [x] Contenedores del panel creados en el orden de config.
 
 ## 5. Fuera el traductor (`feat/remove-translator`)
 - [ ] Borrar traductor, su config, su opción y su trampa (RF-17).
