@@ -16,7 +16,7 @@ A Windows desktop widget that brings the day's essentials into one dark, glancea
   <img src="docs/capturas/asistente.png" width="34%" alt="Setup wizard, news outlets step">
 </p>
 
-From left to right: alerts, weather and calendar; folded sections and news by tab; the setup wizard. Taken with `--demo`: invented data, no network, and a fixed clock (today at 10:30). The interface is in Catalan; each headline stays in its outlet's language, with optional translation.
+From left to right: alerts, weather and calendar; folded sections and news by tab; the setup wizard. Taken with `--demo`: invented data, no network, and a fixed clock (today at 10:30). The interface is in Catalan; each headline stays in its outlet's language.
 
 Every section folds, and the panel opens with all of them folded: the headers alone tell you whether there is an alert or how many events are nearby.
 

@@ -27,9 +27,9 @@ def test_paso_de_secciones_saltado_solo_portades() -> None:
     assert _ids(news.build(MEDIOS, {})) == ["portades"]
 
 
-def test_por_defecto_no_se_traduce_y_se_puede_activar() -> None:
-    assert news.build(MEDIOS, {})["traduccio"]["activa"] is False
-    assert news.build(MEDIOS, {"traduir": True})["traduccio"]["activa"] is True
+def test_ya_no_hay_opcion_de_traducir() -> None:
+    assert "traduccio" not in news.build(MEDIOS, {})
+    assert "traduir" not in news.current_choices({"traduccio": {"activa": True}})
 
 
 def test_medios_propios_van_a_portades() -> None:
@@ -96,7 +96,6 @@ def test_lo_configurado_se_recupera_tal_cual() -> None:
     secciones = {
         "seccions": ["portades", "cultura"],
         "temes": ["energia solar"],
-        "traduir": True,
     }
     elegido = news.current_choices(news.build(respuesta, secciones))
     assert elegido == {**respuesta, **secciones}
@@ -108,7 +107,6 @@ def test_config_sin_noticias() -> None:
         "propios": [],
         "seccions": ["portades"],
         "temes": [],
-        "traduir": False,
     }
 
 

@@ -2,7 +2,7 @@
 
 El paso «Mitjans» elige medios; el paso «Seccions» elige las pestañas (Portades, Política...).
 Cada pestaña junta el feed de esa sección de cada medio elegido (catalog/outlets.py). Además:
-temas propios (búsquedas de Google Noticias) y traducir o no.
+temas propios (búsquedas de Google Noticias). Las noticias salen en su idioma, sin traducir.
 """
 
 from __future__ import annotations
@@ -76,7 +76,6 @@ def current_choices(cfg: dict) -> dict:
         "propios": own,
         "seccions": [t for t in tabs if t in outlets.SECTIONS] or ["portades"],
         "temes": topics,
-        "traduir": bool((cfg.get("traduccio") or {}).get("activa", False)),
     }
 
 
@@ -96,7 +95,7 @@ def build(outlets_answer: dict, sections_answer: dict) -> dict:
     """Pestañas, fuentes y opciones de noticias de config.json a partir de los dos pasos.
 
     `outlets_answer`: {"medios": [nombres del catálogo], "propios": [{"nombre", "url"}]}.
-    `sections_answer`: {"seccions": [ids], "temes": [palabras], "traduir": bool};
+    `sections_answer`: {"seccions": [ids], "temes": [palabras]};
     si se ha saltado, solo Portades. Los medios propios van a Portades.
     """
     names = list(outlets_answer.get("medios", []))
@@ -134,5 +133,4 @@ def build(outlets_answer: dict, sections_answer: dict) -> dict:
         "fuentes": fuentes,
         "titulares_por_categoria": {p["id"]: 20 if p["id"] == "portades" else 12 for p in pestanas},
         "max_per_font": {p["id"]: 4 for p in pestanas},
-        "traduccio": {"activa": bool(sections_answer.get("traduir")), "idioma": "ca", "conservar": ["ca", "es"]},
     }

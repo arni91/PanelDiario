@@ -34,6 +34,7 @@ from panel_diario.config import (
     POSICION,
     ConfigError,
     aplicar_zona_horaria,
+    borrar_ficheros_obsoletos,
     cargar_config,
     es_de_version_futura,
     guardar_config,
@@ -56,7 +57,7 @@ from panel_diario.desktop.win32 import (
     ya_en_marcha,
 )
 from panel_diario.sections import registry
-from panel_diario.sources import comun, traduccion
+from panel_diario.sources import comun
 from panel_diario.state import Estado, actualizar
 from panel_diario.wizard.asistente import ApiAsistente
 
@@ -425,8 +426,7 @@ def main() -> None:
         return
     cfg_ficha = cfg.get("ficha_escritorio") or {}
     estado = Estado()
-    traduccion.configurar_memoria(DATOS_DIR / "traduccions.json")
-    traduccion.configurar_pausa(DATOS_DIR / "traductor_pausa.json")
+    borrar_ficheros_obsoletos(DATOS_DIR)
 
     if demo:
         datos_demo = demo_datos.cargar(comun.ahora_local())

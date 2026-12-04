@@ -126,6 +126,21 @@ def cargar_config(ruta: Path = CONFIG, escribir_migracion: bool = True) -> dict:
     return cfg
 
 
+# Ficheros de datos que dejaron versiones anteriores y ya no usa nadie: el traductor de noticias
+# (memoria de traducciones y pausa tras un bloqueo), que se quitó en 6.0 (spec 002, RF-18).
+OBSOLETOS = ("traduccions.json", "traductor_pausa.json")
+
+
+def borrar_ficheros_obsoletos(datos_dir: Path = DATOS_DIR) -> None:
+    """Borra los ficheros de OBSOLETOS. Si no existen o no se pueden borrar (OneDrive los tiene
+    abiertos), sigue sin error: se vuelve a intentar en el arranque siguiente."""
+    for nombre in OBSOLETOS:
+        try:
+            (datos_dir / nombre).unlink(missing_ok=True)
+        except OSError as ex:
+            log.info("No se puede borrar %s (se reintentará al arrancar): %s", nombre, ex)
+
+
 def aplicar_zona_horaria(cfg: dict) -> None:
     """Fija la zona horaria de las fechas que se muestran (ubicacion.zona_horaria, p. ej. "Europe/Madrid").
 
