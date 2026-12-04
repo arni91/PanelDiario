@@ -70,8 +70,8 @@ Cada sección en un solo paso: definición en el registro, fuente con datos neut
 - [x] README, docs/configuracion.md, constitución punto 6, docs/trampas.md, AGENTS.md (carpetas nuevas).
 - [x] Capturas `--demo` en ca, es y en, revisadas (panel, píldora, Ajustes y modo guiado, con búsqueda de textos de otro idioma: solo nombres propios). En el README, las de ca.
 - [x] Vuelta a 5.10.2 documentada (README): `git checkout v5.10.2` en la copia, restaurar `config.json.v1.bak` como `config.json` (se pierde lo cambiado en 6.0) e `instalar.bat`.
-- [ ] Vuelta a 5.10.2 probada en un clon temporal con el config del fixture: instalar 6.0, migrar, volver y comprobar que 5.10.2 arranca con su config (con el panel real cerrado: comparten la carpeta de datos).
+- [x] Vuelta a 5.10.2 probada en un clon temporal con el config del fixture: instalar 6.0, migrar, volver y comprobar que 5.10.2 arranca con su config (con el panel real cerrado: comparten la carpeta de datos).
   - [x] Sin ventanas, con APPDATA propio: 6.0 migra y deja la copia v1 exacta; tras `git checkout v5.10.2` y restaurar la copia, 5.10.2 lee el config original tal cual, descarta la caché de 6.0 y pasan sus 341 tests.
-  - [ ] Arranque con ventanas: 5.10.2 es de instancia única (mutex), así que hace falta cerrar antes el panel real.
+  - [x] Arranque con ventanas, con el panel real cerrado (5.10.2 es de instancia única): «Arrancando Panel Diario 5.10.2», descarta la caché de 6.0 y abre el panel sin errores.
 - [ ] Instalado sobre la copia real con su config de 5.10.2: migra y se ve igual salvo novedades.
-- [ ] VERSION 6.0.0 (hecho), spec «implementada», push y PR.
+- [x] VERSION 6.0.0, spec «implementada», push y PR.
