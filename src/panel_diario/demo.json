@@ -682,7 +682,7 @@
      "km": 3,
      "categoria": "concerts",
      "interessos": [
-      "Música electrònica"
+      "electronica"
      ],
      "gratuit": false,
      "enllac": "https://example.com/plans/1",
@@ -694,8 +694,8 @@
      "km": 12,
      "categoria": "festivals i mostres",
      "interessos": [
-      "Performance",
-      "LGTBIQ+"
+      "performance",
+      "lgtbi"
      ],
      "gratuit": true,
      "enllac": "https://example.com/plans/2",
@@ -709,7 +709,7 @@
      "km": 3,
      "categoria": "concerts",
      "interessos": [
-      "Música electrònica"
+      "electronica"
      ],
      "gratuit": false,
      "enllac": "https://example.com/plans/1",
@@ -731,8 +731,8 @@
      "km": 12,
      "categoria": "festivals i mostres",
      "interessos": [
-      "Performance",
-      "LGTBIQ+"
+      "performance",
+      "lgtbi"
      ],
      "gratuit": true,
      "enllac": "https://example.com/plans/2",

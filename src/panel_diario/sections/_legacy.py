@@ -14,7 +14,6 @@ from panel_diario.sources import (
     llum,
     markets,
     noticias,
-    plans,
     sports,
 )
 
@@ -46,16 +45,6 @@ LEGADO: list[Seccion] = [
         lambda cfg, ctx: aire.obtener_aire(cfg),
         prueba="Aire y polen (Open-Meteo)",
         resumen=lambda r: "sin activar" if _sin(r) else f"ICA {r['ica']} · {len(r['pollen'])} pólenes",
-    ),
-    Seccion(
-        "plans",
-        lambda cfg, ctx: plans.obtener_plans(cfg),
-        prueba="Planes (Agenda Cultural de Catalunya)",
-        resumen=lambda r: (
-            "sin activar"
-            if _sin(r)
-            else f"a {r['radi_km']} km: {len(r['per_a_tu'])} per a tu, {len(r['tot'])} en total"
-        ),
     ),
     Seccion(
         "llum",

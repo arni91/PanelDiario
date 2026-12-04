@@ -37,3 +37,12 @@ function pct(v) {
   const s = (v > 0 ? "+" : "") + v.toFixed(2).replace(".", ",") + "%";
   return `<span class="${v > 0 ? "up" : v < 0 ? "down" : ""}">${s}</span>`;
 }
+
+// Número con coma decimal (formato catalán)
+const coma = (n, dec = 2) => Number(n).toFixed(dec).replace(".", ",");
+
+// Oculta (o muestra) la tarjeta; devuelve si la ha ocultado
+function ocultarSi(el, ocultar) {
+  el.style.display = ocultar ? "none" : "";
+  return ocultar;
+}

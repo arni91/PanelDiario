@@ -13,7 +13,7 @@ from datetime import date, datetime, time, timedelta
 from pathlib import Path
 from typing import Any
 
-from panel_diario.sources import comun, plans, tiempo
+from panel_diario.sources import comun, tiempo
 
 DEMO = Path(__file__).resolve().parent / "demo.json"
 HORA_DEMO = time(10, 30)
@@ -91,10 +91,9 @@ def cargar(ahora: datetime, ruta: Path = DEMO) -> dict[str, Any]:
     for lista in (s["plans"]["per_a_tu"], s["plans"]["tot"]):
         for x in lista:
             if "fins_en_dies" in x:
-                x["quan"] = plans._when(hoy, hoy + timedelta(days=x.pop("fins_en_dies")), hoy)
+                x["inicio"], x["fin"] = hoy.isoformat(), (hoy + timedelta(days=x.pop("fins_en_dies"))).isoformat()
             else:
-                dia = hoy + timedelta(days=x.pop("en_dies"))
-                x["quan"] = plans._when(dia, dia, hoy)
+                x["inicio"] = x["fin"] = (hoy + timedelta(days=x.pop("en_dies"))).isoformat()
 
     for items in s["noticias"].values():
         for n in items:

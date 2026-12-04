@@ -5,6 +5,7 @@ clave; solo Cataluña). Se piden los planes de un cuadrado alrededor de la ubica
 se quedan los que están a menos de "radi_km" (quien vive en Sant Cugat ve Barcelona, Sabadell,
 Terrassa, Rubí...). Los que coinciden con los interesos de config.json (catalog/interests.py y
 palabras propias) van en "per_a_tu"; "tot" es la agenda entera, primero lo que dura pocos días.
+Datos neutros (spec 002): fechas ISO e ids de los interesos del catálogo; los textos, en la interfaz.
 """
 
 from __future__ import annotations
@@ -36,15 +37,6 @@ def _day(iso: str | None) -> date | None:
         return None
 
 
-def _when(start: date, end: date, today: date) -> str:
-    """Fechas en corto: "dv 13/11", "fins dg 22/11" o "dv 13/11 – dg 22/11"."""
-    if start == end:
-        return comun.dia_curt(start)
-    if start <= today:
-        return "fins " + comun.dia_curt(end)
-    return f"{comun.dia_curt(start)} – {comun.dia_curt(end)}"
-
-
 def _link(e: dict) -> str:
     """El enlace del plan; si no tiene, el de las entradas o la web del espacio."""
     for text in (e.get("enlla_os"), e.get("linkbotoentrades"), e.get("url")):
@@ -61,7 +53,7 @@ def _categories(e: dict) -> list[str]:
 
 
 def _matches(e: dict, wanted: dict[str, re.Pattern[str]]) -> list[str]:
-    """Nombres de los interesos que aparecen en el plan."""
+    """Interesos que aparecen en el plan: ids del catálogo y palabras propias."""
     text = comun.normalizar(
         " ".join([e.get("denominaci", ""), e.get("subt_tol", ""), e.get("descripcio", ""), *_categories(e)])
     )
@@ -69,9 +61,9 @@ def _matches(e: dict, wanted: dict[str, re.Pattern[str]]) -> list[str]:
 
 
 def _wanted(cfg_plans: dict) -> dict[str, re.Pattern[str]]:
-    """Interés -> expresión que lo encuentra: los del catálogo elegidos y cada palabra propia."""
+    """Interés -> expresión que lo encuentra: los del catálogo elegidos (por id) y cada palabra propia."""
     wanted = {
-        interests.INTERESTS[i].name: interests.pattern(interests.INTERESTS[i].keywords)
+        i: interests.pattern(interests.INTERESTS[i].keywords)
         for i in cfg_plans.get("interessos", [])
         if i in interests.INTERESTS
     }
@@ -89,7 +81,7 @@ def _distance(e: dict, lat: float, lon: float) -> float | None:
 
 
 def build_plans(
-    events: list[dict], wanted: dict[str, re.Pattern[str]], today: date, home: tuple[float, float], radius: float
+    events: list[dict], wanted: dict[str, re.Pattern[str]], home: tuple[float, float], radius: float
 ) -> tuple[list, list]:
     """(per_a_tu, tot) a partir de los planes de la Agenda: dentro del radio, sin repetidos ni permanentes."""
     seen: set[str] = set()
@@ -108,9 +100,11 @@ def build_plans(
             "titol": (e.get("denominaci") or "").strip(),
             "lloc": (e.get("espai") or "").strip(),
             "km": round(km),
-            "quan": _when(start, end, today),
+            "inicio": start.isoformat(),
+            "fin": end.isoformat(),
             "categoria": (_categories(e) or [""])[0],
-            "interessos": matched,
+            "interessos": [m for m in matched if m in interests.INTERESTS],  # ids del catálogo
+            "paraules": [m for m in matched if m not in interests.INTERESTS],  # palabras propias
             "gratuit": e.get("gratuita") == "Sí",
             "enllac": _link(e),
         }
@@ -149,5 +143,5 @@ def obtener_plans(cfg: dict) -> dict:
         "$limit": 1000,
     }
     events = comun.get(API, params=params, timeout=30).json()
-    for_you, everything = build_plans(events, _wanted(c), today, (u["lat"], u["lon"]), radius)
+    for_you, everything = build_plans(events, _wanted(c), (u["lat"], u["lon"]), radius)
     return {"radi_km": radius, "dies": days, "per_a_tu": for_you, "tot": everything}
