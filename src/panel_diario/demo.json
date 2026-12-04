@@ -353,7 +353,6 @@
    "moviments": [
     {
      "id": "day_gainers",
-     "nombre": "Les que més pugen",
      "valors": [
       {
        "simbol": "EXA",
@@ -371,7 +370,6 @@
     },
     {
      "id": "day_losers",
-     "nombre": "Les que més baixen",
      "valors": [
       {
        "simbol": "EXC",
