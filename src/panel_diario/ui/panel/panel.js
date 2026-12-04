@@ -28,44 +28,12 @@ function pintarFecha() {
 // --- Secciones sin configurar (falta su clave o dato en config.json): se ocultan y el pie dice qué falta ---
 function sinConfigurar(s) {
   const falta = [];
-  if (s.agenda && s.agenda.sin_url) falta.push("agenda (adreça iCal)");
   return falta;
 }
 
 function ocultarSi(el, ocultar) {
   el.style.display = ocultar ? "none" : "";
   return ocultar;
-}
-
-// --- Agenda (Google Calendar). verSemana = mostrar los próximos días además de hoy ---
-let verSemana = false;
-function pintarAgenda(a, error) {
-  const el = document.getElementById("agenda");
-  const cab = (botones) => `<div class="agenda-cab"><h3>📅 Agenda</h3>${botones}
-    <button class="mini-btn" data-url="https://calendar.google.com/calendar/r">Obre Calendar ↗</button></div>`;
-  if (ocultarSi(el, !!(a && a.sin_url))) return;
-  if (!a) {
-    el.innerHTML = cab("") + `<div class="nota">${error ? "Google Calendar no respon ara." : "Encara no hi ha dades."}</div>`;
-    return;
-  }
-  const botones = `<button class="mini-btn ${verSemana ? "" : "on"}" data-agenda="hoy">Avui</button>
-                   <button class="mini-btn ${verSemana ? "on" : ""}" data-agenda="semana">Setmana</button>`;
-  const lista = (a.eventos || []).filter(e => verSemana || e.es_hoy);
-  if (!lista.length) {
-    el.innerHTML = cab(botones) + `<div class="nota">${verSemana ? "Res els propers dies." : "Avui no tens res al calendari."}</div>`;
-    return;
-  }
-  let html = "", diaActual = null;
-  for (const e of lista) {
-    if (verSemana && e.dia !== diaActual) { diaActual = e.dia; html += `<div class="dia-cab">${esc(e.dia)}</div>`; }
-    html += `<div class="ev">
-      <div class="h">${e.todo_el_dia ? "Tot el dia" : esc(e.hora)}</div>
-      <div><div class="t" title="${esc(e.titulo)}">${esc(e.titulo)}</div>
-        ${e.lugar || e.hora_fin ? `<div class="l">${e.hora_fin ? "fins a les " + esc(e.hora_fin) : ""}${e.lugar && e.hora_fin ? " · " : ""}${
-          e.enlace ? `<a data-url="${esc(e.enlace)}" title="${esc(e.enlace)}">${esc(e.lugar)}</a>` : esc(e.lugar)}</div>` : ""}
-      </div></div>`;
-  }
-  el.innerHTML = cab(botones) + html;
 }
 
 // --- Planes de los próximos días. verTot = toda la agenda; si no, solo los de los interesos ---
@@ -368,7 +336,8 @@ async function prepararSecciones() {
     }
     ordenAplicado = clave;
   }
-  const visibles = new Set(orden.map(x => x.id));
+  const sinConfig = (D && D.sin_configurar) || {};
+  const visibles = new Set(orden.map(x => x.id).filter(id => !(id in sinConfig)));
   main.querySelectorAll(":scope > section.card").forEach(el => el.classList.toggle("oculta", !visibles.has(el.id)));
   return orden;
 }
@@ -376,7 +345,7 @@ async function prepararSecciones() {
 // Secciones con datos propios aún pintadas aquí (adaptador temporal de la spec 002: cada una pasa
 // a su ui/panel/sections/<id>.js): id de la sección (y de su <section>) -> función que la pinta
 const PINTORES = {
-  aire: pintarAire, agenda: pintarAgenda, plans: pintarPlans, llum: pintarLlum, carburants: pintarCarburants,
+  aire: pintarAire, plans: pintarPlans, llum: pintarLlum, carburants: pintarCarburants,
   esports: pintarEsports, borsa: pintarBorsa, drawdown: pintarDrawdown,
 };
 
@@ -437,12 +406,6 @@ document.addEventListener("click", async (ev) => {
   if (botonPlans) {
     verTot = botonPlans.dataset.plans === "tot";
     pintarPlans(D && D.secciones && D.secciones.plans, D && D.errores && D.errores.plans);
-    return;
-  }
-  const botonAgenda = ev.target.closest("[data-agenda]");
-  if (botonAgenda) {
-    verSemana = botonAgenda.dataset.agenda === "semana";
-    pintarAgenda(D && D.secciones && D.secciones.agenda);
     return;
   }
   const tab = ev.target.closest("[data-tab]");

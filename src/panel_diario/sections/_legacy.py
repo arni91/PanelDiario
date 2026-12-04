@@ -8,7 +8,6 @@ from __future__ import annotations
 
 from panel_diario.sections.base import Seccion
 from panel_diario.sources import (
-    agenda,
     aire,
     carburants,
     drawdown,
@@ -48,8 +47,6 @@ LEGADO: list[Seccion] = [
         prueba="Aire y polen (Open-Meteo)",
         resumen=lambda r: "sin activar" if _sin(r) else f"ICA {r['ica']} · {len(r['pollen'])} pólenes",
     ),
-    # La agenda no se prueba: su URL es secreta y no debe salir en pantalla ni en el log
-    Seccion("agenda", lambda cfg, ctx: agenda.obtener_agenda(cfg)),
     Seccion(
         "plans",
         lambda cfg, ctx: plans.obtener_plans(cfg),

@@ -14,6 +14,7 @@ from __future__ import annotations
 import logging
 import xml.etree.ElementTree as ET
 from datetime import UTC, datetime, timedelta
+from urllib.parse import urlsplit
 
 import feedparser
 
@@ -42,10 +43,17 @@ def _iso_local(dt: datetime | None) -> str | None:
     return dt.astimezone(comun.TZ).isoformat(timespec="minutes") if dt else None
 
 
-def _enlace_cap(entrada: dict) -> str | None:
+def _enlace_cap(entrada: dict, servidor_feed: str) -> str | None:
+    """Enlace al detalle CAP del aviso. El enlace viene dentro del feed: solo se acepta si es https y
+    del mismo servidor que el feed configurado, para que un feed manipulado no haga pedir otras
+    direcciones (de la red local, por ejemplo)."""
     for enlace in entrada.get("links", []):
-        if enlace.get("type") == "application/cap+xml" and enlace.get("href"):
-            return str(enlace["href"])
+        href = str(enlace.get("href") or "")
+        if enlace.get("type") != "application/cap+xml" or not href:
+            continue
+        partes = urlsplit(href)
+        if partes.scheme == "https" and partes.hostname and partes.hostname == servidor_feed:
+            return href
     return None
 
 
@@ -92,6 +100,7 @@ def obtener_avisos(cfg: dict) -> list:
     if not a.get("activo", True):
         return []
     r = comun.get(a["feed"])
+    servidor_feed = urlsplit(a["feed"]).hostname or ""
     feed = feedparser.parse(r.content)
     zonas = [comun.normalizar(z) for z in a.get("zonas", [])]
     excluir = [comun.normalizar(z) for z in a.get("zonas_excluir", [])]
@@ -127,7 +136,7 @@ def obtener_avisos(cfg: dict) -> list:
                 "inicio": _iso_local(inicio),
                 "fin": _iso_local(expira),
                 "futuro": bool(inicio and inicio > ahora),  # aún no ha empezado: «des de…»
-                "_cap": _enlace_cap(e),
+                "_cap": _enlace_cap(e, servidor_feed),
                 "_evento_en": evento_en,
             }
         )
