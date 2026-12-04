@@ -40,7 +40,7 @@ Cada casilla, con sus tests en verde, lint, tipos y privacidad antes del commit.
 - [x] Mensaje final de `instalar.bat` (RF-28).
 
 ## 8. Cierre
-- [ ] README, docs/configuracion.md, docs/fonts.md, docs/trampas.md si hace falta.
-- [ ] Capturas `--demo` en ca, es y en, revisadas.
-- [ ] VERSION 6.1.0 en `release/6.1.0`; parar antes del push y el PR.
+- [x] README, docs/configuracion.md, docs/fonts.md, docs/trampas.md si hace falta.
+- [x] Capturas `--demo` en ca, es y en, revisadas.
+- [x] VERSION 6.1.0 en `release/6.1.0`; parar antes del push y el PR.
 - [ ] Tras fusionar: copia real con su config de 6.0 (migra y se ve igual más los minigráficos).
