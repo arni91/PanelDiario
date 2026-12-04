@@ -55,6 +55,7 @@ from panel_diario.desktop.win32 import (
     tamano_ventana,
     ya_en_marcha,
 )
+from panel_diario.sections import registry
 from panel_diario.sources import comun, traduccion
 from panel_diario.state import Estado, actualizar
 from panel_diario.wizard.asistente import ApiAsistente
@@ -113,6 +114,8 @@ class Api:
         d = self._estado.instantanea()
         d["pestanas"] = self._cfg.get("pestanas", [])  # nombre y orden de las pestañas de noticias
         d["config_futura"] = es_de_version_futura(self._cfg)
+        # Secciones visibles en su orden, y si tienen pintor propio (ui/panel/sections/<id>.js)
+        d["secciones_orden"] = [{"id": s.id, "pintor": s.pintor} for s in registry.visibles(self._cfg)]
         return d
 
     def refrescar(self) -> bool:

@@ -235,3 +235,6 @@ main > .card.plegada > :first-child, #noticias.plegada > h3 { margin-bottom: 0; 
 main > .card.plegada > :first-child h3 { margin: 0; }
 main > .card.plegada > :first-child > button { display: none; }
 main > .card.plegada > .dd-aviso { margin-top: 6px; }
+
+/* Secciones que el usuario ha ocultado (spec 002, RF-25): no se pintan aunque tengan datos */
+main > .card.oculta { display: none !important; }
