@@ -105,7 +105,7 @@ Product principles: [docs/constitution.md](docs/constitution.md). Known pitfalls
 Requirements: Windows 10 or 11 and [uv](https://docs.astral.sh/uv/) (`winget install astral-sh.uv`). uv downloads Python. With Smart App Control on, install the signed official Python first (`winget install Python.Python.3.12`); `instalar.bat` uses it when it finds it.
 
 1. Download the repository (**Code → Download ZIP** or `git clone`).
-2. Run **`instalar.bat`**: it installs the dependencies, creates the shortcuts and opens the panel.
+2. Run **`instalar.bat`**: it installs the dependencies, creates the shortcuts and opens the panel. If the folder is inside OneDrive (Desktop or Documents synced, for example), the Python environment goes to `%LOCALAPPDATA%\PanelDiario\venv` instead of `.venv`, because OneDrive cannot sync uv's `.lock` file.
 3. Follow the wizard. Click the pill to open the panel, drag it to move it. Full `config.json` reference: [docs/configuracion.md](docs/configuracion.md) (in Spanish).
 
 Development:

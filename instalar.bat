@@ -8,6 +8,8 @@ if /i "%~1"=="/silencioso" set "PAUSA=rem"
 chcp 65001 >nul
 cd /d "%~dp0"
 set "PD=%~dp0"
+rem VENV: .venv aqui, o %LOCALAPPDATA%\PanelDiario\venv si la carpeta esta en OneDrive (scripts\entorno.bat)
+call scripts\entorno.bat
 
 echo.
 echo === Panel Diario: instalacion ===
@@ -27,11 +29,15 @@ rem --- Cerrar una version anterior del panel si esta abierta (panel.py = versio
 rem esperar 2 s a que se cierre. Con PowerShell y no con timeout: timeout falla sin teclado.
 powershell -NoProfile -ExecutionPolicy Bypass -Command "Get-CimInstance Win32_Process | Where-Object { $_.Name -like 'python*' -and ($_.CommandLine -like '*panel_diario*' -or $_.CommandLine -like '*panel.py*') } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }; Start-Sleep -Seconds 2" >nul 2>&1
 
+rem --- Migracion: si el entorno va fuera de la carpeta (OneDrive), se borra el .venv antiguo de dentro
+rem (el panel ya esta cerrado; los accesos directos se rehacen mas abajo con el entorno nuevo).
+if defined ENTORNO_FUERA if exist "%PD%.venv\" rmdir /s /q "%PD%.venv"
+
 rem --- Python firmado: Smart App Control (Windows 11) puede bloquear el Python que descarga uv,
 rem que no esta firmado. Si hay un Python oficial de python.org (firmado), se usa ese; si no, el de uv.
 set "UV_PYTHON_PREFERENCE=system"
 rem Un entorno antiguo hecho con el Python de uv se rehace con el oficial si ya esta instalado.
-if exist ".venv\pyvenv.cfg" findstr /c:"cpython-" ".venv\pyvenv.cfg" >nul && uv python find --system --python-preference only-system >nul 2>&1 && rmdir /s /q ".venv"
+if exist "%VENV%\pyvenv.cfg" findstr /c:"cpython-" "%VENV%\pyvenv.cfg" >nul && uv python find --system --python-preference only-system >nul 2>&1 && rmdir /s /q "%VENV%"
 
 echo Preparando el entorno (la primera vez puede descargar Python y tarda un minuto)...
 rem --no-dev: sin las herramientas de desarrollo. --inexact: si ya estan (quien programa), no las borra.
@@ -43,7 +49,7 @@ rem que pregunta ciudad, agenda, equipo, ETF y noticias y escribe config.json (n
 
 
 rem --- Accesos directos: Inicio (arranca con Windows) y Escritorio (para reabrirlo) ---
-powershell -NoProfile -ExecutionPolicy Bypass -Command "$w=New-Object -ComObject WScript.Shell; foreach($d in @([Environment]::GetFolderPath('Startup'),[Environment]::GetFolderPath('Desktop'))){ $s=$w.CreateShortcut($d+'\Panel Diario.lnk'); $s.TargetPath=$env:PD+'.venv\Scripts\pythonw.exe'; $s.Arguments='-m panel_diario'; $s.WorkingDirectory=$env:PD; $s.Description='Panel Diario'; $s.IconLocation=$env:PD+'src\panel_diario\ui\common\logo.ico'; $s.Save() }"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$w=New-Object -ComObject WScript.Shell; foreach($d in @([Environment]::GetFolderPath('Startup'),[Environment]::GetFolderPath('Desktop'))){ $s=$w.CreateShortcut($d+'\Panel Diario.lnk'); $s.TargetPath=$env:VENV+'\Scripts\pythonw.exe'; $s.Arguments='-m panel_diario'; $s.WorkingDirectory=$env:PD; $s.Description='Panel Diario'; $s.IconLocation=$env:PD+'src\panel_diario\ui\common\logo.ico'; $s.Save() }"
 if errorlevel 1 echo Aviso: no se pudieron crear los accesos directos.
 
 echo.
@@ -51,7 +57,7 @@ echo Listo. Arrancando el panel:
 echo  - Pildora con el tiempo arriba a la derecha del escritorio: clic para desplegar.
 echo  - Arrastrala para moverla donde quieras.
 echo  - Tambien: icono junto al reloj, o Ctrl+Alt+N. Para cambiar la configuracion: icono - Configura...
-start "" "%PD%.venv\Scripts\pythonw.exe" -m panel_diario
+start "" "%VENV%\Scripts\pythonw.exe" -m panel_diario
 echo.
 %PAUSA%
 exit /b 0
