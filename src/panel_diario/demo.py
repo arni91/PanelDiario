@@ -74,7 +74,7 @@ def cargar(ahora: datetime, ruta: Path = DEMO) -> dict[str, Any]:
         e["fin"] = _iso_local(dia, hora_fin, ahora) if hora_fin else ""
 
     for i in s["borsa"]["indexs"]:
-        i["hora"] = hora_mercado
+        i["hora"] = _ultimo_cierre(ahora).strftime("%Y-%m-%dT%H:%M")
     s["drawdown"]["hora"] = hora_mercado
 
     for eq in s["esports"]["equips"]:

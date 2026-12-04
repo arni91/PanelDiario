@@ -9,7 +9,6 @@ from __future__ import annotations
 from panel_diario.sections.base import Seccion
 from panel_diario.sources import (
     drawdown,
-    markets,
     noticias,
     sports,
 )
@@ -37,16 +36,6 @@ def _intervalo_drawdown(cfg: dict) -> int:
 
 
 LEGADO: list[Seccion] = [
-    Seccion(
-        "borsa",
-        lambda cfg, ctx: markets.obtener_borsa(cfg),
-        prueba="Borsa (Yahoo Finance)",
-        resumen=lambda r: (
-            "sin borsa en config.json"
-            if _sin(r)
-            else f"{len(r['indexs'])} índices · {len(r['moviments'])} listas del día"
-        ),
-    ),
     Seccion(
         "drawdown",
         lambda cfg, ctx: drawdown.obtener_drawdown(cfg, ctx.datos_dir / "drawdown.json"),

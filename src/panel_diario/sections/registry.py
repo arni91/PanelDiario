@@ -5,7 +5,7 @@ Ninguna otra parte del código enumera secciones (spec 002, RF-1): recorren SECC
 
 from __future__ import annotations
 
-from panel_diario.sections import agenda, aire, avisos, carburants, llum, plans, tiempo
+from panel_diario.sections import agenda, aire, avisos, borsa, carburants, llum, plans, tiempo
 from panel_diario.sections._legacy import LEGADO
 from panel_diario.sections.base import Seccion
 
@@ -13,7 +13,7 @@ _DEFINIDAS = {
     s.id: s
     for s in [
         *LEGADO,
-        *(m.SECCION for m in (agenda, aire, avisos, carburants, llum, plans, tiempo)),
+        *(m.SECCION for m in (agenda, aire, avisos, borsa, carburants, llum, plans, tiempo)),
     ]
 }
 

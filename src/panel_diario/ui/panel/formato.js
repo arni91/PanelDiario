@@ -31,6 +31,8 @@ function diaSemana(fecha) {
   return DIES_CURTS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
 }
 function horaDe(iso) { return (iso || "").slice(11, 16); }
+// "2026-12-04T17:35" → "04/12 17:35"
+function diaHora(iso) { return iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)} ${horaDe(iso)}` : ""; }
 
 function pct(v) {
   if (v === null || v === undefined) return "—";

@@ -70,29 +70,6 @@ function pintarEsports(b, error) {
 
 // --- Calidad del aire (índice europeo) y polen de hoy ---
 // Color de cada tramo del índice: de bona (verde) a extremadament dolenta (granate)
-// --- Borsa: índices con la variación del día y listas de valores del día ---
-// Precio con separador de miles y dos decimales, al estilo catalán (12.000,00)
-const preuCa = (n) => Number(n).toLocaleString("ca-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-
-function filaMercat(nom, detall, preu, canvi) {
-  const cls = canvi > 0 ? "puja" : canvi < 0 ? "baixa" : "";
-  return `<span class="nom">${esc(nom)}${detall ? `<small>${esc(detall)}</small>` : ""}</span>
-    <span class="preu">${preu === null || preu === undefined ? "" : preuCa(preu)}</span>
-    <span class="canvi ${cls}">${canvi > 0 ? "+" : ""}${coma(canvi)} %</span>`;
-}
-
-function pintarBorsa(b, error) {
-  const el = document.getElementById("borsa");
-  if (ocultarSi(el, !b || !!b.sin_configurar)) return;
-  const indexs = (b.indexs || []).map(i => filaMercat(i.nom, "", i.preu, i.canvi_pct)).join("");
-  const llistes = (b.moviments || []).map(m => `<div class="mercat-sub">${esc(m.nombre)}</div>
-    <div class="mercat">${m.valors.map(v => filaMercat(v.nom, v.simbol, v.preu, v.canvi_pct)).join("")}</div>`).join("");
-  const hora = (b.indexs || [])[0] ? ` · ${esc(b.indexs[0].hora)}` : "";
-  el.innerHTML = `<h3>📈 Borsa${hora}</h3>
-    ${indexs ? `<div class="mercat">${indexs}</div>` : ""}${llistes}
-    ${error ? `<div class="dd-aviso">⚠ Dada desactualitzada: Yahoo Finance no respon</div>` : ""}`;
-}
-
 // --- Caídas del ETF desde su máximo y compras extra (en % sobre la aportación habitual) ---
 
 // Colores por nivel (0 = sin caída relevante). Si hay más niveles, se repite el último.
@@ -267,7 +244,7 @@ async function prepararSecciones() {
 // Secciones con datos propios aún pintadas aquí (adaptador temporal de la spec 002: cada una pasa
 // a su ui/panel/sections/<id>.js): id de la sección (y de su <section>) -> función que la pinta
 const PINTORES = {
-  esports: pintarEsports, borsa: pintarBorsa, drawdown: pintarDrawdown,
+  esports: pintarEsports, drawdown: pintarDrawdown,
 };
 
 // Pinta una sección sin que un fallo suyo (p. ej. datos con un formato inesperado) deje sin pintar

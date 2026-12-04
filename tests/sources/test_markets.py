@@ -1,6 +1,7 @@
 """Tests de la borsa (sources/markets.py). Yahoo Finance se simula: no se usa internet."""
 
 import types
+from datetime import datetime
 from typing import Any
 
 import pytest
@@ -49,7 +50,7 @@ def test_listas_del_dia() -> None:
     b = markets.obtener_borsa({"borsa": {"moviments": ["day_gainers", "no-existe"]}})
     assert len(b["moviments"]) == 1
     lista = b["moviments"][0]
-    assert lista["nombre"] == "Les que més pugen"
+    assert lista["id"] == "day_gainers" and "nombre" not in lista  # el nombre, en la interfaz
     assert lista["valors"][0] == {"simbol": "AAA", "nom": "Empresa A", "preu": 10.0, "canvi_pct": 22.81}
     assert lista["valors"][1]["nom"] == "BBB"  # sin nombre: el símbolo
 
@@ -73,3 +74,8 @@ def test_si_caen_todos_se_lanza_para_conservar_el_ultimo_dato(monkeypatch: pytes
 
 def test_variacion_con_cierre_anterior_cero() -> None:
     assert markets.change_pct(10.0, 0.0) == 0.0
+
+
+def test_hora_del_mercado_en_iso_local() -> None:
+    [i] = markets.obtener_borsa({"borsa": {"indexs": ["^IBEX"]}})["indexs"]
+    assert i["hora"] == datetime.fromtimestamp(0, comun.TZ).strftime("%Y-%m-%dT%H:%M")
