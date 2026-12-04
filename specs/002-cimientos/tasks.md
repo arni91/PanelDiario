@@ -32,7 +32,7 @@ Cada casilla, con sus tests en verde, lint, tipos y privacidad antes del commit.
 ## 6. Secciones una a una (`refactor/sections-<id>`)
 Cada sección en un solo paso: definición en el registro, fuente con datos neutros (fechas ISO, códigos, números), pintor `ui/panel/sections/<id>.js` que los formatea (textos aún en catalán), demo neutra, tests y `--demo`.
 - [x] tiempo
-- [ ] avisos, con detalle CAP: tipo, nivel, evento y descripción por idioma; caídas y tipo desconocido (RF-19 a RF-22)
+- [x] avisos, con detalle CAP: tipo, nivel, evento y descripción por idioma; caídas y tipo desconocido (RF-19 a RF-22)
 - [ ] agenda
 - [ ] plans
 - [ ] borsa

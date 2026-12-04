@@ -118,7 +118,15 @@
    {
     "nivel": "amarillo",
     "orden": 1,
-    "evento": "Pluges (exemple)",
+    "tipo": 10,
+    "evento": {
+     "es": "Aviso de lluvias de nivel amarillo (ejemplo)",
+     "en": "Moderate rain warning (example)"
+    },
+    "descripcion": {
+     "es": "Acumulada en 12 horas: 60 mm (ejemplo).",
+     "en": "Accumulated in 12 hours: 60 mm (example)."
+    },
     "zona": "Litoral de Girona",
     "fins_hores": 8
    }

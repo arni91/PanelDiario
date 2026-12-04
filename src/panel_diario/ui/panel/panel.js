@@ -19,52 +19,10 @@ function api() {
 }
 
 
-// Ahora en segundos: el reloj, salvo en la demo, que fija el suyo ("ahora") para que las capturas
-// no dependan de la hora en que se hacen
-function ahoraTs() {
-  return (D && D.ahora) || Date.now() / 1000;
-}
-
-function hace(ts) {
-  if (!ts) return "";
-  const m = Math.round((ahoraTs() - ts) / 60);
-  if (m < 1) return "ara";
-  if (m < 60) return `fa ${m} min`;
-  const h = Math.round(m / 60);
-  return h < 24 ? `fa ${h} h` : `fa ${Math.round(h / 24)} d`;
-}
-
-// --- Fechas neutras (spec 002): las fuentes dan fechas ISO locales ("2026-12-04", "2026-12-04T10:00")
-// y el día de hoy llega de Python (D.hoy, en la zona horaria de config.json) ---
-const DIES_CURTS = ["dg", "dl", "dt", "dc", "dj", "dv", "ds"];   // Date.getUTCDay(): 0 = domingo
-function hoyISO() { return (D && D.hoy) || new Date().toISOString().slice(0, 10); }
-function esHoy(fecha) { return (fecha || "").slice(0, 10) === hoyISO(); }
-function diaSemana(fecha) {
-  const [y, m, d] = fecha.slice(0, 10).split("-").map(Number);
-  return DIES_CURTS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
-}
-function horaDe(iso) { return (iso || "").slice(11, 16); }
-
-function pct(v) {
-  if (v === null || v === undefined) return "—";
-  const s = (v > 0 ? "+" : "") + v.toFixed(2).replace(".", ",") + "%";
-  return `<span class="${v > 0 ? "up" : v < 0 ? "down" : ""}">${s}</span>`;
-}
-
 // --- Render ---
 function pintarFecha() {
   const f = new Date().toLocaleDateString("ca-ES", { weekday: "long", day: "numeric", month: "long" });
   document.getElementById("fecha").textContent = f;
-}
-
-function pintarAvisos(avisos) {
-  const el = document.getElementById("avisos");
-  if (!avisos || !avisos.length) { el.innerHTML = ""; el.style.display = "none"; return; }
-  // Plegable como las demás secciones: la cabecera dice cuántos hay aunque esté plegada
-  el.innerHTML = `<h3>⚠️ Avisos meteorològics (${avisos.length})</h3><div class="avisos-lista">` + avisos.map(a =>
-    `<div class="aviso ${a.nivel}">⚠️ Avís ${({ amarillo: "groc", naranja: "taronja", rojo: "vermell" })[a.nivel] || a.nivel}: ${esc(a.evento)} · ${esc(a.zona)}${a.cuando ? " · " + esc(a.cuando) : ""}</div>`
-  ).join("") + "</div>";
-  el.style.display = "";
 }
 
 // --- Secciones sin configurar (falta su clave o dato en config.json): se ocultan y el pie dice qué falta ---
@@ -443,7 +401,6 @@ async function cargar() {
   pintarFecha();
   document.getElementById("actualizado").textContent = D && D.actualizado ? "Act. " + D.actualizado : "";
   document.getElementById("btn-ref").classList.toggle("girando", !!(D && D.actualizando));
-  pintarSeguro("avisos", () => pintarAvisos(s.avisos));
   for (const [id, fn] of Object.entries(PINTORES)) pintarSeguro(id, () => fn(s[id], err[id]));
   for (const { id } of orden) {
     const p = Secciones.pintores[id];

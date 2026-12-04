@@ -10,7 +10,6 @@ from panel_diario.sections.base import Seccion
 from panel_diario.sources import (
     agenda,
     aire,
-    avisos,
     carburants,
     drawdown,
     llum,
@@ -43,12 +42,6 @@ def _intervalo_drawdown(cfg: dict) -> int:
 
 
 LEGADO: list[Seccion] = [
-    Seccion(
-        "avisos",
-        lambda cfg, ctx: avisos.obtener_avisos(cfg),
-        prueba="Avisos (MeteoAlarm/AEMET)",
-        resumen=lambda r: f"{len(r)} avisos activos en tus zonas",
-    ),
     Seccion(
         "aire",
         lambda cfg, ctx: aire.obtener_aire(cfg),
