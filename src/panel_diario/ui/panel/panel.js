@@ -376,6 +376,8 @@ function pintarPie() {
   const err = (D && D.errores) || {};
   const partes = [];
   const falta = sinConfigurar((D && D.secciones) || {});
+  // config.json escrit per una versió més nova de l'aplicació: no es toca (spec 002, RF-8)
+  if (D && D.config_futura) partes.push(`<span class="aviso-f" title="config.json és d'una versió més nova del Panel Diario: no es modifica i es fa servir el que s'entén.">⚠ configuració d'una versió més nova</span>`);
   if (falta.length) partes.push(`<span title="Sense configurar: ${esc(falta.join(", "))}.\nOmple-ho a config.json (instruccions al README).">⚙ ${falta.length} ${falta.length === 1 ? "secció" : "seccions"} per configurar</span>`);
   if (caidas.length) {
     const lista = caidas.map(c => `${c.fuente} (${c.categoria}): ${c.error}`).join("\n");
