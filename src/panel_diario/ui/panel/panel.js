@@ -34,6 +34,17 @@ function hace(ts) {
   return h < 24 ? `fa ${h} h` : `fa ${Math.round(h / 24)} d`;
 }
 
+// --- Fechas neutras (spec 002): las fuentes dan fechas ISO locales ("2026-12-04", "2026-12-04T10:00")
+// y el día de hoy llega de Python (D.hoy, en la zona horaria de config.json) ---
+const DIES_CURTS = ["dg", "dl", "dt", "dc", "dj", "dv", "ds"];   // Date.getUTCDay(): 0 = domingo
+function hoyISO() { return (D && D.hoy) || new Date().toISOString().slice(0, 10); }
+function esHoy(fecha) { return (fecha || "").slice(0, 10) === hoyISO(); }
+function diaSemana(fecha) {
+  const [y, m, d] = fecha.slice(0, 10).split("-").map(Number);
+  return DIES_CURTS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
+}
+function horaDe(iso) { return (iso || "").slice(11, 16); }
+
 function pct(v) {
   if (v === null || v === undefined) return "—";
   const s = (v > 0 ? "+" : "") + v.toFixed(2).replace(".", ",") + "%";
@@ -54,41 +65,6 @@ function pintarAvisos(avisos) {
     `<div class="aviso ${a.nivel}">⚠️ Avís ${({ amarillo: "groc", naranja: "taronja", rojo: "vermell" })[a.nivel] || a.nivel}: ${esc(a.evento)} · ${esc(a.zona)}${a.cuando ? " · " + esc(a.cuando) : ""}</div>`
   ).join("") + "</div>";
   el.style.display = "";
-}
-
-function pintarTiempo(t) {
-  const el = document.getElementById("tiempo");
-  if (!t) { el.innerHTML = `<h3>🌤 Temps</h3><div class="vacio">Encara no hi ha dades del temps.</div>`; return; }
-  const maxLl = Math.max(...t.horas.map(h => h.lluvia), 1);
-  el.innerHTML = `<h3>🌤 Temps</h3>
-    <div class="tiempo-top">
-      <div class="ico">${t.icono}</div>
-      <div class="temp">${t.temp}°</div>
-      <div class="desc">
-        <b>${esc(t.texto)}</b>
-        <span>Sensació ${t.sensacion}° · Vent ${t.viento} km/h</span><br>
-        <span>${esc(t.lugar)} · ☀ ${t.salida_sol}–${t.puesta_sol}</span>
-      </div>
-    </div>
-    <div class="horas">
-      ${t.horas.map(h => `
-        <div class="hora">
-          <div class="muted">${h.hora}</div>
-          <div class="i">${h.icono}</div>
-          <div class="t">${h.temp}°</div>
-          <div class="barra"><div style="height:${Math.max(2, Math.round(h.lluvia / 100 * 22))}px; opacity:${h.lluvia ? .85 : .2}"></div></div>
-          <div class="p">${h.lluvia ? h.lluvia + "%" : ""}</div>
-        </div>`).join("")}
-    </div>
-    <div class="dias">
-      ${t.dias.map(d => `
-        <div class="dia" title="${esc(d.texto)}">
-          <div class="n">${esc(d.dia)}</div>
-          <div class="i">${d.icono}</div>
-          <div><span class="mx">${d.max}°</span> <span class="mn">${d.min}°</span></div>
-          <div class="p">${d.lluvia ? "💧" + d.lluvia + "%" : "&nbsp;"}</div>
-        </div>`).join("")}
-    </div>`;
 }
 
 // --- Secciones sin configurar (falta su clave o dato en config.json): se ocultan y el pie dice qué falta ---
@@ -375,7 +351,7 @@ function pintarPie() {
   const caidas = (D && D.fuentes_caidas) || [];
   const err = (D && D.errores) || {};
   const partes = [];
-  const falta = sinConfigurar((D && D.secciones) || {});
+  const falta = sinConfigurar((D && D.secciones) || {}).concat(Object.keys((D && D.sin_configurar) || {}));
   // config.json escrit per una versió més nova de l'aplicació: no es toca (spec 002, RF-8)
   if (D && D.config_futura) partes.push(`<span class="aviso-f" title="config.json és d'una versió més nova del Panel Diario: no es modifica i es fa servir el que s'entén.">⚠ configuració d'una versió més nova</span>`);
   if (falta.length) partes.push(`<span title="Sense configurar: ${esc(falta.join(", "))}.\nOmple-ho a config.json (instruccions al README).">⚙ ${falta.length} ${falta.length === 1 ? "secció" : "seccions"} per configurar</span>`);
@@ -468,7 +444,6 @@ async function cargar() {
   document.getElementById("actualizado").textContent = D && D.actualizado ? "Act. " + D.actualizado : "";
   document.getElementById("btn-ref").classList.toggle("girando", !!(D && D.actualizando));
   pintarSeguro("avisos", () => pintarAvisos(s.avisos));
-  pintarSeguro("tiempo", () => pintarTiempo(s.tiempo));
   for (const [id, fn] of Object.entries(PINTORES)) pintarSeguro(id, () => fn(s[id], err[id]));
   for (const { id } of orden) {
     const p = Secciones.pintores[id];

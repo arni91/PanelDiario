@@ -41,15 +41,20 @@ def cargar(ahora: datetime, ruta: Path = DEMO) -> dict[str, Any]:
 
     # Iconos y textos por el mismo _wmo que la fuente real, de día o de noche según la hora
     t = s["tiempo"]
-    es_dia = lambda hhmm: t["salida_sol"] <= hhmm < t["puesta_sol"]  # noqa: E731
-    t["icono"], t["texto"] = tiempo._wmo(t.pop("codi"), es_dia(ahora.strftime("%H:%M")))
+    es_dia = lambda hhmm: t["salida_sol"][-5:] <= hhmm < t["puesta_sol"][-5:]  # noqa: E731
+    t["codigo"] = t.pop("codi")
+    t["icono"] = tiempo.icono(t["codigo"], es_dia(ahora.strftime("%H:%M")))
     for i, h in enumerate(t["horas"]):
-        hhmm = (ahora + timedelta(hours=i)).strftime("%H:%M")
-        h["hora"] = hhmm[:2] + "h"
-        h["icono"], _ = tiempo._wmo(h.pop("codi"), es_dia(hhmm))
+        cuando = ahora.replace(minute=0) + timedelta(hours=i)
+        h["hora"] = cuando.strftime("%Y-%m-%dT%H:%M")
+        h["codigo"] = h.pop("codi")
+        h["icono"] = tiempo.icono(h["codigo"], es_dia(cuando.strftime("%H:%M")))
     for i, x in enumerate(t["dias"]):
-        x["dia"] = "Avui" if i == 0 else comun.DIAS[(hoy + timedelta(days=i)).weekday()]
-        x["icono"], x["texto"] = tiempo._wmo(x.pop("codi"))
+        x["fecha"] = (hoy + timedelta(days=i)).isoformat()
+        x["codigo"] = x.pop("codi")
+        x["icono"] = tiempo.icono(x["codigo"])
+    for k in ("salida_sol", "puesta_sol"):
+        t[k] = f"{hoy.isoformat()}T{t[k]}"
 
     for a in s["avisos"]:
         fin = ahora.replace(minute=0, second=0, microsecond=0) + timedelta(hours=a.pop("fins_hores"))
