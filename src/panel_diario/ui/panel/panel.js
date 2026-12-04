@@ -104,6 +104,16 @@ async function prepararSecciones() {
   return orden;
 }
 
+// «fa X min» junto al título de la sección: cuánto hace de su último dato bueno (RF-39)
+function marcarHace(id) {
+  const titulo = document.querySelector(`#${CSS.escape(id)} h3`);
+  const texto = haceISO(((D && D.actualizado_en) || {})[id]);
+  if (!titulo || !texto) return;
+  let el = titulo.querySelector(".hace");
+  if (!el) { el = document.createElement("span"); el.className = "hace"; titulo.appendChild(el); }
+  el.textContent = texto;
+}
+
 // Pinta una sección sin que un fallo suyo (p. ej. datos con un formato inesperado) deje sin pintar
 // las demás: el error va a la consola y la sección se queda con un aviso.
 function pintarSeguro(id, fn) {
@@ -129,6 +139,7 @@ async function cargar() {
   for (const { id } of orden) {
     const p = Secciones.pintores[id];
     if (p) pintarSeguro(id, () => p.pintar(document.getElementById(id), s[id], err[id]));
+    marcarHace(id);
   }
   pintarSeguro("pie", pintarPie);
   clearTimeout(temporizador);

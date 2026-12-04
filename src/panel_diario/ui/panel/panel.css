@@ -218,6 +218,12 @@ main::-webkit-scrollbar-thumb { background: var(--line); border-radius: 8px; }
 .mercat-sub { font-size: 11px; color: var(--muted); margin: 10px 0 4px; border-top: 1px solid var(--line); padding-top: 6px; }
 .nota a { color: var(--accent); cursor: pointer; text-decoration: underline; }
 
+/* «fa X min» junto al título de cada sección */
+.card h3 .hace { margin-left: auto; padding-left: 8px; font-size: 10.5px; font-weight: 400; color: var(--muted);
+                 text-transform: none; letter-spacing: 0; white-space: nowrap; opacity: .8; }
+/* Con «fa X min» (que ya empuja a la derecha), la flecha va pegada a él */
+main > .card > :first-child:has(.hace)::after { margin-left: 0; }
+
 footer { padding: 6px 14px 9px; font-size: 11px; color: var(--muted); display: flex; gap: 8px;
          border-top: 1px solid var(--line); }
 footer .aviso-f { color: var(--naranja); cursor: help; }

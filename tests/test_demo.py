@@ -84,3 +84,11 @@ def test_demo_refresh_never_calls_the_network(monkeypatch: pytest.MonkeyPatch) -
     monkeypatch.setattr(api, "_repintar", lambda: repintados.append(True))
     assert api.refrescar() is True
     assert repintados == [True]
+
+
+def test_every_section_was_updated_a_while_ago(datos: dict[str, Any]) -> None:
+    """Spec 002, RF-39: the demo shows «fa 12 min» on every section header."""
+    ahora = datos["ahora"]
+    assert set(datos["actualizado_en"]) == set(datos["secciones"])
+    for iso in datos["actualizado_en"].values():
+        assert ahora - datetime.fromisoformat(iso).timestamp() == 12 * 60
