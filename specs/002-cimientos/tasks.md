@@ -43,8 +43,8 @@ Cada sección en un solo paso: definición en el registro, fuente con datos neut
 - [x] esports (con F1 y MotoGP)
 - [x] noticias
 - [x] Quitar el adaptador temporal; test de la sección de prueba (RF-2; Ajustes, modo guiado y textos lo amplían en las fases 7 y 8).
-- [ ] Intervalo declarado por sección y planificador por minuto (RF-36, RF-40).
-- [ ] Decisión en `docs/decisiones/0001-registro-de-secciones.md`.
+- [x] Intervalo declarado por sección y planificador por minuto (RF-36, RF-40).
+- [x] Decisión en `docs/decisiones/0001-registro-de-secciones.md`.
 
 ## 7. Idiomas (`feat/i18n`)
 - [ ] `ui/i18n/{ca,es,en}.json`, `i18n.py`, `ui/common/i18n.js`; tests de claves y variables (RF-12).
