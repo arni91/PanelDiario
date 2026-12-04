@@ -143,3 +143,15 @@ def test_leer_cap_tipo_desconocido_o_sin_numero() -> None:
         "evento": {"en": "Warning"},
         "descripcion": {"en": "Text"},
     }
+
+
+@pytest.mark.parametrize(
+    "href",
+    ["http://feeds.example/cap/c1", "https://otro.example/cap/c1", "https://127.0.0.1/cap/c1", "file:///c:/x"],
+)
+def test_solo_pide_detalles_https_del_servidor_del_feed(monkeypatch: pytest.MonkeyPatch, href: str) -> None:
+    entrada = _entrada("Zona Inventada Nord", "Moderate fog warning", "Moderate", -2, 6, "c1")
+    entrada = entrada.replace("https://feeds.example/cap/c1", href, 1)
+    pedidas = _red(monkeypatch, {"atom": _atom(entrada), "c1": CAP_NIEBLA})
+    [a] = avisos.obtener_avisos(CFG)
+    assert pedidas == ["https://feeds.example/atom"] and a["tipo"] is None
