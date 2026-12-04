@@ -37,9 +37,9 @@ Cada sección en un solo paso: definición en el registro, fuente con datos neut
 - [x] plans
 - [ ] borsa
 - [ ] drawdown
-- [ ] llum
-- [ ] aire
-- [ ] carburants
+- [x] llum
+- [x] aire
+- [x] carburants
 - [ ] esports (con F1 y MotoGP)
 - [ ] noticias
 - [ ] Quitar el adaptador temporal; test de la sección de prueba (RF-2).
