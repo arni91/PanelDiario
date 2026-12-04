@@ -40,7 +40,7 @@ Cada sección en un solo paso: definición en el registro, fuente con datos neut
 - [x] llum
 - [x] aire
 - [x] carburants
-- [ ] esports (con F1 y MotoGP)
+- [x] esports (con F1 y MotoGP)
 - [ ] noticias
 - [ ] Quitar el adaptador temporal; test de la sección de prueba (RF-2).
 - [ ] Intervalo declarado por sección y planificador por minuto (RF-36, RF-40).
