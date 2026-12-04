@@ -28,7 +28,8 @@ Every section folds, and the panel opens with all of them folded: the headers al
 | Air and pollen | European air quality index and today's pollen | Open-Meteo |
 | Electricity | Hourly price today, current and average price, the three cheapest hours and the most expensive one | Red Eléctrica (PVPC) |
 | Fuel | Average price of petrol 95, 98 and diesel near home | Spanish Ministry of Industry |
-| Markets | Indices and today's top movers; optional drawdown tracker for one ETF | Yahoo Finance |
+| Indices, Stocks, ETFs, Crypto | Four lists of your own, picked from a catalogue of the most traded or searched: price, day change and a one-week sparkline; a click opens the chart on TradingView. Stocks and ETFs can add today's top movers | Yahoo Finance |
+| Drawdown tracker | For each tracked asset, its fall from the all-time high (daily closes) and how much extra to contribute at each level, as a % of your usual amount | Yahoo Finance |
 | Sports | Upcoming matches (up to three) and last result of chosen teams, Formula 1 and MotoGP | ESPN, motogp.com |
 | News | 72 outlets (general and by topic, including AI labs' announcements) in tabs | RSS, Google News |
 
@@ -66,7 +67,7 @@ flowchart LR
     sections --> settings
 ```
 
-- **Refresh.** Each section has its own interval: the general `actualizar_minutos` (30 by default, never under 10) or one of its own (the ETF drawdown tracker). Every minute `state.py` asks the sections that are due, each in its own thread; hidden sections are never fetched. A source that fails raises; its section keeps the last good value, its header says how long ago that value is, and the panel footer names the sections that could not refresh (and counts news feeds that are down).
+- **Refresh.** Each section has its own interval: the general `actualizar_minutos` (30 by default, never under 10) or one of its own (the drawdown tracker). The four market lists share one batched request per refresh (up to 20 symbols per call). Every minute `state.py` asks the sections that are due, each in its own thread; hidden sections are never fetched. A source that fails raises; its section keeps the last good value, its header says how long ago that value is, and the panel footer names the sections that could not refresh (and counts news feeds that are down).
 - **Sections.** Each section is defined once in `sections/`: how it gets its data, which keys it needs, how it is validated, its interval and its Settings fields. `sections/registry.py` holds the list and the default order; the panel paints each one with its own script in `ui/panel/sections/`.
 - **Sources.** Each module in `sources/` turns one API into neutral data (numbers, codes, dates), never HTML or text in a given language. All network traffic goes through `comun.get`, so tests replace that single function and never touch the internet. A source that is turned off or missing its settings (iCal URL, location…) returns a "not configured" marker and the panel hides it.
 - **Cache.** The latest data is saved to `cache.json`, so the panel shows something before the first refresh. A cache written by another version is dropped, because a section may have changed format.
