@@ -9,6 +9,7 @@ from collections.abc import Sequence
 from email.utils import formatdate
 
 import pytest
+import requests
 
 from panel_diario.sources import comun, noticias
 
@@ -112,3 +113,36 @@ def test_neteja_resums_de_wordpress() -> None:
     text = "Concert a la sala. L'entrada Concert va aparèixer primer a Revista A."
     assert noticias.netejar_resum(text) == "Concert a la sala."
     assert noticias.netejar_resum("Text normal") == "Text normal"
+
+
+def _error_http(codigo: int) -> requests.HTTPError:
+    respuesta = types.SimpleNamespace(status_code=codigo)
+    return requests.HTTPError(f"{codigo} Client Error", response=respuesta)  # type: ignore[arg-type]
+
+
+def test_un_403_se_repite_una_vez_con_la_identificacion_propia(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The Guardian da 403 al User-Agent de navegador y 200 al del panel (spec 003, RF-26)."""
+    agentes: list[str] = []
+
+    def get(url: str, headers: dict, **k: object) -> types.SimpleNamespace:
+        agentes.append(headers["User-Agent"])
+        if headers["User-Agent"] == comun.UA_NAVEGADOR:
+            raise _error_http(403)
+        return types.SimpleNamespace(content=rss([("Titular", 1)]))
+
+    monkeypatch.setattr(comun, "get", get)
+    items, error = noticias._leer_feed({"nombre": "Medi", "url": "https://x/rss"}, "portades", 24)
+    assert error is None and [i["titulo"] for i in items] == ["Titular"]
+    assert agentes == [comun.UA_NAVEGADOR, comun.UA]
+
+
+def test_otros_errores_no_se_repiten(monkeypatch: pytest.MonkeyPatch) -> None:
+    pedidos: list[str] = []
+
+    def get(url: str, headers: dict, **k: object) -> types.SimpleNamespace:
+        pedidos.append(url)
+        raise _error_http(404)
+
+    monkeypatch.setattr(comun, "get", get)
+    items, error = noticias._leer_feed({"nombre": "Medi", "url": "https://x/rss"}, "portades", 24)
+    assert items == [] and error and len(pedidos) == 1

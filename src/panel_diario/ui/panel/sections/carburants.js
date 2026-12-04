@@ -1,9 +1,11 @@
 // Carburantes: precio medio de cada combustible cerca de casa o en la provincia.
 (() => {
   const producto = (id) => (t.existe("carburants.producto." + id) ? t("carburants.producto." + id) : id);
-  // El nombre de la provincia es un nombre propio: llega tal cual
+  // La provincia llega por su código y sale en el idioma del panel (spec 003, RF-27); un nombre
+  // guardado en cache.json por 6.0 sale tal cual
+  const provincia = (p) => (t.existe("carburants.provincia." + p) ? t("carburants.provincia." + p) : p);
   const zona = (z) => (z && z.km ? t("carburants.zona_km", { km: z.km })
-    : z && z.provincia ? t("carburants.zona_provincia", { provincia: z.provincia }) : "");
+    : z && z.provincia ? t("carburants.zona_provincia", { provincia: provincia(z.provincia) }) : "");
 
   function pintar(el, c, error) {
     if (ocultarSi(el, !c || !!c.sin_configurar)) return;

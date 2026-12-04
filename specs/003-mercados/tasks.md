@@ -35,9 +35,9 @@ Cada casilla, con sus tests en verde, lint, tipos y privacidad antes del commit.
 - [x] `config.example.json` en versión 3 con los valores de RF-25.
 
 ## 7. Pendientes de 6.0 (`fix/6.0-leftovers`)
-- [ ] Noticias: reintento con la identificación propia ante un 403 (RF-26).
-- [ ] Provincias de carburantes en el idioma de la interfaz (RF-27).
-- [ ] Mensaje final de `instalar.bat` (RF-28).
+- [x] Noticias: reintento con la identificación propia ante un 403 (RF-26).
+- [x] Provincias de carburantes en el idioma de la interfaz (RF-27).
+- [x] Mensaje final de `instalar.bat` (RF-28).
 
 ## 8. Cierre
 - [ ] README, docs/configuracion.md, docs/fonts.md, docs/trampas.md si hace falta.

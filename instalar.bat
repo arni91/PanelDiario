@@ -56,7 +56,8 @@ echo.
 echo Listo. Arrancando el panel:
 echo  - Pildora con el tiempo arriba a la derecha del escritorio: clic para desplegar.
 echo  - Arrastrala para moverla donde quieras.
-echo  - Tambien: icono junto al reloj, o Ctrl+Alt+N. Para cambiar la configuracion: icono - Configura...
+echo  - Tambien: icono junto al reloj, o Ctrl+Alt+N.
+echo  - Para cambiar la configuracion: Ajustes (boton del engranaje al pie del panel, o clic derecho en el icono junto al reloj).
 start "" "%VENV%\Scripts\pythonw.exe" -m panel_diario
 echo.
 %PAUSA%

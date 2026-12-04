@@ -27,8 +27,8 @@ def _resumen(r: Any) -> str:
 
 
 def _provincias() -> list[dict]:
-    """Provincias con precios de carburantes: el nombre en catalán y, si lo tiene, el otro."""
-    return [{"valor": k, "texto": " / ".join(v[:2])} for k, v in fuel.PROVINCES.items()]
+    """Provincias con precios de carburantes, con su nombre en el idioma de la interfaz (RF-27)."""
+    return [{"valor": k, "clave": f"carburants.provincia.{k}"} for k in fuel.PROVINCES]
 
 
 SECCION = Seccion(
