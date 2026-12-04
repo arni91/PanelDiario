@@ -1,17 +1,24 @@
 """Rutas del proyecto y lectura de config.json (la configuración personal, fuera de git).
 
 Si config.json falta o está mal escrito, cargar_config() lanza ConfigError con un mensaje
-claro en catalán (lo ve el usuario) y el panel no arranca.
+claro en catalán (lo ve el usuario) y el panel no arranca. Si es de una versión de formato
+anterior, lo migra (config_migrations.py) y lo reescribe, con una copia del original antes.
 """
 
 from __future__ import annotations
 
+import copy
 import json
+import logging
 import os
 from pathlib import Path
+from typing import Any
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
+from panel_diario import config_migrations as migraciones
 from panel_diario.sources import comun
+
+log = logging.getLogger("panel")
 
 PAQUETE = Path(__file__).resolve().parent  # carpeta del paquete: ui/ y demo.json
 # config.json vive en la raíz del proyecto (src/panel_diario -> src -> raíz), donde lo edita cada uno.
@@ -30,12 +37,61 @@ class ConfigError(Exception):
     """config.json falta o no se puede leer: el panel no puede arrancar."""
 
 
-def cargar_config(ruta: Path = CONFIG) -> dict:
-    """Lee y valida config.json (o la plantilla). Lanza ConfigError con el motivo en catalán."""
+# Valores por defecto de las claves generales; los de cada sección se añadirán desde su definición
+# (registro de secciones). Una clave que falta en config.json toma el valor de aquí (RF-7).
+DEFAULTS_GENERALES: dict[str, Any] = {
+    "ficha_escritorio": {"activa": True, "modo": "escritorio"},
+    "actualizar_minutos": 30,
+    "atajo_teclado": "ctrl+alt+n",
+    "titulares_por_pestana": 8,
+    "noticias_horas_max": 36,
+}
+
+
+def defaults() -> dict[str, Any]:
+    """Todos los valores por defecto (copia: quien la reciba la puede cambiar)."""
+    return copy.deepcopy(DEFAULTS_GENERALES)
+
+
+_FALTA = object()
+
+
+def _buscar(d: Any, partes: list[str]) -> Any:
+    for parte in partes:
+        if not isinstance(d, dict) or parte not in d:
+            return _FALTA
+        d = d[parte]
+    return d
+
+
+def valor(cfg: dict, ruta: str) -> Any:
+    """El valor de una clave ("ficha_escritorio.modo"), o su valor por defecto si falta (o None)."""
+    partes = ruta.split(".")
+    v = _buscar(cfg, partes)
+    if v is _FALTA:
+        v = _buscar(defaults(), partes)
+    return None if v is _FALTA else v
+
+
+def es_de_version_futura(cfg: dict) -> bool:
+    """config.json escrito por una versión más nueva de la aplicación (no se modifica, RF-8)."""
+    try:
+        return migraciones.version_de(cfg) > migraciones.VERSION_FORMATO
+    except migraciones.VersionInvalida:
+        return False
+
+
+def cargar_config(ruta: Path = CONFIG, escribir_migracion: bool = True) -> dict:
+    """Lee y valida config.json (o la plantilla). Lanza ConfigError con el motivo en catalán.
+
+    Si es de una versión de formato anterior, lo migra; con `escribir_migracion`, antes copia el
+    original a config.json.v<N>.bak (sin pisar una copia anterior) y después escribe el migrado.
+    """
     if not ruta.exists():
         raise ConfigError("No trobo config.json. Executa instalar.bat: el crea a partir de config.example.json.")
+    texto = ruta.read_text(encoding="utf-8")
     try:
-        cfg = json.loads(ruta.read_text(encoding="utf-8"))
+        cfg = json.loads(texto)
     except json.JSONDecodeError as ex:
         raise ConfigError(
             f"config.json està mal escrit (línia {ex.lineno}, columna {ex.colno}): {ex.msg}.\n"
@@ -43,6 +99,25 @@ def cargar_config(ruta: Path = CONFIG) -> dict:
         ) from ex
     if not isinstance(cfg, dict):
         raise ConfigError("config.json ha de ser un objecte JSON ({ ... }).")
+    try:
+        version = migraciones.version_de(cfg)
+    except migraciones.VersionInvalida as ex:
+        raise ConfigError(f"config.json: «config_version» ha de ser un nombre enter positiu (ara: {ex}).") from ex
+    if version > migraciones.VERSION_FORMATO:
+        log.warning(
+            "config.json es de una versión de formato más nueva (%d > %d): no se modifica",
+            version,
+            migraciones.VERSION_FORMATO,
+        )
+        return cfg
+    if version < migraciones.VERSION_FORMATO:
+        cfg = migraciones.migrar(cfg)
+        log.info("config.json migrado de la versión de formato %d a la %d", version, migraciones.VERSION_FORMATO)
+        if escribir_migracion:
+            copia = ruta.with_name(f"{ruta.name}.v{version}.bak")
+            if not copia.exists():  # la primera copia es la buena: un segundo intento no la pisa
+                copia.write_text(texto, encoding="utf-8")
+            guardar_config(cfg, ruta)
     return cfg
 
 

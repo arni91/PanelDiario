@@ -3,14 +3,17 @@
 También comprueba que la plantilla pública config.example.json se puede leer.
 """
 
+import json
 from pathlib import Path
 
 import pytest
 
 from panel_diario import config
+from panel_diario import config_migrations as mig
 from panel_diario.sources import comun
 
 RAIZ = Path(__file__).resolve().parent.parent
+FIXTURE_5X = RAIZ / "tests" / "fixtures" / "config_5x.json"
 
 
 def test_config_correcta(tmp_path: Path) -> None:
@@ -62,3 +65,120 @@ def test_zona_horaria_desconocida_explica_el_error(monkeypatch: pytest.MonkeyPat
     monkeypatch.setattr(comun, "TZ", comun.TZ)
     with pytest.raises(config.ConfigError, match="Marte/Olimpo"):
         config.aplicar_zona_horaria({"ubicacion": {"zona_horaria": "Marte/Olimpo"}})
+
+
+# --- Versión de formato y migraciones (spec 002, RF-4 a RF-8) -------------------------------
+
+
+def _paso_1_a_2(cfg: dict) -> dict:
+    cfg.pop("vieja", None)
+    cfg["nueva"] = True
+    return cfg
+
+
+def _paso_2_a_3(cfg: dict) -> dict:
+    cfg["tercera"] = cfg["nueva"]
+    return cfg
+
+
+PASOS: dict[int, mig.Migracion] = {1: _paso_1_a_2, 2: _paso_2_a_3}
+
+
+def test_sin_config_version_es_la_1() -> None:
+    assert mig.version_de({}) == 1 and mig.version_de({"config_version": 3}) == 3
+
+
+@pytest.mark.parametrize("valor", ["2", 0, -1, 1.5, True, None])
+def test_config_version_invalida(valor: object) -> None:
+    with pytest.raises(mig.VersionInvalida):
+        mig.version_de({"config_version": valor})
+
+
+def test_migra_paso_a_paso_y_conserva_lo_que_no_conoce() -> None:
+    original = {"vieja": 1, "desconocida": {"x": [1, 2]}}
+    nuevo = mig.migrar(original, hasta=3, migraciones=PASOS)
+    assert nuevo == {"desconocida": {"x": [1, 2]}, "nueva": True, "tercera": True, "config_version": 3}
+    assert original == {"vieja": 1, "desconocida": {"x": [1, 2]}}  # el original no se toca
+
+
+def test_migrar_desde_una_version_intermedia() -> None:
+    assert mig.migrar({"config_version": 2, "nueva": 5}, hasta=3, migraciones=PASOS)["tercera"] == 5
+
+
+def test_ya_en_la_version_actual_no_cambia() -> None:
+    cfg = {"config_version": 3, "a": 1}
+    assert mig.migrar(cfg, hasta=3, migraciones=PASOS) == cfg
+
+
+def _con_pasos(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(mig, "MIGRACIONES", PASOS)
+    monkeypatch.setattr(mig, "VERSION_FORMATO", 3)
+
+
+def test_cargar_migra_guarda_copia_y_escribe(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    _con_pasos(monkeypatch)
+    ruta = tmp_path / "config.json"
+    ruta.write_text('{"vieja": 1, "propia": "x"}', encoding="utf-8")
+    cfg = config.cargar_config(ruta)
+    assert cfg["config_version"] == 3 and cfg["propia"] == "x"
+    assert (tmp_path / "config.json.v1.bak").read_text(encoding="utf-8") == '{"vieja": 1, "propia": "x"}'
+    assert json.loads(ruta.read_text(encoding="utf-8")) == cfg
+
+
+def test_la_copia_de_la_migracion_no_se_pisa(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    _con_pasos(monkeypatch)
+    ruta = tmp_path / "config.json"
+    (tmp_path / "config.json.v1.bak").write_text("primera", encoding="utf-8")
+    ruta.write_text('{"vieja": 2}', encoding="utf-8")
+    config.cargar_config(ruta)
+    assert (tmp_path / "config.json.v1.bak").read_text(encoding="utf-8") == "primera"
+
+
+def test_la_plantilla_se_migra_solo_en_memoria(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    _con_pasos(monkeypatch)
+    ruta = tmp_path / "config.example.json"
+    ruta.write_text('{"vieja": 1}', encoding="utf-8")
+    assert config.cargar_config(ruta, escribir_migracion=False)["config_version"] == 3
+    assert ruta.read_text(encoding="utf-8") == '{"vieja": 1}'
+    assert list(tmp_path.iterdir()) == [ruta]
+
+
+def test_version_futura_no_se_modifica(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    _con_pasos(monkeypatch)
+    ruta = tmp_path / "config.json"
+    ruta.write_text('{"config_version": 9, "a": 1}', encoding="utf-8")
+    cfg = config.cargar_config(ruta)
+    assert cfg == {"config_version": 9, "a": 1} and config.es_de_version_futura(cfg)
+    assert ruta.read_text(encoding="utf-8") == '{"config_version": 9, "a": 1}'
+    assert list(tmp_path.iterdir()) == [ruta]
+
+
+def test_config_version_invalida_explica_el_error(tmp_path: Path) -> None:
+    ruta = tmp_path / "config.json"
+    ruta.write_text('{"config_version": "dos"}', encoding="utf-8")
+    with pytest.raises(config.ConfigError, match="config_version"):
+        config.cargar_config(ruta)
+
+
+def test_el_config_5x_se_carga(tmp_path: Path) -> None:
+    ruta = tmp_path / "config.json"
+    ruta.write_text(FIXTURE_5X.read_text(encoding="utf-8"), encoding="utf-8")
+    cfg = config.cargar_config(ruta)
+    assert mig.version_de(cfg) == mig.VERSION_FORMATO or mig.version_de(cfg) == 1
+
+
+# --- Valores por defecto (RF-7) --------------------------------------------------------------
+
+
+def test_valor_usa_el_de_config_o_el_de_por_defecto() -> None:
+    cfg = {"actualizar_minutos": 45, "ficha_escritorio": {"activa": False}}
+    assert config.valor(cfg, "actualizar_minutos") == 45
+    assert config.valor(cfg, "ficha_escritorio.activa") is False
+    assert config.valor(cfg, "ficha_escritorio.modo") == "escritorio"
+    assert config.valor({}, "atajo_teclado") == "ctrl+alt+n"
+    assert config.valor({}, "no.existe") is None
+
+
+def test_defaults_es_una_copia() -> None:
+    config.defaults()["ficha_escritorio"]["modo"] = "otro"
+    assert config.valor({}, "ficha_escritorio.modo") == "escritorio"

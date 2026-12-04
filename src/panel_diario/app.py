@@ -35,6 +35,7 @@ from panel_diario.config import (
     ConfigError,
     aplicar_zona_horaria,
     cargar_config,
+    es_de_version_futura,
     guardar_config,
 )
 from panel_diario.desktop.bandeja import iniciar_bandeja, refrescar_icono
@@ -111,6 +112,7 @@ class Api:
     def obtener(self) -> dict:
         d = self._estado.instantanea()
         d["pestanas"] = self._cfg.get("pestanas", [])  # nombre y orden de las pestañas de noticias
+        d["config_futura"] = es_de_version_futura(self._cfg)
         return d
 
     def refrescar(self) -> bool:
@@ -412,7 +414,7 @@ def main() -> None:
     # La primera vez (sin config.json) se arranca con la plantilla y se abre el asistente
     primera_vez = not CONFIG.exists()
     try:
-        cfg = cargar_config(EJEMPLO if primera_vez else CONFIG)
+        cfg = cargar_config(EJEMPLO, escribir_migracion=False) if primera_vez else cargar_config(CONFIG)
         aplicar_zona_horaria(cfg)
     except ConfigError as ex:
         log.error("%s", ex)
@@ -469,6 +471,9 @@ def main() -> None:
         if demo:
             log.info("Modo demo: la configuración del asistente no se guarda")
             return
+        if es_de_version_futura(cfg):
+            log.warning("config.json es de una versión más nueva: no se sobrescribe (spec 002, RF-8)")
+            return
         aplicar_zona_horaria(nueva)  # antes de guardar: si la zona no existe, no se escribe nada
         guardar_config(nueva)
         cfg.clear()
@@ -476,7 +481,7 @@ def main() -> None:
         api.refrescar()
 
     # En demo, el asistente parte de la plantilla pública: así sus capturas nunca enseñan claves personales
-    api_asistente = ApiAsistente(cargar_config(EJEMPLO) if demo else cfg, al_guardar)
+    api_asistente = ApiAsistente(cargar_config(EJEMPLO, escribir_migracion=False) if demo else cfg, al_guardar)
     ventana_asistente = webview.create_window(
         TITULO_ASISTENTE,
         url=str(PAQUETE / "ui" / "wizard" / "asistente.html"),

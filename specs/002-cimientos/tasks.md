@@ -15,9 +15,9 @@ Cada casilla, con sus tests en verde, lint, tipos y privacidad antes del commit.
 - [x] `actualizado_en` por sección en el estado y en cache.json.
 
 ## 3. Config versionada (`feat/config-version`)
-- [ ] `config_version`, marco de migraciones y copia `config.json.v<N>.bak` (RF-4, RF-5, RF-6).
-- [ ] `defaults()` y `valor()` (RF-7).
-- [ ] Versión futura: no se escribe, aviso en el pie (RF-8). JSON inválido como hoy (RF-9).
+- [x] `config_version`, marco de migraciones y copia `config.json.v<N>.bak` (RF-4, RF-5, RF-6).
+- [x] `defaults()` y `valor()` (RF-7).
+- [x] Versión futura: no se escribe, aviso en el pie (RF-8). JSON inválido como hoy (RF-9).
 
 ## 4. Registro, infraestructura (`refactor/section-registry`)
 - [ ] Contrato `Seccion` y `registry` (RF-1); adaptador temporal para las secciones aún sin migrar.
