@@ -9,6 +9,7 @@ los tests no dependan de la hora en que se ejecutan; el panel lo recibe en "ahor
 from __future__ import annotations
 
 import json
+import math
 from datetime import date, datetime, time, timedelta
 from pathlib import Path
 from typing import Any
@@ -27,6 +28,18 @@ def _ultimo_cierre(ahora: datetime) -> datetime:
     while cierre.weekday() >= 5:
         cierre -= timedelta(days=1)
     return cierre
+
+
+def _serie(precio: float, tendencia_pct: float, semilla: int, puntos: int = 40) -> list[float]:
+    """Minigráfico inventado y fijo: acaba en `precio` tras moverse un `tendencia_pct` % en la semana,
+    con algo de ruido (determinista: las capturas no cambian)."""
+    inicio = precio / (1 + tendencia_pct / 100)
+    serie = []
+    for i in range(puntos):
+        x = i / (puntos - 1)
+        ruido = math.sin(i * 1.7 + semilla) * 0.004 + math.sin(i * 0.45 + semilla * 2) * 0.006
+        serie.append(round((inicio + (precio - inicio) * x) * (1 + ruido * (1 - x)), 4))
+    return serie
 
 
 def _iso_local(dia: date, hhmm: str, ahora: datetime) -> str:
@@ -76,9 +89,17 @@ def cargar(ahora: datetime, ruta: Path = DEMO) -> dict[str, Any]:
         e["inicio"] = _iso_local(dia, hora, ahora) if hora else ""
         e["fin"] = _iso_local(dia, hora_fin, ahora) if hora_fin else ""
 
-    for i in s["borsa"]["indexs"]:
-        i["hora"] = hora_mercado
-    s["drawdown"]["hora"] = hora_mercado
+    # Listas de mercado: la hora del último cierre (la cripto cotiza siempre: la de ahora) y un
+    # minigráfico de la semana inventado a partir de su tendencia
+    for lista in ("indices", "acciones", "etf", "cripto"):
+        hora = ahora.strftime("%Y-%m-%dT%H:%M") if lista == "cripto" else hora_mercado
+        filas = [*s[lista]["valores"], *(v for d in s[lista].get("del_dia", []) for v in d["valores"])]
+        for n, v in enumerate(filas):
+            v["hora"] = hora
+            v["serie"] = _serie(v["precio"], v.pop("tendencia"), n)
+    cripto = {v["simbolo"] for v in s["cripto"]["valores"]}
+    for v in s["drawdown"]["valores"]:
+        v["hora"] = ahora.strftime("%Y-%m-%dT%H:%M") if v["ticker"] in cripto else hora_mercado
 
     for eq in s["esports"]["equips"]:
         for m in [*eq["proxims"], eq["ultim"]]:

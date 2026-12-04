@@ -17,7 +17,8 @@ IDS = [s.id for s in registry.SECCIONES]
 def test_ids_unicos_y_orden_por_defecto_del_panel() -> None:
     assert len(IDS) == len(set(IDS))
     assert IDS == [
-        "avisos", "tiempo", "aire", "agenda", "plans", "llum", "carburants", "borsa", "drawdown", "esports", "noticias",
+        "avisos", "tiempo", "aire", "agenda", "plans", "llum", "carburants",
+        "indices", "acciones", "etf", "cripto", "drawdown", "esports", "noticias",
     ]  # fmt: skip
 
 

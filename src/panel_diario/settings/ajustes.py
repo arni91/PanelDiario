@@ -98,7 +98,7 @@ class ApiAjustes:
             "esquema": esquema.esquema(),
             "ciudades": checks.CIUDADES,
             "calendarios": checks.CALENDARIOS,
-            "etfs": checks.ETF_HABITUALES,
+            "mercados": checks.catalogo_mercados_ajustes(),
             "esports": sports.options(),
             "grupos_medios": news.outlet_groups(),
             "pestanas_catalogo": list(outlets.SECTIONS),
@@ -124,8 +124,11 @@ class ApiAjustes:
     def buscar_equipo(self, texto: str) -> dict:
         return _responder(lambda: sports.search_teams(texto))
 
-    def validar_ticker(self, ticker: str) -> dict:
-        return _responder(lambda: checks.validar_ticker(ticker))
+    def buscar_valor(self, texto: str, lista: str) -> dict:
+        return _responder(lambda: checks.buscar_valor(texto, lista))
+
+    def valores_sin_datos(self, simbolos: list[str]) -> dict:
+        return _responder(lambda: checks.valores_sin_datos(simbolos))
 
     def verificar_rss(self, url: str) -> dict:
         return _responder(lambda: checks.verificar_rss(url))

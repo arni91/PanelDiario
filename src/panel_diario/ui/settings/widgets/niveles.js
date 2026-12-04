@@ -1,11 +1,13 @@
-// Niveles de caídas (Mercados): «si cae X % → aporta Y % de más» o «toda la reserva». Python los
-// limpia al guardar (caídas negativas, ordenadas) y marca el campo si alguno no sirve.
-Widgets.registrar("niveles", {
-  pintar(el, ctx) {
-    const ruta = ctx.campo.ruta;
-    const POR_DEFECTO = [{ caida: -10, extra_pct: 50 }, { caida: -20, extra_pct: 100 },
-      { caida: -30, extra_pct: 200 }, { caida: -40, toda_la_reserva: true }];
-    let niveles = (ctx.valor(ruta) || POR_DEFECTO).map(n => ({ ...n }));
+// Editor de niveles de caídas: «si cae X % → aporta Y % de más» o «toda la reserva». Lo usa cada
+// valor seguido (widgets/seguidos.js). Python los limpia al guardar (caídas negativas, ordenadas).
+const Niveles = (() => {
+  const POR_DEFECTO = [{ caida: -10, extra_pct: 50 }, { caida: -20, extra_pct: 100 },
+    { caida: -30, extra_pct: 200 }, { caida: -40, toda_la_reserva: true }];
+
+  // Pinta en `el` los niveles `lista` (o los de por defecto) y llama a alCambiar con la lista nueva
+  function editor(el, lista, alCambiar) {
+    const niveles = (lista && lista.length ? lista : POR_DEFECTO).map(n => ({ ...n }));
+    const guardar = () => alCambiar(niveles.map(n => ({ ...n })));
 
     function pintar() {
       el.innerHTML = `<div class="niveles">
@@ -37,7 +39,8 @@ Widgets.registrar("niveles", {
         niveles.push({ caida: Math.max(-90, ultima - 10), extra_pct: 100 }); guardar(); pintar();
       };
     }
-    const guardar = () => ctx.poner(ruta, niveles.map(n => ({ ...n })));
     pintar();
-  },
-});
+  }
+
+  return { editor, POR_DEFECTO };
+})();

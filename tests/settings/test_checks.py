@@ -11,7 +11,7 @@ import pytest
 from panel_diario import i18n
 from panel_diario.settings import checks
 from panel_diario.settings.checks import Invalido
-from panel_diario.sources import agenda, comun, drawdown
+from panel_diario.sources import agenda, comun
 
 GIRONA = {
     "name": "Girona",
@@ -77,17 +77,63 @@ def test_pais_sin_meteoalarm_desactiva_los_avisos_y_no_toca_los_carburantes() ->
     assert "carburants.provincia" not in cambios
 
 
-def test_validar_ticker(monkeypatch: pytest.MonkeyPatch) -> None:
-    meta = {"longName": "ETF de ejemplo", "currency": "EUR", "regularMarketPrice": 100.5}
-    monkeypatch.setattr(drawdown, "_yahoo_chart", lambda t, r: {"meta": meta})
-    assert checks.validar_ticker(" ejemplo.de ") == {
-        "ticker": "EJEMPLO.DE",
-        "nombre": "ETF de ejemplo",
-        "moneda": "EUR",
-        "precio": 100.5,
-    }
-    with pytest.raises(Invalido):
-        checks.validar_ticker(" ")
+def test_catalogo_de_mercados_para_ajustes() -> None:
+    cat = checks.catalogo_mercados_ajustes()
+    assert set(cat) == {"indices", "acciones", "etf", "cripto"}
+    oro = next(v for v in cat["indices"] if v["simbolo"] == "GC=F")
+    assert oro["clave"] == "mercados.valor.GC=F" and oro["tradingview"]  # genérico: su nombre, traducido
+    ibex = next(v for v in cat["indices"] if v["simbolo"] == "^IBEX")
+    assert ibex["clave"] == "" and ibex["nombre"] == "IBEX 35"
+    assert all(i18n.existe(v["grupo_clave"]) for valores in cat.values() for v in valores)
+
+
+def test_buscar_valor_vacio_o_de_lista_desconocida() -> None:
+    with pytest.raises(Invalido, match="ajustes.error.valor_vacio"):
+        checks.buscar_valor("  ", "acciones")
+    with pytest.raises(Invalido, match="mercados.lista_desconocida"):
+        checks.buscar_valor("santander", "bonos")
+
+
+def test_buscar_valor_pide_a_yahoo_los_de_su_tipo(monkeypatch: pytest.MonkeyPatch) -> None:
+    pedidos: list[tuple[str, str]] = []
+
+    def buscar(texto: str, lista: str) -> list[dict]:
+        pedidos.append((texto, lista))
+        return []
+
+    monkeypatch.setattr(checks.mercados, "buscar", buscar)
+    assert checks.buscar_valor("santander", "acciones") == [] and pedidos == [("santander", "acciones")]
+
+
+def test_valores_sin_datos(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(checks.mercados, "cotizaciones", lambda simbolos: {"SAN.MC": {}})
+    assert checks.valores_sin_datos(["SAN.MC", "FUSIONADA.MC", "SAN.MC"]) == ["FUSIONADA.MC"]
+
+
+def test_valores_limpios_sin_repetidos_ni_claves_vacias() -> None:
+    sucios = [
+        {"simbolo": " san.mc ", "nombre": " ", "tradingview": ""},
+        {"simbolo": "SAN.MC", "nombre": "Otro"},
+        {"simbolo": "nvda", "nombre": " Nvidia ", "tradingview": "NASDAQ:NVDA"},
+    ]
+    assert checks.valores(sucios) == [
+        {"simbolo": "SAN.MC"},
+        {"simbolo": "NVDA", "nombre": "Nvidia", "tradingview": "NASDAQ:NVDA"},
+    ]
+
+
+@pytest.mark.parametrize("malo", [[{"simbolo": " "}], ["SAN.MC"], {"simbolo": "SAN.MC"}])
+def test_valores_que_no_sirven(malo: Any) -> None:
+    with pytest.raises(Invalido, match="mercados.valor_invalido"):
+        checks.valores(malo)
+
+
+def test_seguidos_solo_los_que_siguen_en_alguna_lista() -> None:
+    niveles = [{"caida": 20, "extra_pct": 100}, {"caida": -10, "extra_pct": 50}]
+    seguidos = [{"simbolo": "vwce.de", "niveles": niveles}, {"simbolo": "BTC-EUR"}, {"simbolo": "VWCE.DE"}]
+    assert checks.seguidos(seguidos, {"VWCE.DE"}) == [
+        {"simbolo": "VWCE.DE", "niveles": [{"caida": -10, "extra_pct": 50}, {"caida": -20, "extra_pct": 100}]}
+    ]
 
 
 def test_verificar_rss(monkeypatch: pytest.MonkeyPatch) -> None:

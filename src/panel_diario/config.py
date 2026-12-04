@@ -116,7 +116,8 @@ def cargar_config(ruta: Path = CONFIG, escribir_migracion: bool = True) -> dict:
     if version < migraciones.VERSION_FORMATO:
         cfg = migraciones.migrar(cfg)
         log.info("config.json migrado de la versión de formato %d a la %d", version, migraciones.VERSION_FORMATO)
-        if escribir_migracion:
+        # La plantilla pública nunca se reescribe: se migra solo en memoria, la cargue quien la cargue
+        if escribir_migracion and ruta.resolve() != EJEMPLO.resolve():
             copia = ruta.with_name(f"{ruta.name}.v{version}.bak")
             # Copia exacta (bytes, no texto: en Windows cambiaría los saltos de línea), para volver a
             # la versión anterior con solo copiarla encima. La primera es la buena: no se pisa.

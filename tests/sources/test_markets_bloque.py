@@ -1,5 +1,6 @@
 """Tests de las listas de mercado de 6.1 (sources/markets.py: cotizaciones en bloque, listas del
-día y búsqueda). Respuestas reales de Yahoo grabadas y recortadas en tests/fixtures/yahoo."""
+día, búsqueda y datos de cada lista). Respuestas reales de Yahoo grabadas y recortadas en
+tests/fixtures/yahoo."""
 
 import copy
 import json
@@ -153,3 +154,75 @@ def test_buscar_cripto_ofrece_el_par_en_euros_si_existe(monkeypatch: pytest.Monk
 )
 def test_tradingview_de(simbolo: str, bolsa: str, esperado: str) -> None:
     assert catalogo.tradingview_de(simbolo, bolsa) == esperado
+
+
+def test_variacion_con_cierre_anterior_cero() -> None:
+    assert markets.change_pct(10.0, 0.0) == 0.0
+
+
+# --- Datos de cada lista (obtener_lista) ---------------------------------------------------------
+
+CFG: dict[str, Any] = {
+    "indices": {"valores": [{"simbolo": "^IBEX"}]},
+    "acciones": {
+        "valores": [{"simbolo": "SAN.MC", "nombre": "El meu banc"}, {"simbolo": "NOEXISTE"}],
+        "del_dia": ["most_actives_es"],
+    },
+    "etf": {"valores": [{"simbolo": "VWCE.DE", "tradingview": "XETR:VWCE"}], "del_dia": []},
+    "cripto": {"valores": [{"simbolo": "BTC-EUR"}]},
+}
+
+
+def test_lista_en_su_orden_con_nombre_propio_y_tradingview(yahoo: YahooFalso) -> None:
+    d = markets.obtener_lista(CFG, "acciones")
+    san = d["valores"][0]
+    assert [v["simbolo"] for v in d["valores"]] == ["SAN.MC"]  # el que no existe se omite (RF-5)
+    assert (san["nombre"], san["propio"], san["tradingview"]) == ("El meu banc", True, "BME:SAN")
+    assert "nombre_fuente" not in san and san["serie"]
+    assert [x["id"] for x in d["del_dia"]] == ["most_actives_es"]
+    assert d["del_dia"][0]["valores"]  # los de la grabación con precio
+
+
+def test_nombre_del_catalogo_y_lista_sin_del_dia(yahoo: YahooFalso) -> None:
+    d = markets.obtener_lista(CFG, "indices")
+    assert d["valores"][0]["nombre"] == "IBEX 35" and d["valores"][0]["propio"] is False and d["del_dia"] == []
+
+
+def test_las_cuatro_listas_comparten_una_peticion(yahoo: YahooFalso) -> None:
+    for lista in ("indices", "etf", "cripto"):
+        markets.obtener_lista(CFG, lista)
+    spark = [p for u, p in yahoo.peticiones if "spark" in u]
+    assert len(spark) == 1 and set(spark[0]["symbols"].split(",")) >= {"^IBEX", "SAN.MC", "VWCE.DE", "BTC-EUR"}
+
+
+def test_lista_oculta_no_se_pide(yahoo: YahooFalso) -> None:
+    cfg = {**CFG, "secciones": {"ocultas": ["acciones"]}}
+    markets.obtener_lista(cfg, "indices")
+    assert "SAN.MC" not in yahoo.peticiones[0][1]["symbols"]
+
+
+def test_sin_valores_ni_del_dia_sin_configurar(yahoo: YahooFalso) -> None:
+    assert markets.obtener_lista({"etf": {"valores": [], "del_dia": []}}, "etf") == {"sin_configurar": True}
+    assert markets.obtener_lista({}, "cripto") == {"sin_configurar": True}
+    assert yahoo.peticiones == []
+
+
+def test_lista_del_dia_caida_se_omite_sin_error(monkeypatch: pytest.MonkeyPatch, yahoo: YahooFalso) -> None:
+    monkeypatch.setattr(markets, "del_dia", lambda i: (_ for _ in ()).throw(requests.ConnectionError()))
+    d = markets.obtener_lista(CFG, "acciones")
+    assert [v["simbolo"] for v in d["valores"]] == ["SAN.MC"] and d["del_dia"] == []  # RF-10
+
+
+def test_si_no_responde_nada_lanza_para_conservar_el_ultimo_dato(monkeypatch: pytest.MonkeyPatch) -> None:
+    def caido(*a: Any, **k: Any) -> None:
+        raise requests.ConnectionError("sin conexión")
+
+    monkeypatch.setattr(comun, "get", caido)
+    markets._ronda.update(t=0.0, simbolos=frozenset(), datos={})
+    with pytest.raises(RuntimeError):
+        markets.obtener_lista(CFG, "acciones")
+
+
+def test_hora_en_iso_local(yahoo: YahooFalso) -> None:
+    hora = markets.obtener_lista(CFG, "indices")["valores"][0]["hora"]
+    assert len(hora) == 16 and hora[4] == "-" and hora[10] == "T"

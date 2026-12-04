@@ -18,8 +18,8 @@ FIXTURE_5X = RAIZ / "tests" / "fixtures" / "config_5x.json"
 
 def test_config_correcta(tmp_path: Path) -> None:
     ruta = tmp_path / "config.json"
-    ruta.write_text('{"config_version": 2, "ubicacion": {"nombre": "Girona"}}', encoding="utf-8")
-    assert config.cargar_config(ruta) == {"config_version": 2, "ubicacion": {"nombre": "Girona"}}
+    ruta.write_text('{"config_version": 3, "ubicacion": {"nombre": "Girona"}}', encoding="utf-8")
+    assert config.cargar_config(ruta) == {"config_version": 3, "ubicacion": {"nombre": "Girona"}}
 
 
 def test_sin_config_explica_que_hacer(tmp_path: Path) -> None:
@@ -42,7 +42,11 @@ def test_config_que_no_es_un_objeto(tmp_path: Path) -> None:
 
 
 def test_la_plantilla_publica_se_puede_cargar() -> None:
+    antes = config.EJEMPLO.read_bytes()
     cfg = config.cargar_config(RAIZ / "config.example.json")
+    # Cargarla nunca la reescribe (aunque haya que migrarla) ni deja copias junto a ella
+    assert config.EJEMPLO.read_bytes() == antes
+    assert not list(config.EJEMPLO.parent.glob("config.example.json.*"))
     # Cada pestaña tiene sus fuentes, no hay ninguna clave rellenada ni gustos personales
     assert {p["id"] for p in cfg["pestanas"]} == set(cfg["fuentes"])
     assert cfg["agenda"]["ical_urls"] == []
@@ -166,13 +170,25 @@ def test_el_config_5x_migra_a_6_sin_perder_datos(tmp_path: Path) -> None:
     ruta = tmp_path / "config.json"
     ruta.write_text(FIXTURE_5X.read_text(encoding="utf-8"), encoding="utf-8")
     cfg = config.cargar_config(ruta)
-    assert cfg["config_version"] == mig.VERSION_FORMATO == 2
+    assert cfg["config_version"] == mig.VERSION_FORMATO == 3
     assert "traduccio" not in cfg and cfg["idioma"] == "ca"  # catalán aunque Windows esté en otro
-    assert cfg["secciones"] == {"orden": list(mig.ORDEN_5X), "ocultas": []}
+    # El orden de 5.x, con las listas de mercado de 6.1 en el sitio de «Borsa» (spec 003, RF-23)
+    i = mig.ORDEN_5X.index("borsa")
+    orden = [*mig.ORDEN_5X[:i], *mig.LISTAS_61, *mig.ORDEN_5X[i + 1 :]]
+    assert cfg["secciones"] == {"orden": orden, "ocultas": []}
+    # Mercados de 5.x: la lista del día a Acciones y el ETF de las caídas a ETF, seguido con sus niveles
+    assert cfg["acciones"]["del_dia"] == original["borsa"]["moviments"]
+    dd = original["drawdown"]
+    assert cfg["etf"]["valores"] == [{"simbolo": dd["ticker"], "nombre": dd["nombre"]}]
+    assert cfg["drawdown"] == {
+        "seguidos": [{"simbolo": dd["ticker"], "niveles": dd["niveles"]}],
+        "actualizar_minutos": dd["actualizar_minutos"],
+        "recalcular_dias": dd["recalcular_dias"],
+    }
     assert all("nombre" not in p for p in cfg["pestanas"])  # todas eran del catálogo y sin renombrar
     assert [p["id"] for p in cfg["pestanas"]] == [p["id"] for p in original["pestanas"]]
     # Lo demás, tal cual (también lo que la migración no conoce)
-    cambiadas = {"traduccio", "idioma", "secciones", "pestanas", "config_version"}
+    cambiadas = {"traduccio", "idioma", "secciones", "pestanas", "config_version", "borsa", "drawdown", *mig.LISTAS_61}
     assert {k: v for k, v in cfg.items() if k not in cambiadas} == {
         k: v for k, v in original.items() if k not in cambiadas
     }
@@ -210,7 +226,7 @@ def test_las_pestanas_renombradas_y_las_propias_conservan_su_nombre() -> None:
 
 
 def test_la_migracion_no_pisa_lo_que_ya_estaba() -> None:
-    cfg = mig.migrar({"idioma": "es", "secciones": {"orden": ["noticias"], "ocultas": ["borsa"]}})
+    cfg = mig.migrar({"idioma": "es", "secciones": {"orden": ["noticias"], "ocultas": ["borsa"]}}, hasta=2)
     assert cfg["idioma"] == "es" and cfg["secciones"] == {"orden": ["noticias"], "ocultas": ["borsa"]}
 
 
@@ -260,3 +276,50 @@ def test_si_no_se_pueden_borrar_sigue_sin_error(tmp_path: Path, monkeypatch: pyt
 
     monkeypatch.setattr(Path, "unlink", bloqueado)
     config.borrar_ficheros_obsoletos(tmp_path)  # no lanza
+
+
+# --- Migración 2 -> 3 (6.1, spec 003 RF-23) ----------------------------------------------------
+
+CONFIG_60 = {
+    "config_version": 2,
+    "borsa": {"indexs": ["^IBEX", "BTC-USD", "GC=F"], "moviments": ["day_gainers", "most_actives"]},
+    "drawdown": {
+        "ticker": "VWCE.DE",
+        "nombre": "El meu ETF",
+        "niveles": [{"caida": -15, "extra_pct": 80}],
+        "actualizar_minutos": 45,
+        "recalcular_dias": 3,
+    },
+    "secciones": {"orden": ["avisos", "borsa", "drawdown", "noticias"], "ocultas": []},
+    "propia": {"x": 1},
+}
+
+
+def test_borsa_se_reparte_en_las_listas_de_mercado() -> None:
+    cfg = mig.migrar(CONFIG_60)
+    assert cfg["config_version"] == 3 and "borsa" not in cfg
+    assert cfg["indices"] == {"valores": [{"simbolo": "^IBEX"}, {"simbolo": "GC=F"}]}
+    assert cfg["cripto"] == {"valores": [{"simbolo": "BTC-USD"}]}  # mismo símbolo: mismo precio en USD
+    assert cfg["acciones"] == {"valores": [], "del_dia": ["day_gainers", "most_actives"]}
+    assert cfg["etf"] == {"valores": [{"simbolo": "VWCE.DE", "nombre": "El meu ETF"}], "del_dia": []}
+    assert cfg["drawdown"] == {
+        "seguidos": [{"simbolo": "VWCE.DE", "niveles": [{"caida": -15, "extra_pct": 80}]}],
+        "actualizar_minutos": 45,
+        "recalcular_dias": 3,
+    }
+    assert cfg["secciones"]["orden"] == ["avisos", "indices", "acciones", "etf", "cripto", "drawdown", "noticias"]
+    assert cfg["propia"] == {"x": 1}
+
+
+def test_borsa_oculta_deja_ocultas_las_cuatro_listas() -> None:
+    cfg = mig.migrar({**CONFIG_60, "secciones": {"orden": ["borsa"], "ocultas": ["borsa", "llum"]}})
+    assert cfg["secciones"]["ocultas"] == ["llum", "indices", "acciones", "etf", "cripto"]
+
+
+def test_sin_etf_ni_borsa_las_listas_quedan_vacias() -> None:
+    cfg = mig.migrar({"config_version": 2, "drawdown": {"ticker": "", "nombre": ""}})
+    assert cfg["etf"]["valores"] == [] and cfg["cripto"]["valores"] == [] and cfg["indices"]["valores"] == []
+    assert cfg["drawdown"] == {"seguidos": []}
+    # Sin niveles propios, el seguido usa los de por defecto
+    cfg = mig.migrar({"config_version": 2, "drawdown": {"ticker": "EUNL.DE"}})
+    assert cfg["drawdown"]["seguidos"] == [{"simbolo": "EUNL.DE"}]

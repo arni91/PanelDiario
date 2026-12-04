@@ -1,16 +1,11 @@
-// Caídas del ETF desde su máximo y compras extra (en % sobre la aportación habitual).
-// Fechas ISO de la fuente: aquí se formatean.
+// Seguimiento de caídas (spec 003): un bloque por valor seguido, con su caída desde el máximo y la
+// compra extra que toca (en % sobre la aportación habitual). Fechas ISO de la fuente: aquí se formatean.
 (() => {
   // Colores por nivel (0 = sin caída relevante). Si hay más niveles, se repite el último.
   const COLORES_NIVEL = ["var(--up)", "#f2c94c", "#f2994a", "#eb5757", "#c81e3c"];
   const colorNivel = (i) => COLORES_NIVEL[Math.min(i, COLORES_NIVEL.length - 1)];
 
-  function pintar(el, d, error) {
-    if (ocultarSi(el, !!(d && d.sin_configurar))) return;
-    if (!d) {
-      el.innerHTML = `<h3>📉 ${esc(t("drawdown.titulo"))}</h3><div class="nota">${esc(t(error ? "drawdown.sin_dato" : "panel.sin_datos"))}</div>`;
-      return;
-    }
+  function bloque(d) {
     const n = d.nivel;
     const niveles = d.niveles || [];
     // Barra de 0 % a -50 %: la marca indica dónde estamos (más a la derecha = más caída).
@@ -32,8 +27,8 @@
     if (n === 0) accion = t("drawdown.normal");
     else if (actual.toda_la_reserva) accion = t("drawdown.reserva", { u: actual.umbral });
     else accion = t("drawdown.extra", { u: actual.umbral, extra: actual.extra_pct });
-    el.innerHTML = `
-      <div class="dd-cab"><h3>📉 ${esc(d.nombre)}</h3>
+    return `<div class="dd-valor">
+      <div class="dd-cab"><h4>${esc(d.nombre)}</h4>
         <span class="pr">${fmtNum(d.precio)} ${esc(d.moneda)} · ${esc(diaHora(d.hora))}</span></div>
       <div class="dd-top">
         <div class="dd-caida" style="color:${colorNivel(n)}">${fmtNum(d.caida, 1)} %</div>
@@ -45,7 +40,18 @@
       <div class="dd-niveles">${casillas}</div>
       <div class="dd-accion" style="color:${colorNivel(n)}">${esc(accion)}</div>
       ${d.desactualizado ? `<div class="dd-aviso" title="${esc(d.error || "")}">⚠ ${esc(t("drawdown.desactualizado", { hora: diaHora(d.hora) }))}</div>` : ""}
-      <div class="nota" style="margin-top:6px">${esc(t("drawdown.historico", { ticker: d.ticker, fecha: fechaLarga(d.primer_dato) }))}</div>`;
+      <div class="nota" style="margin-top:6px">${esc(t("drawdown.historico", { ticker: d.ticker, fecha: fechaLarga(d.primer_dato) }))}</div>
+      </div>`;
+  }
+
+  function pintar(el, d, error) {
+    if (ocultarSi(el, !!(d && d.sin_configurar))) return;
+    const titulo = `<h3>📉 ${esc(t("drawdown.titulo"))}</h3>`;
+    if (!d) {
+      el.innerHTML = `${titulo}<div class="nota">${esc(t(error ? "drawdown.sin_dato" : "panel.sin_datos"))}</div>`;
+      return;
+    }
+    el.innerHTML = titulo + (d.valores || []).map(bloque).join("") + (error ? avisoViejo("Yahoo Finance") : "");
   }
 
   Secciones.registrar("drawdown", { pintar });

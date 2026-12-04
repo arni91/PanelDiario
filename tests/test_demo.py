@@ -59,8 +59,10 @@ def test_labels_follow_today(datos: dict[str, Any]) -> None:
     assert ev[0] == ev[0] | {"fecha": "2027-03-17", "inicio": "2027-03-17T10:00+01:00", "fin": "2027-03-17T11:00+01:00"}
     assert (ev[2]["fecha"], ev[2]["inicio"], ev[2]["todo_el_dia"]) == ("2027-03-18", "", True)
     assert s["avisos"][0]["fin"] == "2027-03-17T18:00+01:00" and s["avisos"][0]["futuro"] is False
-    assert s["borsa"]["indexs"][0]["hora"] == "2027-03-16T17:35"  # a las 10:30, el cierre de ayer
-    assert s["drawdown"]["hora"] == "2027-03-16T17:35"
+    assert s["indices"]["valores"][0]["hora"] == "2027-03-16T17:35"  # a las 10:30, el cierre de ayer
+    assert s["drawdown"]["valores"][0]["hora"] == "2027-03-16T17:35"
+    assert s["cripto"]["valores"][0]["hora"] == "2027-03-17T10:30"  # la cripto cotiza siempre
+    assert s["drawdown"]["valores"][1]["hora"] == "2027-03-17T10:30"
 
 
 def test_weather_icons_go_through_the_source_mapping(datos: dict[str, Any]) -> None:
@@ -74,7 +76,13 @@ def test_weather_icons_go_through_the_source_mapping(datos: dict[str, Any]) -> N
 def test_monday_market_time_is_friday_close(monkeypatch: pytest.MonkeyPatch) -> None:
     lunes = datetime(2027, 3, 22, 9, 0, tzinfo=comun.TZ)
     monkeypatch.setattr(comun, "ahora_local", lambda: lunes)
-    assert demo.cargar(lunes)["secciones"]["borsa"]["indexs"][0]["hora"] == "2027-03-19T17:35"
+    assert demo.cargar(lunes)["secciones"]["indices"]["valores"][0]["hora"] == "2027-03-19T17:35"
+
+
+def test_market_lists_get_a_weekly_minigraph(datos: dict[str, Any]) -> None:
+    for lista in ("indices", "acciones", "etf", "cripto"):
+        for v in datos["secciones"][lista]["valores"]:
+            assert len(v["serie"]) >= 2 and "tendencia" not in v
 
 
 def test_demo_refresh_never_calls_the_network(monkeypatch: pytest.MonkeyPatch) -> None:

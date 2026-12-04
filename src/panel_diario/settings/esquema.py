@@ -23,6 +23,9 @@ GRUPOS = ("general", "secciones", "noticias", "agenda", "plans", "deportes", "me
 # Modo guiado (RF-32): las mismas pantallas, paso a paso; primero el idioma (solo su campo)
 PASOS_GUIADOS = ("idioma", "general", "agenda", "casa", "plans", "deportes", "mercados", "noticias", "secciones")
 
+# Listas de mercado (spec 003): sus valores se limpian antes que los seguidos, que dependen de ellos
+LISTAS_MERCADO = ("indices", "acciones", "etf", "cripto")
+
 
 def _idiomas() -> list[dict]:
     # Cada idioma con su propio nombre (idioma.nombre de su fichero): se reconoce sin entenderlo
@@ -96,16 +99,24 @@ def _limpiar_ical(cfg: dict) -> None:
     _poner(cfg, "agenda.ical_urls", [checks.https_ical(u) for u in urls if u and u.strip()])
 
 
-def _limpiar_niveles(cfg: dict) -> None:
-    if "niveles" in (cfg.get("drawdown") or {}):
-        _poner(cfg, "drawdown.niveles", checks.niveles(cfg["drawdown"]["niveles"]))
+def _limpiar_valores(lista: str) -> Callable[[dict], None]:
+    def limpiar(cfg: dict) -> None:
+        if isinstance(cfg.get(lista), dict) and "valores" in cfg[lista]:
+            _poner(cfg, f"{lista}.valores", checks.valores(cfg[lista]["valores"]))
+
+    return limpiar
 
 
-def _limpiar_ticker(cfg: dict) -> None:
-    d = cfg.get("drawdown") or {}
-    if "ticker" in d:
-        _poner(cfg, "drawdown.ticker", str(d.get("ticker") or "").strip().upper())
-        _poner(cfg, "drawdown.nombre", str(d.get("nombre") or "").strip())
+def _limpiar_seguidos(cfg: dict) -> None:
+    # Después de las listas: un valor que se ha quitado de todas deja de seguirse (spec 003)
+    if "seguidos" in (cfg.get("drawdown") or {}):
+        en_listas = {
+            v["simbolo"].strip().upper()
+            for lista in LISTAS_MERCADO
+            for v in config.valor(cfg, f"{lista}.valores") or []
+            if isinstance(v, dict) and isinstance(v.get("simbolo"), str)
+        }
+        _poner(cfg, "drawdown.seguidos", checks.seguidos(cfg["drawdown"]["seguidos"], en_listas))
 
 
 def _limpiar_equipos(cfg: dict) -> None:
@@ -132,8 +143,8 @@ def _limpiar_atajo(cfg: dict) -> None:
 LIMPIEZAS: dict[str, Callable[[dict], None]] = {
     "atajo_teclado": _limpiar_atajo,
     "agenda.ical_urls": _limpiar_ical,
-    "drawdown.ticker": _limpiar_ticker,
-    "drawdown.niveles": _limpiar_niveles,
+    **{f"{lista}.valores": _limpiar_valores(lista) for lista in LISTAS_MERCADO},
+    "drawdown.seguidos": _limpiar_seguidos,
     "esports.equips": _limpiar_equipos,
 }
 
@@ -148,6 +159,8 @@ def _rango(c: Campo, cfg: dict) -> dict | None:
     if c.tipo == "opcion" and c.opciones and v not in {o["valor"] for o in c.opciones()}:
         if not (c.ruta == "carburants.provincia" and v == ""):  # sin provincia: «por configurar»
             return {"clave": "ajustes.error.opcion", "vars": {}}
+    if c.tipo == "lista" and c.opciones and any(x not in {o["valor"] for o in c.opciones()} for x in v or []):
+        return {"clave": "ajustes.error.opcion", "vars": {}}
     return None
 
 

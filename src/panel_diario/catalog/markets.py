@@ -1,58 +1,12 @@
-"""Catálogo público de borsa: índices, materias primas, divisas y listas de valores del día.
+"""Catálogo público de mercados (spec 003): los valores que ofrece Ajustes en cada lista (Índices,
+Acciones, ETF y Cripto), las listas del día de Yahoo y cómo se deduce el símbolo de TradingView.
 
-Los símbolos son los de Yahoo Finance. Ajustes ofrece estas listas; config.json guarda
-los elegidos en "borsa".
+Los símbolos son los de Yahoo Finance; config.json guarda los elegidos en cada lista.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
-
-
-@dataclass(frozen=True)
-class Index:
-    """Un índice (o activo) que se sigue: símbolo de Yahoo, nombre corto y grupo.
-
-    El nombre es el propio del índice («IBEX 35»); los genéricos («Or») tienen su texto en
-    ui/i18n (borsa.indice.<símbolo>), igual que los grupos (borsa.grupo.<grupo>).
-    """
-
-    symbol: str
-    name: str
-    group: str  # id del grupo
-
-
-INDICES: tuple[Index, ...] = (
-    Index("^IBEX", "IBEX 35", "europa"),
-    Index("^STOXX50E", "Euro Stoxx 50", "europa"),
-    Index("^STOXX", "Stoxx Europe 600", "europa"),
-    Index("^GDAXI", "DAX", "europa"),
-    Index("^FCHI", "CAC 40", "europa"),
-    Index("^FTSE", "FTSE 100", "europa"),
-    Index("^GSPC", "S&P 500", "eeuu"),
-    Index("^IXIC", "Nasdaq", "eeuu"),
-    Index("^DJI", "Dow Jones", "eeuu"),
-    Index("^N225", "Nikkei 225", "asia"),
-    Index("GC=F", "Or", "materias"),
-    Index("BZ=F", "Petroli Brent", "materias"),
-    Index("EURUSD=X", "Euro / dòlar", "divisas"),
-    Index("BTC-USD", "Bitcoin", "cripto"),
-)
-
-DEFAULT_INDICES = ("^IBEX", "^STOXX50E", "^GSPC", "^IXIC")
-
-# Listas de valores del día de Yahoo Finance (mercado de EE. UU.): sus ids; el nombre que ve el
-# usuario, en ui/i18n (borsa.lista.<id>)
-MOVERS: tuple[str, ...] = ("day_gainers", "day_losers", "most_actives")
-
-DEFAULT_MOVERS = ("day_gainers", "day_losers")
-
-
-def find_index(symbol: str) -> Index | None:
-    return next((i for i in INDICES if i.symbol == symbol), None)
-
-
-# --- 6.1: listas de mercado (spec 003) ---------------------------------------------------------
 
 # Listas del día de Yahoo (screeners) por lista de mercado: sus ids; el nombre, en ui/i18n
 # (mercados.del_dia.<id>). Comprobadas el 2026-12-04; las de ETF solo existen para EE. UU.
