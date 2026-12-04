@@ -6,8 +6,8 @@ Cada casilla, con sus tests en verde, lint, tipos y privacidad antes del commit.
 - [x] Fixture `tests/fixtures/config_5x.json`: config real de 5.10 anonimizado, revisado con `check_privacy.py`.
 
 ## 1. Red (`feat/network-retries`)
-- [ ] Sesión por hilo y sesión TLS compatible en `comun` (RF-34).
-- [ ] Reintentos 429/5xx/conexión, sin reintento en otros 4xx, `Retry-After`, plazo por `ContextVar`, sin URL en logs (RF-35).
+- [x] Sesión por hilo y sesión TLS compatible en `comun` (RF-34).
+- [x] Reintentos 429/5xx/conexión, sin reintento en otros 4xx, `Retry-After`, plazo por `ContextVar`, sin URL en logs (RF-35).
 
 ## 2. Actualización (`refactor/update-pool`)
 - [ ] `Estado.empezar()`/`terminar()` con el lock (RF-38).
