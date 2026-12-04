@@ -1,0 +1,67 @@
+{
+ "quotes": [
+  {
+   "symbol": "VWCE.DE",
+   "shortname": "Vanguard FTSE All-World U.ETF R",
+   "longname": "Vanguard FTSE All-World UCITS ETF USD Accumulation",
+   "quoteType": "ETF",
+   "exchange": "GER",
+   "exchDisp": "XETRA",
+   "typeDisp": "ETF"
+  },
+  {
+   "symbol": "VWCE.MI",
+   "shortname": "Vanguard Ftse All-World Ucits E",
+   "longname": "Vanguard FTSE All-World UCITS ETF USD Accumulation",
+   "quoteType": "ETF",
+   "exchange": "MIL",
+   "exchDisp": "Milan",
+   "typeDisp": "ETF"
+  },
+  {
+   "symbol": "VWCE.AS",
+   "shortname": "Vanguard Ftse All-World Ucits E",
+   "longname": "Vanguard FTSE All-World UCITS ETF USD Accumulation",
+   "quoteType": "ETF",
+   "exchange": "AMS",
+   "exchDisp": "Amsterdam",
+   "typeDisp": "ETF"
+  },
+  {
+   "symbol": "VWCE.MU",
+   "shortname": "Vanguard FTSE All-World U.ETF R",
+   "longname": null,
+   "quoteType": "ETF",
+   "exchange": "MUN",
+   "exchDisp": "Munich",
+   "typeDisp": "ETF"
+  },
+  {
+   "symbol": "VWCE.DU",
+   "shortname": "Vanguard FTSE All-World U.ETF R",
+   "longname": null,
+   "quoteType": "ETF",
+   "exchange": "DUS",
+   "exchDisp": "Dusseldorf Stock Exchange",
+   "typeDisp": "ETF"
+  },
+  {
+   "symbol": "VWCED.XD",
+   "shortname": "Vanguard FTSE All-World UCITS E",
+   "longname": null,
+   "quoteType": "ETF",
+   "exchange": "DXE",
+   "exchDisp": "DXE",
+   "typeDisp": "ETF"
+  },
+  {
+   "symbol": "VWCE.HM",
+   "shortname": "Vanguard FTSE All-World U.ETF R",
+   "longname": null,
+   "quoteType": "ETF",
+   "exchange": "HAM",
+   "exchDisp": "Hamburg",
+   "typeDisp": "ETF"
+  }
+ ]
+}

@@ -1,0 +1,67 @@
+{
+ "quotes": [
+  {
+   "symbol": "SOL-USD",
+   "shortname": "Solana USD",
+   "longname": "Solana USD",
+   "quoteType": "CRYPTOCURRENCY",
+   "exchange": "CCC",
+   "exchDisp": "CCC",
+   "typeDisp": "Cryptocurrency"
+  },
+  {
+   "symbol": "SOLT",
+   "shortname": "2x Solana ETF",
+   "longname": "2x Solana ETF",
+   "quoteType": "ETF",
+   "exchange": "NGM",
+   "exchDisp": "NASDAQ",
+   "typeDisp": "ETF"
+  },
+  {
+   "symbol": "BSOL",
+   "shortname": "Bitwise Solana Staking ETF",
+   "longname": "Bitwise Solana Staking ETF",
+   "quoteType": "ETF",
+   "exchange": "PCX",
+   "exchDisp": "NYSEArca",
+   "typeDisp": "ETF"
+  },
+  {
+   "symbol": "FSOL",
+   "shortname": "Fidelity Solana Fund",
+   "longname": null,
+   "quoteType": "ETF",
+   "exchange": "PCX",
+   "exchDisp": "NYSEArca",
+   "typeDisp": "ETF"
+  },
+  {
+   "symbol": "SOLZ",
+   "shortname": "Solana ETF",
+   "longname": "Solana ETF",
+   "quoteType": "ETF",
+   "exchange": "NGM",
+   "exchDisp": "NASDAQ",
+   "typeDisp": "ETF"
+  },
+  {
+   "symbol": "SLON",
+   "shortname": "ProShares Ultra Solana ETF",
+   "longname": "ProShares Ultra Solana ETF",
+   "quoteType": "ETF",
+   "exchange": "PCX",
+   "exchDisp": "NYSEArca",
+   "typeDisp": "ETF"
+  },
+  {
+   "symbol": "GSOL",
+   "shortname": "Grayscale Solana Staking ETF",
+   "longname": "Grayscale Solana Staking ETF",
+   "quoteType": "ETF",
+   "exchange": "PCX",
+   "exchDisp": "NYSEArca",
+   "typeDisp": "ETF"
+  }
+ ]
+}
