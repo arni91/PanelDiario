@@ -12,11 +12,14 @@ A Windows desktop widget that brings the day's essentials into one dark, glancea
 
 <p align="center">
   <img src="docs/capturas/panel.png" width="31%" alt="Panel with weather alerts, hourly and six-day forecast, and today's calendar">
+  <img src="docs/capturas/panel-mercados.png" width="31%" alt="Panel with indices and crypto with weekly sparklines, and the drawdown tracker">
   <img src="docs/capturas/panel-noticias.png" width="31%" alt="Panel with folded sections and news by tab">
-  <img src="docs/capturas/ajustes.png" width="34%" alt="Settings window, news outlets group">
+</p>
+<p align="center">
+  <img src="docs/capturas/ajustes.png" width="60%" alt="Settings window, markets group with a stock search">
 </p>
 
-From left to right: alerts, weather and calendar; folded sections and news by tab; the Settings window. Taken with `--demo`: invented data, no network, and a fixed clock (today at 10:30). The interface is in Catalan, Spanish or English (shown here in Catalan); each headline stays in its outlet's language.
+Top, from left to right: alerts, weather and calendar; market lists with their weekly sparklines and the drawdown tracker; folded sections and news by tab. Below, the Settings window searching a stock. Taken with `--demo`: invented data, no network, and a fixed clock (today at 10:30). The interface is in Catalan, Spanish or English (shown here in Catalan); each headline stays in its outlet's language.
 
 Every section folds, and the panel opens with all of them folded: the headers alone tell you whether there is an alert or how many events are nearby.
 
