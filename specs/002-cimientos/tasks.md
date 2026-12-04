@@ -2,8 +2,8 @@
 Cada casilla, con sus tests en verde, lint, tipos y privacidad antes del commit. Entre paréntesis, los RF que cubre.
 
 ## 0. Preparación
-- [ ] Rama `release/6.0.0` desde `main`, con `spec/002-cimientos` (spec, plan y tareas) juntada.
-- [ ] Fixture `tests/fixtures/config_5x.json`: config real de 5.10 anonimizado, revisado con `check_privacy.py`.
+- [x] Rama `release/6.0.0` desde `main`, con `spec/002-cimientos` (spec, plan y tareas) juntada.
+- [x] Fixture `tests/fixtures/config_5x.json`: config real de 5.10 anonimizado, revisado con `check_privacy.py`.
 
 ## 1. Red (`feat/network-retries`)
 - [ ] Sesión por hilo y sesión TLS compatible en `comun` (RF-34).
