@@ -1,14 +1,13 @@
 """Tests de los planes (sources/plans.py). La Agenda Cultural de Catalunya se simula."""
 
 import types
-from datetime import date, datetime
+from datetime import datetime
 from typing import Any
 
 import pytest
 
 from panel_diario.sources import comun, plans
 
-HOY = date(2026, 11, 13)  # viernes
 CASA = {"lat": 41.47, "lon": 2.08}  # un pueblo del área metropolitana
 CFG = {"plans": {"activa": True, "interessos": ["electronica"], "paraules": ["jazz"]}, "ubicacion": CASA}
 
@@ -60,7 +59,7 @@ def test_primero_lo_de_tus_interesos_y_despues_toda_la_agenda(agenda_cultural: l
     assert "latitud::number between 41.2898 and 41.6502" in where  # 20 km al norte y al sur
     assert "data_inici <= '2026-11-20'" in where  # los próximos 7 días
     assert [p["titol"] for p in r["per_a_tu"]] == ["Nit de techno", "Concert de jazz"]
-    assert r["per_a_tu"][1]["interessos"] == ["jazz"]  # palabra propia
+    assert r["per_a_tu"][1]["paraules"] == ["jazz"] and r["per_a_tu"][1]["interessos"] == []  # palabra propia
     # Lo corto por fecha de inicio y lo largo detrás; sin repetidos, permanentes, lejanos ni sin lugar
     assert [p["titol"] for p in r["tot"]] == ["Xerrada", "Nit de techno", "Concert de jazz", "Exposició llarga"]
     assert r["radi_km"] == 20 and r["dies"] == 7
@@ -72,26 +71,16 @@ def test_cada_plan_con_lo_que_pinta_el_panel(agenda_cultural: list[dict]) -> Non
         "titol": "Nit de techno",
         "lloc": "Sala d'exemple",
         "km": 0,
-        "quan": "ds 14/11",
+        "inicio": "2026-11-14",
+        "fin": "2026-11-14",
         "categoria": "concerts",
-        "interessos": ["Música electrònica"],
+        "interessos": ["electronica"],  # id del catálogo: el nombre lo pone la interfaz
+        "paraules": [],
         "gratuit": False,
         "enllac": "https://entrades.example/3",  # sin enlace propio, el de las entradas
     }
     assert jazz["km"] == 10  # 0,09° de latitud
     assert jazz["enllac"] == "https://sala.example/"  # ni enlace ni entradas: la web del espacio
-
-
-@pytest.mark.parametrize(
-    ("inicio", "fin", "texto"),
-    [
-        (date(2026, 11, 14), date(2026, 11, 14), "ds 14/11"),
-        (date(2026, 10, 1), date(2026, 11, 22), "fins dg 22/11"),  # ya empezado
-        (date(2026, 11, 14), date(2026, 11, 15), "ds 14/11 – dg 15/11"),
-    ],
-)
-def test_fechas_en_corto(inicio: date, fin: date, texto: str) -> None:
-    assert plans._when(inicio, fin, HOY) == texto
 
 
 @pytest.mark.parametrize(

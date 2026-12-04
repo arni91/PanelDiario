@@ -34,7 +34,7 @@ Cada sección en un solo paso: definición en el registro, fuente con datos neut
 - [x] tiempo
 - [x] avisos, con detalle CAP: tipo, nivel, evento y descripción por idioma; caídas y tipo desconocido (RF-19 a RF-22)
 - [x] agenda
-- [ ] plans
+- [x] plans
 - [ ] borsa
 - [ ] drawdown
 - [ ] llum

@@ -31,33 +31,6 @@ function sinConfigurar(s) {
   return falta;
 }
 
-function ocultarSi(el, ocultar) {
-  el.style.display = ocultar ? "none" : "";
-  return ocultar;
-}
-
-// --- Planes de los próximos días. verTot = toda la agenda; si no, solo los de los interesos ---
-let verTot = false;
-function pintarPlans(p, error) {
-  const el = document.getElementById("plans");
-  if (ocultarSi(el, !p || !!p.sin_configurar)) return;
-  // Sin interesos que coincidan, «Per a tu» estaría vacío: se enseña toda la agenda
-  const tot = verTot || !p.per_a_tu.length;
-  const botones = p.per_a_tu.length
-    ? `<button class="mini-btn ${tot ? "" : "on"}" data-plans="per">Per a tu</button>
-       <button class="mini-btn ${tot ? "on" : ""}" data-plans="tot">Tot</button>` : "";
-  const lista = tot ? p.tot : p.per_a_tu;
-  const filas = lista.length ? lista.map(x => `<div class="ev plan" data-url="${esc(x.enllac)}" title="${esc(x.enllac)}">
-      <div class="h">${esc(x.quan)}</div>
-      <div><div class="t">${esc(x.titol)}</div>
-        <div class="l">${esc(x.lloc)} · ${x.km} km${x.gratuit ? " · gratuït" : ""}</div>
-        ${x.interessos.length ? `<div class="meta">${x.interessos.map(i => `<span class="chip tema">${esc(i)}</span>`).join("")}</div>` : ""}
-      </div></div>`).join("")
-    : `<div class="nota">No hi ha plans a menys de ${coma(p.radi_km, 0)} km els propers ${p.dies} dies.</div>`;
-  el.innerHTML = `<div class="agenda-cab"><h3>🎭 Plans a prop <span class="plegar-n">${lista.length}</span></h3>${botones}</div>
-    <div>${filas}</div>
-    ${error ? `<div class="dd-aviso">⚠ Dada desactualitzada: l'Agenda Cultural no respon</div>` : ""}`;
-}
 
 // --- Deportes: próximos partidos y último resultado de cada equipo, y los campeonatos de motor ---
 const rivalTxt = (p) => `${p.local ? "vs" : "@"} ${esc(p.rival)}`;
@@ -171,7 +144,6 @@ function pintarBorsa(b, error) {
 }
 
 // --- Caídas del ETF desde su máximo y compras extra (en % sobre la aportación habitual) ---
-const coma = (n, dec = 2) => Number(n).toFixed(dec).replace(".", ",");
 
 // Colores por nivel (0 = sin caída relevante). Si hay más niveles, se repite el último.
 const COLORES_NIVEL = ["var(--up)", "#f2c94c", "#f2994a", "#eb5757", "#c81e3c"];
@@ -345,7 +317,7 @@ async function prepararSecciones() {
 // Secciones con datos propios aún pintadas aquí (adaptador temporal de la spec 002: cada una pasa
 // a su ui/panel/sections/<id>.js): id de la sección (y de su <section>) -> función que la pinta
 const PINTORES = {
-  aire: pintarAire, plans: pintarPlans, llum: pintarLlum, carburants: pintarCarburants,
+  aire: pintarAire, llum: pintarLlum, carburants: pintarCarburants,
   esports: pintarEsports, borsa: pintarBorsa, drawdown: pintarDrawdown,
 };
 
@@ -402,12 +374,6 @@ document.addEventListener("click", async (ev) => {
   const botonPeriodo = ev.target.closest("[data-periodo]");
   if (botonPeriodo) { periodo = Number(botonPeriodo.dataset.periodo); pintarLista(); return; }
   if (alternarSeccion(ev.target)) return;
-  const botonPlans = ev.target.closest("[data-plans]");
-  if (botonPlans) {
-    verTot = botonPlans.dataset.plans === "tot";
-    pintarPlans(D && D.secciones && D.secciones.plans, D && D.errores && D.errores.plans);
-    return;
-  }
   const tab = ev.target.closest("[data-tab]");
   if (tab) { pestana = tab.dataset.tab; pintarTabs(); pintarLista(); document.getElementById("lista").scrollIntoView({ block: "nearest" }); return; }
   const link = ev.target.closest("[data-url]");
