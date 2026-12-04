@@ -47,13 +47,13 @@ Cada sección en un solo paso: definición en el registro, fuente con datos neut
 - [x] Decisión en `docs/decisiones/0001-registro-de-secciones.md`.
 
 ## 7. Idiomas (`feat/i18n`)
-- [ ] `ui/i18n/{ca,es,en}.json`, `i18n.py`, `ui/common/i18n.js`; tests de claves y variables (RF-12).
-- [ ] Textos del panel y de cada pintor de sección con `t()`/`data-t` (RF-11), con `--demo` tras cada ventana.
-- [ ] Bandeja, errores de config, catálogos, píldora (RF-11).
-- [ ] Formatos de fecha y número según el idioma (RF-13).
-- [ ] Idioma de Windows y por defecto inglés (RF-14); pestañas traducibles (RF-16).
-- [ ] Cambio de idioma en caliente: ventanas y bandeja (RF-15).
-- [ ] Test de cadenas sueltas fuera de `t()`.
+- [x] `ui/i18n/{ca,es,en}.json`, `i18n.py`, `ui/common/i18n.js`; tests de claves y variables (RF-12).
+- [x] Textos del panel y de cada pintor de sección con `t()`/`data-t` (RF-11), con `--demo` tras cada ventana.
+- [x] Bandeja, errores de config, catálogos, píldora (RF-11).
+- [x] Formatos de fecha y número según el idioma (RF-13).
+- [x] Idioma de Windows y por defecto inglés (RF-14); pestañas traducibles (RF-16).
+- [x] Cambio de idioma en caliente: ventanas y bandeja (RF-15); lo dispara el guardado de Ajustes (fase 8).
+- [x] Test de cadenas sueltas fuera de `t()` (panel, píldora, bandeja; Ajustes entra en la fase 8).
 
 ## 8. Ajustes (`feat/settings-window`)
 - [ ] Ventana con menú lateral y renderizador de campos simples (RF-23).
