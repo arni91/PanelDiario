@@ -1,5 +1,5 @@
 # Plan — Spec 002, Cimientos (6.0.0)
-Estado: borrador (pendiente de aprobación)
+Estado: aprobado (2026-12-04), con dos ajustes: datos neutros al pasar cada sección al registro y vuelta a 5.10.2 probada antes de instalar
 
 Cómo se implementa la spec 002. La spec manda: si algo de aquí la contradice, gana la spec y se corrige el plan.
 
@@ -33,7 +33,7 @@ Cómo se implementa la spec 002. La spec manda: si algo de aquí la contradice, 
 - `ui/i18n/ca.json`, `es.json`, `en.json`: única fuente de textos, claves planas con puntos (`panel.pie.actualizado`), variables `{hora}`. Plurales con claves `_one`/`_other` (los tres idiomas solo necesitan esos dos).
 - Python: `i18n.py` con `t(clave, **vars)`, `idioma()` y `idioma_windows()` (`GetUserDefaultUILanguage` vía ctypes en `desktop/win32.py`, respetando la trampa de `_user32`: aquí es kernel32, con su propia copia). Lo usan la bandeja, los errores de config y los catálogos.
 - JS: `ui/common/i18n.js` con `t()`, `fmtNum()`, `fmtFecha()` (`Intl` con `ca-ES`, `es-ES`, `en-GB`, RF-13). Los textos llegan por el puente (`api.textos()`), no por `fetch` de `file://`.
-- **Las fuentes devuelven datos neutros** (fechas ISO, códigos, números), no frases: hoy algunas devuelven «avui 21:00», «des de…», «Les que més pugen». Así, cambiar de idioma repinta sin volver a pedir nada a la red y el último dato bueno sirve en cualquier idioma (RF-15). Es la parte más larga del plan: se hace sección a sección.
+- **Las fuentes devuelven datos neutros** (fechas ISO, códigos, números), no frases: hoy algunas devuelven «avui 21:00», «des de…», «Les que més pugen». Así, cambiar de idioma repinta sin volver a pedir nada a la red y el último dato bueno sirve en cualquier idioma (RF-15). Se hace al pasar cada sección al registro (fase 6), junto con su pintor JS, que formatea esos datos con los textos aún en catalán en el código: cada sección se toca una sola vez y la fase 7 se queda en sustituir textos por `t()`.
 - HTML: los textos fijos con `data-t="clave"`, que `i18n.js` rellena; `<html lang>` según el idioma.
 - Cambio de idioma: `al_guardar` → `i18n.cambiar()` → repintar las ventanas abiertas (`window.evaluate_js("Panel.repintarIdioma()")`) y rehacer el menú de la bandeja (`icono.menu = …; icono.update_menu()`).
 - Pestañas (RF-16): nombre = `pestana.nombre` si existe, si no `t("pestanas." + id)`.
@@ -64,24 +64,24 @@ Cómo se implementa la spec 002. La spec manda: si algo de aquí la contradice, 
 
 ## Cambios de formato (piden permiso según AGENTS.md)
 - **config.json**: `config_version`, `idioma`, `secciones.orden`, `secciones.ocultas`; fuera `traduccio`; `pestanas[].nombre` solo si es propio. Aprobado en la spec (RF-4, RF-10, RF-16, RF-25).
-- **cache.json**: nuevo `actualizado_en: {id: ISO}`; `secciones` con datos neutros. Al cambiar de versión ya se descarta la caché de secciones (`state._cargar_cache`), así que no necesita migración. **Necesita tu visto bueno.**
+- **cache.json**: nuevo `actualizado_en: {id: ISO}`; `secciones` con datos neutros. Al cambiar de versión ya se descarta la caché de secciones (`state._cargar_cache`), así que no necesita migración. Aprobado (2026-12-04).
 - **demo.json**: indexado por id de sección y con datos neutros.
 
 ## Fases (cada una deja todo en verde)
 1. **Red**: sesiones, reintentos y plazo en `comun.get`. Tests de RF-34, RF-35.
 2. **Actualización**: pool, plazo de ronda, lock y `actualizado_en`. Tests de RF-37, RF-38. Sin cambio visible.
 3. **Config versionada**: `config_version`, marco de migraciones, `defaults()`, copia `.v1.bak`, versión futura; fixture 5.x. La migración 1 → 2 se completa en las fases siguientes y solo se activa al final (hasta entonces, sus tests).
-4. **Registro (Python)**: contrato, una sección cada vez pasa al registro; `state`, `probar_fuentes` y la demo lo recorren. Intervalos declarados (RF-36).
-5. **Registro (panel)**: `panel.js` partido en `ui/panel/sections/<id>.js`, carga dinámica y orden desde config. Test de RF-2 (parte Python y comprobación `--demo`).
-6. **Fuera el traductor + avisos CAP**: RF-17 a RF-22 (los títulos de avisos, ya con claves i18n en catalán).
-7. **Idiomas**: infraestructura i18n, sección a sección a datos neutros y `t()`, bandeja, errores, catálogos, formatos, selector, cambio en caliente, idioma de Windows.
+4. **Registro, infraestructura**: contrato `Seccion`, `registry`, prueba de carga dinámica de `<script>` en WebView2, cargador de pintores y contenedores creados en el orden de config. `state`, `probar_fuentes` y la demo recorren el registro; las secciones aún no migradas siguen por el camino viejo (un adaptador temporal), así todo sigue en verde.
+5. **Fuera el traductor**: RF-17, RF-18. Va antes de pasar noticias al registro para no tocarla dos veces.
+6. **Secciones una a una**: por cada sección, en un solo paso: su definición en el registro, su fuente devolviendo datos neutros (fechas ISO, códigos, números), su pintor `ui/panel/sections/<id>.js` formateándolos (textos aún en catalán), sus datos de demo neutros, sus tests y comprobación `--demo`. Avisos se hace aquí con el detalle CAP (RF-19 a RF-22). Al acabar: se quita el adaptador temporal, test de RF-2, intervalos declarados (RF-36, RF-40) y decisión en `docs/decisiones/`.
+7. **Idiomas**: infraestructura i18n y sustituir los textos por `t()`/`data-t` en todas las ventanas, bandeja, errores y catálogos; formatos según idioma, selector, cambio en caliente, idioma de Windows.
 8. **Ajustes**: ventana nueva, campos por sección, widgets, Secciones (orden/visibilidad), Avanzado, modo guiado, entradas desde bandeja y pie; se borra el asistente viejo. Test de RF-24.
-9. **Cierre**: migración 1 → 2 activa, «fa X min», documentación (README, configuracion.md, constitución, decisión, trampas, AGENTS.md por los nombres de carpetas), capturas `--demo` en ca, es y en, prueba sobre la copia real con su config 5.10.2, VERSION 6.0.0.
+9. **Cierre**: migración 1 → 2 activa, «fa X min», documentación (README, configuracion.md, constitución, decisión, trampas, AGENTS.md por los nombres de carpetas), capturas `--demo` en ca, es y en; vuelta a 5.10.2 documentada y probada (`git checkout v5.10.2`, restaurar `config.json.v1.bak`, `instalar.bat`); después, prueba sobre la copia real con su config 5.10.2 y VERSION 6.0.0.
 
 Detalle y casillas en `tasks.md`.
 
 ## Riesgos
-- Fase 7 es la más larga y la que más toca la interfaz: sección a sección, comprobando `--demo` tras cada una.
-- Carga dinámica de `<script>` en WebView2 desde `file://`: probarlo en la fase 5 antes de partir todo `panel.js`; si falla, `index.html` se genera al arrancar desde el registro (alternativa que mantiene RF-2).
+- Fase 6 es la más larga y la que más toca la interfaz: sección a sección, comprobando `--demo` tras cada una.
+- Carga dinámica de `<script>` en WebView2 desde `file://`: probarlo en la fase 4 antes de partir `panel.js`; si falla, `index.html` se genera al arrancar desde el registro (alternativa que mantiene RF-2).
 - pystray: rehacer el menú en caliente; si `update_menu` no basta en Windows, el menú se construye con textos dinámicos (`MenuItem(lambda _: t(...))`).
 - El CAP de otros países (si alguien usa MeteoAlarm fuera de España) puede traer otros idiomas: la regla «el más cercano, si no el primero» lo cubre.

@@ -19,27 +19,38 @@ Cada casilla, con sus tests en verde, lint, tipos y privacidad antes del commit.
 - [ ] `defaults()` y `valor()` (RF-7).
 - [ ] Versión futura: no se escribe, aviso en el pie (RF-8). JSON inválido como hoy (RF-9).
 
-## 4. Registro en Python (`refactor/section-registry`)
-- [ ] Contrato `Seccion` y `registry` (RF-1).
-- [ ] Una por una al registro: tiempo, avisos, agenda, plans, borsa, drawdown, llum, aire, carburants, esports, noticias.
+## 4. Registro, infraestructura (`refactor/section-registry`)
+- [ ] Contrato `Seccion` y `registry` (RF-1); adaptador temporal para las secciones aún sin migrar.
 - [ ] `state`, `probar_fuentes` y demo recorren el registro; validación y «sin configurar» (RF-3).
-- [ ] Intervalo declarado por sección y planificador por minuto (RF-36, RF-40).
+- [ ] Prueba de carga dinámica de `<script>` en WebView2 con `--demo`; cargador de pintores `ui/panel/sections/<id>.js`.
+- [ ] Contenedores del panel creados en el orden de config.
 
-## 5. Registro en el panel (`refactor/panel-sections`)
-- [ ] Prueba de carga dinámica de `<script>` en WebView2 con `--demo`.
-- [ ] `ui/panel/sections/<id>.js` por sección; contenedores en el orden de config.
-- [ ] Test de la sección de prueba (RF-2) y decisión en `docs/decisiones/0001-registro-de-secciones.md`.
-
-## 6. Traductor fuera y avisos (`feat/alerts-cap`)
+## 5. Fuera el traductor (`feat/remove-translator`)
 - [ ] Borrar traductor, su config, su opción y su trampa (RF-17).
 - [ ] Limpieza de sus ficheros al arrancar (RF-18).
-- [ ] Avisos con detalle CAP: tipo, nivel, evento y descripción por idioma; caídas y tipo desconocido (RF-19 a RF-22).
+
+## 6. Secciones una a una (`refactor/sections-<id>`)
+Cada sección en un solo paso: definición en el registro, fuente con datos neutros (fechas ISO, códigos, números), pintor `ui/panel/sections/<id>.js` que los formatea (textos aún en catalán), demo neutra, tests y `--demo`.
+- [ ] tiempo
+- [ ] avisos, con detalle CAP: tipo, nivel, evento y descripción por idioma; caídas y tipo desconocido (RF-19 a RF-22)
+- [ ] agenda
+- [ ] plans
+- [ ] borsa
+- [ ] drawdown
+- [ ] llum
+- [ ] aire
+- [ ] carburants
+- [ ] esports (con F1 y MotoGP)
+- [ ] noticias
+- [ ] Quitar el adaptador temporal; test de la sección de prueba (RF-2).
+- [ ] Intervalo declarado por sección y planificador por minuto (RF-36, RF-40).
+- [ ] Decisión en `docs/decisiones/0001-registro-de-secciones.md`.
 
 ## 7. Idiomas (`feat/i18n`)
 - [ ] `ui/i18n/{ca,es,en}.json`, `i18n.py`, `ui/common/i18n.js`; tests de claves y variables (RF-12).
-- [ ] Sección a sección: datos neutros desde la fuente y textos con `t()` (RF-11), con `--demo` tras cada una.
+- [ ] Textos del panel y de cada pintor de sección con `t()`/`data-t` (RF-11), con `--demo` tras cada ventana.
 - [ ] Bandeja, errores de config, catálogos, píldora (RF-11).
-- [ ] Formatos de fecha y número (RF-13).
+- [ ] Formatos de fecha y número según el idioma (RF-13).
 - [ ] Idioma de Windows y por defecto inglés (RF-14); pestañas traducibles (RF-16).
 - [ ] Cambio de idioma en caliente: ventanas y bandeja (RF-15).
 - [ ] Test de cadenas sueltas fuera de `t()`.
@@ -58,5 +69,7 @@ Cada casilla, con sus tests en verde, lint, tipos y privacidad antes del commit.
 - [ ] «fa X min» por sección (RF-39).
 - [ ] README, docs/configuracion.md, constitución punto 6, docs/trampas.md, AGENTS.md (carpetas nuevas).
 - [ ] Capturas `--demo` en ca, es y en, revisadas.
+- [ ] Vuelta a 5.10.2 documentada (README): `git checkout v5.10.2` en la copia, restaurar `config.json.v1.bak` como `config.json` (se pierde lo cambiado en 6.0) e `instalar.bat`.
+- [ ] Vuelta a 5.10.2 probada en un clon temporal con el config del fixture: instalar 6.0, migrar, volver y comprobar que 5.10.2 arranca con su config (con el panel real cerrado: comparten la carpeta de datos).
 - [ ] Instalado sobre la copia real con su config de 5.10.2: migra y se ve igual salvo novedades.
 - [ ] VERSION 6.0.0, spec «implementada», push y PR.
