@@ -179,6 +179,17 @@ def test_el_config_5x_migra_a_6_sin_perder_datos(tmp_path: Path) -> None:
     assert json.loads((tmp_path / "config.json.v1.bak").read_text(encoding="utf-8")) == original
 
 
+@pytest.mark.parametrize("fin_de_linea", [b"\n", b"\r\n"])
+def test_la_copia_de_la_migracion_es_identica_byte_a_byte(tmp_path: Path, fin_de_linea: bytes) -> None:
+    """Para volver a 5.10.2 se copia config.json.v1.bak sobre config.json: tiene que ser el original
+    exacto (en Windows, escribir en modo texto cambiaba los saltos de línea)."""
+    original = FIXTURE_5X.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", fin_de_linea)
+    ruta = tmp_path / "config.json"
+    ruta.write_bytes(original)
+    config.cargar_config(ruta)
+    assert (tmp_path / "config.json.v1.bak").read_bytes() == original
+
+
 def test_las_pestanas_renombradas_y_las_propias_conservan_su_nombre() -> None:
     cfg = mig.migrar(
         {
