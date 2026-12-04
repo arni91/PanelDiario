@@ -10,9 +10,9 @@ Cada casilla, con sus tests en verde, lint, tipos y privacidad antes del commit.
 - [x] Reintentos 429/5xx/conexión, sin reintento en otros 4xx, `Retry-After`, plazo por `ContextVar`, sin URL en logs (RF-35).
 
 ## 2. Actualización (`refactor/update-pool`)
-- [ ] `Estado.empezar()`/`terminar()` con el lock (RF-38).
-- [ ] Pool con plazo de ronda de 90 s; rezagados = fallo sin bloquear (RF-37).
-- [ ] `actualizado_en` por sección en el estado y en cache.json.
+- [x] `Estado.empezar()`/`terminar()` con el lock (RF-38).
+- [x] Pool con plazo de ronda de 90 s; rezagados = fallo sin bloquear (RF-37).
+- [x] `actualizado_en` por sección en el estado y en cache.json.
 
 ## 3. Config versionada (`feat/config-version`)
 - [ ] `config_version`, marco de migraciones y copia `config.json.v<N>.bak` (RF-4, RF-5, RF-6).
