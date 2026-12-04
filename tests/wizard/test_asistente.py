@@ -209,7 +209,7 @@ def test_verificar_ical_que_falla_explica_sin_la_direccion(monkeypatch: pytest.M
 def test_noticias_con_sus_dos_pasos() -> None:
     respuestas = {"noticias": {"medios": ["Ara"]}, "seccions": {"seccions": ["portades", "cultura"]}}
     cfg = asistente.construir_config({}, respuestas)
-    assert [p["nombre"] for p in cfg["pestanas"]] == ["Portades", "Cultura"]
+    assert cfg["pestanas"] == [{"id": "portades"}, {"id": "cultura"}]  # sin nombre: se traduce (RF-16)
 
 
 # --- Planes (detalle en test_plans.py) ------------------------------------------------

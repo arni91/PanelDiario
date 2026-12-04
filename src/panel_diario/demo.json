@@ -752,24 +752,19 @@
  },
  "pestanas": [
   {
-   "id": "portades",
-   "nombre": "Portades"
+   "id": "portades"
   },
   {
-   "id": "politica",
-   "nombre": "Política"
+   "id": "politica"
   },
   {
-   "id": "internacional",
-   "nombre": "Internacional"
+   "id": "internacional"
   },
   {
-   "id": "tecnologia",
-   "nombre": "Tecnologia"
+   "id": "tecnologia"
   },
   {
    "id": "ia",
-   "nombre": "IA",
    "filtro_periodo": true
   }
  ]

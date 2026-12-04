@@ -20,7 +20,7 @@ def test_una_pestana_por_seccion_con_el_feed_de_cada_medio() -> None:
     assert _ids(cfg) == ["portades", "politica", "esports"]  # en el orden de SECTIONS
     assert [f["nombre"] for f in cfg["fuentes"]["esports"]] == ["Ara", "El País", "Marca"]
     assert [f["nombre"] for f in cfg["fuentes"]["portades"]] == ["Ara", "El País"]  # Marca no tiene portada
-    assert cfg["pestanas"][0] == {"id": "portades", "nombre": "Portades"}
+    assert cfg["pestanas"][0] == {"id": "portades"}  # el nombre del catálogo no se guarda (RF-16)
 
 
 def test_paso_de_secciones_saltado_solo_portades() -> None:
@@ -112,7 +112,7 @@ def test_config_sin_noticias() -> None:
 
 def test_pestana_ia_con_filtro_de_periodo() -> None:
     cfg = news.build({"medios": ["Xataka", "OpenAI"]}, {"seccions": ["ia"]})
-    assert cfg["pestanas"] == [{"id": "ia", "nombre": "IA", "filtro_periodo": True}]
+    assert cfg["pestanas"] == [{"id": "ia", "filtro_periodo": True}]
     assert [f["nombre"] for f in cfg["fuentes"]["ia"]] == ["Xataka", "OpenAI"]
 
 

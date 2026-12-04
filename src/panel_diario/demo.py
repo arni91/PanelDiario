@@ -45,7 +45,7 @@ def cargar(ahora: datetime, ruta: Path = DEMO) -> dict[str, Any]:
     d["actualizado"] = ahora.strftime("%H:%M")
     d["ahora"] = ahora.timestamp()  # el panel mide «fa X min» y la hora de la luz desde aquí
 
-    # Iconos y textos por el mismo _wmo que la fuente real, de día o de noche según la hora
+    # Iconos por la misma función que la fuente real, de día o de noche según la hora
     t = s["tiempo"]
     es_dia = lambda hhmm: t["salida_sol"][-5:] <= hhmm < t["puesta_sol"][-5:]  # noqa: E731
     t["codigo"] = t.pop("codi")

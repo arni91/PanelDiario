@@ -8,6 +8,7 @@ function api() {
     obtener: async () => window.__DEMO__ || {},
     refrescar: async () => true,
     abrir: async (u) => { window.open(u, "_blank"); return true; },
+    textos: async () => ({ idioma: "ca", textos: {} }),
     marcar_leido: async () => true,
     ocultar: async () => true,
   };
@@ -16,7 +17,7 @@ function api() {
 
 // --- Render ---
 function pintarFecha() {
-  const f = new Date().toLocaleDateString("ca-ES", { weekday: "long", day: "numeric", month: "long" });
+  const f = new Date().toLocaleDateString(I18n.locale(), { weekday: "long", day: "numeric", month: "long" });
   document.getElementById("fecha").textContent = f;
 }
 
@@ -26,17 +27,27 @@ function pintarPie() {
   const err = (D && D.errores) || {};
   const partes = [];
   const falta = Object.keys((D && D.sin_configurar) || {});
-  // config.json escrit per una versió més nova de l'aplicació: no es toca (spec 002, RF-8)
-  if (D && D.config_futura) partes.push(`<span class="aviso-f" title="config.json és d'una versió més nova del Panel Diario: no es modifica i es fa servir el que s'entén.">⚠ configuració d'una versió més nova</span>`);
-  if (falta.length) partes.push(`<span title="Sense configurar: ${esc(falta.join(", "))}.\nOmple-ho a config.json (instruccions al README).">⚙ ${falta.length} ${falta.length === 1 ? "secció" : "seccions"} per configurar</span>`);
+  const nombres = (ids) => ids.map(id => (t.existe("seccion." + id) ? t("seccion." + id) : id)).join(", ");
+  // Un error es la clave de un texto ("error.plazo") o el mensaje técnico de la fuente, tal cual
+  const textoError = (v) => (t.existe(v) ? t(v) : v);
+  // config.json escrito por una versión más nueva de la aplicación: no se toca (spec 002, RF-8)
+  if (D && D.config_futura) {
+    partes.push(`<span class="aviso-f" title="${esc(t("pie.config_futura_detalle"))}">⚠ ${esc(t("pie.config_futura"))}</span>`);
+  }
+  if (falta.length) {
+    const detalle = t("pie.por_configurar_detalle", { secciones: nombres(falta) });
+    partes.push(`<span title="${esc(detalle)}">⚙ ${esc(t("pie.por_configurar", { n: falta.length }))}</span>`);
+  }
   if (caidas.length) {
     const lista = caidas.map(c => `${c.fuente} (${c.categoria}): ${c.error}`).join("\n");
-    partes.push(`<span class="aviso-f" title="${esc(lista)}">⚠ ${caidas.length} ${caidas.length === 1 ? "font no respon" : "fonts no responen"}</span>`);
+    partes.push(`<span class="aviso-f" title="${esc(lista)}">⚠ ${esc(t("pie.fuentes_caidas", { n: caidas.length }))}</span>`);
   }
-  const nombres = { tiempo: "temps", avisos: "avisos", esports: "esports", borsa: "borsa", drawdown: "el teu ETF", noticias: "notícies", agenda: "agenda", aire: "aire i pol·len", llum: "llum", carburants: "carburants", plans: "plans" };
-  const fallos = Object.keys(err).map(k => nombres[k] || k);
-  if (fallos.length) partes.push(`<span class="aviso-f" title="${esc(Object.entries(err).map(([k, v]) => k + ": " + v).join("\n"))}">⚠ sense actualitzar: ${esc(fallos.join(", "))}</span>`);
-  pie.innerHTML = (partes.length ? partes.join(" · ") : "Tot en ordre")
+  const fallos = Object.keys(err);
+  if (fallos.length) {
+    const detalle = Object.entries(err).map(([k, v]) => `${k}: ${textoError(v)}`).join("\n");
+    partes.push(`<span class="aviso-f" title="${esc(detalle)}">⚠ ${esc(t("pie.sin_actualizar", { secciones: nombres(fallos) }))}</span>`);
+  }
+  pie.innerHTML = (partes.length ? partes.join(" · ") : esc(t("pie.todo_en_orden")))
     + `<span style="margin-left:auto">v${esc((D && D.version) || "?")}</span>`;
 }
 
@@ -98,17 +109,19 @@ function pintarSeguro(id, fn) {
   } catch (ex) {
     console.error(`Secció ${id}:`, ex);
     const el = id in Secciones.pintores && document.getElementById(id);
-    if (el) { el.style.display = ""; el.innerHTML = `<div class="dd-aviso">⚠ No s'ha pogut mostrar aquesta secció</div>`; }
+    if (el) { el.style.display = ""; el.innerHTML = `<div class="dd-aviso">⚠ ${esc(t("panel.no_se_muestra"))}</div>`; }
   }
 }
 
 async function cargar() {
   D = await api().obtener();
+  // Textos del idioma elegido: al arrancar y cuando cambia en Ajustes (RF-15)
+  if (await I18n.cargar(api(), D && D.idioma)) I18n.aplicar(document);
   const s = (D && D.secciones) || {};
   const err = (D && D.errores) || {};
   const orden = await prepararSecciones();
   pintarFecha();
-  document.getElementById("actualizado").textContent = D && D.actualizado ? "Act. " + D.actualizado : "";
+  document.getElementById("actualizado").textContent = D && D.actualizado ? t("panel.actualizado", { hora: D.actualizado }) : "";
   document.getElementById("btn-ref").classList.toggle("girando", !!(D && D.actualizando));
   for (const { id } of orden) {
     const p = Secciones.pintores[id];

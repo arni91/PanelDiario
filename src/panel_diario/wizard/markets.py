@@ -2,15 +2,25 @@
 
 from __future__ import annotations
 
+from panel_diario import i18n
 from panel_diario.catalog import markets
 
 
 def options() -> dict:
     """Índices (con su grupo) y listas del día que ofrece el asistente."""
     return {
-        "indexs": [{"simbol": i.symbol, "nom": i.name, "grup": i.group} for i in markets.INDICES],
-        "moviments": [{"id": k, "nombre": v} for k, v in markets.MOVERS.items()],
+        "indexs": [
+            {"simbol": i.symbol, "nom": nombre_indice(i), "grup": i18n.t(f"borsa.grupo.{i.group}")}
+            for i in markets.INDICES
+        ],  # fmt: skip
+        "moviments": [{"id": k, "nombre": i18n.t(f"borsa.lista.{k}")} for k in markets.MOVERS],
     }
+
+
+def nombre_indice(i: markets.Index) -> str:
+    """El nombre propio del índice o, si es genérico («Or»), su texto en el idioma elegido."""
+    clave = f"borsa.indice.{i.symbol}"
+    return i18n.t(clave) if i18n.existe(clave) else i.name
 
 
 def current_choices(cfg: dict) -> dict:

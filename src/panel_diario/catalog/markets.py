@@ -11,38 +11,39 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True)
 class Index:
-    """Un índice (o activo) que se sigue: símbolo de Yahoo, nombre corto y grupo."""
+    """Un índice (o activo) que se sigue: símbolo de Yahoo, nombre corto y grupo.
+
+    El nombre es el propio del índice («IBEX 35»); los genéricos («Or») tienen su texto en
+    ui/i18n (borsa.indice.<símbolo>), igual que los grupos (borsa.grupo.<grupo>).
+    """
 
     symbol: str
     name: str
-    group: str
+    group: str  # id del grupo
 
 
 INDICES: tuple[Index, ...] = (
-    Index("^IBEX", "IBEX 35", "Europa"),
-    Index("^STOXX50E", "Euro Stoxx 50", "Europa"),
-    Index("^STOXX", "Stoxx Europe 600", "Europa"),
-    Index("^GDAXI", "DAX", "Europa"),
-    Index("^FCHI", "CAC 40", "Europa"),
-    Index("^FTSE", "FTSE 100", "Europa"),
-    Index("^GSPC", "S&P 500", "Estats Units"),
-    Index("^IXIC", "Nasdaq", "Estats Units"),
-    Index("^DJI", "Dow Jones", "Estats Units"),
-    Index("^N225", "Nikkei 225", "Àsia"),
-    Index("GC=F", "Or", "Matèries primeres"),
-    Index("BZ=F", "Petroli Brent", "Matèries primeres"),
-    Index("EURUSD=X", "Euro / dòlar", "Divises"),
-    Index("BTC-USD", "Bitcoin", "Criptomonedes"),
+    Index("^IBEX", "IBEX 35", "europa"),
+    Index("^STOXX50E", "Euro Stoxx 50", "europa"),
+    Index("^STOXX", "Stoxx Europe 600", "europa"),
+    Index("^GDAXI", "DAX", "europa"),
+    Index("^FCHI", "CAC 40", "europa"),
+    Index("^FTSE", "FTSE 100", "europa"),
+    Index("^GSPC", "S&P 500", "eeuu"),
+    Index("^IXIC", "Nasdaq", "eeuu"),
+    Index("^DJI", "Dow Jones", "eeuu"),
+    Index("^N225", "Nikkei 225", "asia"),
+    Index("GC=F", "Or", "materias"),
+    Index("BZ=F", "Petroli Brent", "materias"),
+    Index("EURUSD=X", "Euro / dòlar", "divisas"),
+    Index("BTC-USD", "Bitcoin", "cripto"),
 )
 
 DEFAULT_INDICES = ("^IBEX", "^STOXX50E", "^GSPC", "^IXIC")
 
-# Listas de valores del día de Yahoo Finance (mercado de EE. UU.): id -> nombre que ve el usuario
-MOVERS: dict[str, str] = {
-    "day_gainers": "Les que més pugen",
-    "day_losers": "Les que més baixen",
-    "most_actives": "Les més negociades",
-}
+# Listas de valores del día de Yahoo Finance (mercado de EE. UU.): sus ids; el nombre que ve el
+# usuario, en ui/i18n (borsa.lista.<id>)
+MOVERS: tuple[str, ...] = ("day_gainers", "day_losers", "most_actives")
 
 DEFAULT_MOVERS = ("day_gainers", "day_losers")
 

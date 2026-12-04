@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from urllib.parse import quote
 
+from panel_diario import i18n
 from panel_diario.catalog import outlets
 
 # Las búsquedas de Google Noticias se hacen en catalán, en la edición de España
@@ -50,7 +51,7 @@ def outlet_groups() -> list[dict]:
 
 
 def sections() -> list[dict]:
-    return [{"id": k, "nombre": v} for k, v in outlets.SECTIONS.items()]
+    return [{"id": k, "nombre": i18n.t(f"pestanas.{k}")} for k in outlets.SECTIONS]
 
 
 def current_choices(cfg: dict) -> dict:
@@ -107,14 +108,14 @@ def build(outlets_answer: dict, sections_answer: dict) -> dict:
 
     pestanas: list[dict] = []
     fuentes: dict[str, list[dict]] = {}
-    for section, label in outlets.SECTIONS.items():
+    for section in outlets.SECTIONS:
         if section not in chosen_sections:
             continue
         sources = outlets.sources_for(section, names) + (own if section == "portades" else [])
         if sources:
             pestanas.append(
-                {"id": section, "nombre": label}
-                | ({"filtro_periodo": True} if section in outlets.PERIOD_SECTIONS else {})
+                # Sin "nombre": el del catálogo sale en el idioma elegido (RF-16)
+                {"id": section} | ({"filtro_periodo": True} if section in outlets.PERIOD_SECTIONS else {})
             )
             fuentes[section] = sources
 

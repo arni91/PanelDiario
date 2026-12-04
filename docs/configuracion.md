@@ -68,7 +68,7 @@ La Agenda la alimentan los equipamientos y los ayuntamientos: museos, centros de
 El asistente lo escribe todo a partir de dos pasos: los medios (`medios_triats`) y las secciones. Cada sección (`portades`, `politica`, `economia`, `internacional`, `cultura`, `tecnologia`, `ia`, `ciencia`, `esports`) es una pestaña con el feed de esa sección de cada medio elegido; el catálogo está en [fonts.md](fonts.md). La pestaña `ia` junta los medios especializados y los anuncios de los laboratorios de IA (etiqueta «Oficial»), lee hasta 30 días atrás (`horas_max: 720` en cada fuente) y lleva `filtro_periodo`.
 
 - `medios_triats`: los medios del catálogo elegidos en el asistente (aunque no publiquen ninguna de las secciones elegidas).
-- `pestanas`: lista de pestañas con `id`, `nombre` y, para ver noticias de hasta un mes atrás con los botones "Aquesta setmana / Aquest mes", `"filtro_periodo": true`.
+- `pestanas`: lista de pestañas con `id` y, para ver noticias de hasta un mes atrás con los botones de esta semana y este mes, `"filtro_periodo": true`. Las del catálogo (`portades`, `politica`, `economia`, `internacional`, `cultura`, `tecnologia`, `ia`, `ciencia`, `esports`) salen con su nombre en el idioma del panel; `nombre` solo hace falta en las propias o para renombrar una del catálogo (entonces se queda ese nombre en cualquier idioma).
 - `fuentes`: para cada `id` de pestaña, la lista de medios con `nombre` y `url` del RSS. Opcional: `idioma` (`"ca"`, `"es"`…, el de la fuente), `horas_max` (antigüedad máxima), `tema` (etiqueta), `requereix` (solo titulares con alguna de esas palabras).
 - `tema1`, `tema2`…: temas propios, de Google Noticias.
 - Un tema o un medio sin RSS: Google Noticias como fuente con `"agregador": true`, p. ej. `https://news.google.com/rss/search?q=robotica&hl=es&gl=ES&ceid=ES:es` o `...?q=site:ejemplo.com`.
@@ -78,5 +78,6 @@ El asistente lo escribe todo a partir de dos pasos: los medios (`medios_triats`)
 
 ## Otros
 
+- `idioma`: idioma de la interfaz: `"ca"`, `"es"` o `"en"`. Sin él (la primera vez), el de Windows si es uno de esos tres y, si no, inglés. Las noticias salen siempre en su idioma original.
 - `ficha_escritorio.modo`: `"escritorio"` deja la píldora a la altura de los iconos (detrás de las ventanas, visible con Win+D); `"encima"`, siempre por encima. `activa: false` la quita.
 - `atajo_teclado`: atajo para abrir el panel. `actualizar_minutos`: cada cuánto se refrescan los datos (mínimo 10). Lo siguen todas las secciones salvo el seguimiento de caídas, que tiene el suyo (`drawdown.actualizar_minutos`). «Actualitza ara» las refresca todas.

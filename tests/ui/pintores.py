@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import html as html_
 import json
 import re
 import shutil
@@ -21,18 +22,26 @@ requiere_node = pytest.mark.skipif(NODE is None, reason="hace falta node para ej
 
 
 def pintar(
-    id_: str, datos: Any, error: Any = None, D: dict | None = None, clics: Sequence[tuple[str, str]] = ()
+    id_: str,
+    datos: Any,
+    error: Any = None,
+    D: dict | None = None,
+    clics: Sequence[tuple[str, str]] = (),
+    idioma: str = "ca",
 ) -> dict[str, str]:
-    """HTML y display que deja el pintor de la sección `id_` con esos datos (y tras esos clics:
-    (atributo data-*, valor))."""
+    """HTML y display que deja el pintor de la sección `id_` con esos datos, en ese idioma (y tras
+    esos clics: (atributo data-*, valor))."""
     assert NODE
-    ficheros = [UI / "common" / "util.js", UI / "panel" / "formato.js", UI / "panel" / "sections" / f"{id_}.js"]
+    ficheros = [UI / "common" / "util.js", UI / "common" / "i18n.js", UI / "panel" / "formato.js"]
+    ficheros.append(UI / "panel" / "sections" / f"{id_}.js")
     entrada = {
         "ficheros": [str(f) for f in ficheros],
         "id": id_,
         "datos": datos,
         "error": error,
         "D": D or {},
+        "idioma": idioma,
+        "textos": json.loads((UI / "i18n" / f"{idioma}.json").read_text(encoding="utf-8")),
         "clics": [{"atributo": a, "valor": v} for a, v in clics],
     }
     r = subprocess.run(
@@ -43,4 +52,4 @@ def pintar(
 
 def texto(html: str) -> str:
     """El texto visible de un trozo de HTML (sin etiquetas y con los espacios juntados)."""
-    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html)).strip()
+    return html_.unescape(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html)).strip())

@@ -15,6 +15,7 @@ from typing import Any
 
 import webview
 
+from panel_diario import i18n
 from panel_diario.sources import agenda, comun, drawdown, noticias
 from panel_diario.wizard import daily, markets, news, plans, sports
 
@@ -298,7 +299,8 @@ class ApiAsistente:
                 "lugar": (c.get("ubicacion") or {}).get("nombre", ""),
                 "ical_urls": (c.get("agenda") or {}).get("ical_urls", []),
                 "drawdown": c.get("drawdown") or {},
-                "pestanas": [p["nombre"] for p in c.get("pestanas", [])],
+                # Las del catálogo no guardan nombre (RF-16): el suyo en el idioma elegido
+                "pestanas": [p.get("nombre") or i18n.t(f"pestanas.{p['id']}") for p in c.get("pestanas", [])],
             },
         }
 
