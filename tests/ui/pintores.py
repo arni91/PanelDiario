@@ -28,12 +28,13 @@ def pintar(
     D: dict | None = None,
     clics: Sequence[tuple[str, str]] = (),
     idioma: str = "ca",
+    pintor: Path | None = None,
 ) -> dict[str, str]:
     """HTML y display que deja el pintor de la sección `id_` con esos datos, en ese idioma (y tras
-    esos clics: (atributo data-*, valor))."""
+    esos clics: (atributo data-*, valor)). `pintor`: otro fichero de pintor (los tests de formato.js)."""
     assert NODE
     ficheros = [UI / "common" / "util.js", UI / "common" / "i18n.js", UI / "panel" / "formato.js"]
-    ficheros.append(UI / "panel" / "sections" / f"{id_}.js")
+    ficheros.append(pintor or UI / "panel" / "sections" / f"{id_}.js")
     entrada = {
         "ficheros": [str(f) for f in ficheros],
         "id": id_,

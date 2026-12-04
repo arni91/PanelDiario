@@ -1,6 +1,6 @@
 # Catálogo de medios
 
-El catálogo ([`catalog/outlets.py`](../src/panel_diario/catalog/outlets.py)) guarda, de cada medio, su idioma, su grupo y el feed RSS de cada sección que publica. El asistente ofrece los medios en dos bloques, **Actualitat** (diarios generalistas por zona: Catalunya, Espanya, Europa, Món) y **Per temes** (medios especializados: Economia, Tecnologia, Laboratoris d'IA, Ciència, Esports, Cultura i revistes), y después las secciones; cada sección del panel junta el feed de esa sección de cada medio elegido. **Portades** es la portada de cada medio: el panel agrupa la misma noticia publicada por varios medios y pone primero las que salen en más.
+El catálogo ([`catalog/outlets.py`](../src/panel_diario/catalog/outlets.py)) guarda, de cada medio, su idioma, su grupo y el feed RSS de cada sección que publica. Ajustes ofrece los medios en dos bloques, **Actualitat** (diarios generalistas por zona: Catalunya, Espanya, Europa, Món) y **Per temes** (medios especializados: Economia, Tecnologia, Laboratoris d'IA, Ciència, Esports, Cultura i revistes), y después las secciones; cada sección del panel junta el feed de esa sección de cada medio elegido. **Portades** es la portada de cada medio: el panel agrupa la misma noticia publicada por varios medios y pone primero las que salen en más.
 
 La selección busca variedad: medios de distintos países, idiomas y líneas editoriales, generalistas, temáticos y revistas. El panel no etiqueta ninguna orientación: cada titular lleva solo el nombre del medio.
 

@@ -6,7 +6,10 @@ Widgets.registrar("ciudad", {
     const actual = () => (ctx.valor("ubicacion") || {}).nombre || "";
     el.innerHTML = `
       <div class="nota" data-actual></div>
-      <div class="chips">${ctx.ini.ciudades.map(c => `<span class="chip" data-ciudad="${esc(c)}">${esc(c)}</span>`).join("")}
+      <div class="chips">${ctx.ini.ciudades.map(c => {
+        const nombre = t("ajustes.ciudad.lugar." + c);
+        return `<span class="chip" data-ciudad="${esc(nombre)}">${esc(nombre)}</span>`;
+      }).join("")}
         <span class="chip" data-ciudad="">${esc(t("ajustes.otro"))}</span></div>
       <div class="fila oculto" data-otra style="margin-top:8px">
         <input type="text" data-texto placeholder="${esc(t("ajustes.ciudad.placeholder"))}">

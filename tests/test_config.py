@@ -18,8 +18,8 @@ FIXTURE_5X = RAIZ / "tests" / "fixtures" / "config_5x.json"
 
 def test_config_correcta(tmp_path: Path) -> None:
     ruta = tmp_path / "config.json"
-    ruta.write_text('{"ubicacion": {"nombre": "Girona"}}', encoding="utf-8")
-    assert config.cargar_config(ruta) == {"ubicacion": {"nombre": "Girona"}}
+    ruta.write_text('{"config_version": 2, "ubicacion": {"nombre": "Girona"}}', encoding="utf-8")
+    assert config.cargar_config(ruta) == {"config_version": 2, "ubicacion": {"nombre": "Girona"}}
 
 
 def test_sin_config_explica_que_hacer(tmp_path: Path) -> None:
@@ -160,11 +160,53 @@ def test_config_version_invalida_explica_el_error(tmp_path: Path) -> None:
         config.cargar_config(ruta)
 
 
-def test_el_config_5x_se_carga(tmp_path: Path) -> None:
+def test_el_config_5x_migra_a_6_sin_perder_datos(tmp_path: Path) -> None:
+    """RF-5, RF-6, RF-10 y RF-16 con un config.json de 5.x inventado."""
+    original = json.loads(FIXTURE_5X.read_text(encoding="utf-8"))
     ruta = tmp_path / "config.json"
     ruta.write_text(FIXTURE_5X.read_text(encoding="utf-8"), encoding="utf-8")
     cfg = config.cargar_config(ruta)
-    assert mig.version_de(cfg) == mig.VERSION_FORMATO or mig.version_de(cfg) == 1
+    assert cfg["config_version"] == mig.VERSION_FORMATO == 2
+    assert "traduccio" not in cfg and cfg["idioma"] == "ca"  # catalán aunque Windows esté en otro
+    assert cfg["secciones"] == {"orden": list(mig.ORDEN_5X), "ocultas": []}
+    assert all("nombre" not in p for p in cfg["pestanas"])  # todas eran del catálogo y sin renombrar
+    assert [p["id"] for p in cfg["pestanas"]] == [p["id"] for p in original["pestanas"]]
+    # Lo demás, tal cual (también lo que la migración no conoce)
+    cambiadas = {"traduccio", "idioma", "secciones", "pestanas", "config_version"}
+    assert {k: v for k, v in cfg.items() if k not in cambiadas} == {
+        k: v for k, v in original.items() if k not in cambiadas
+    }
+    assert json.loads((tmp_path / "config.json.v1.bak").read_text(encoding="utf-8")) == original
+
+
+def test_las_pestanas_renombradas_y_las_propias_conservan_su_nombre() -> None:
+    cfg = mig.migrar(
+        {
+            "pestanas": [
+                {"id": "portades", "nombre": "Portades"},
+                {"id": "cultura", "nombre": "Cultura i oci"},
+                {"id": "tema1", "nombre": "Robòtica"},
+                {"id": "ia", "nombre": "IA", "filtro_periodo": True},
+            ]
+        }
+    )
+    assert cfg["pestanas"] == [
+        {"id": "portades"},
+        {"id": "cultura", "nombre": "Cultura i oci"},
+        {"id": "tema1", "nombre": "Robòtica"},
+        {"id": "ia", "filtro_periodo": True},
+    ]
+
+
+def test_la_migracion_no_pisa_lo_que_ya_estaba() -> None:
+    cfg = mig.migrar({"idioma": "es", "secciones": {"orden": ["noticias"], "ocultas": ["borsa"]}})
+    assert cfg["idioma"] == "es" and cfg["secciones"] == {"orden": ["noticias"], "ocultas": ["borsa"]}
+
+
+def test_la_plantilla_ya_es_de_6_y_sin_idioma() -> None:
+    """Si la plantilla se migrara, tendría «ca» y la primera vez no saldría el idioma de Windows (RF-14)."""
+    plantilla = json.loads(config.EJEMPLO.read_text(encoding="utf-8"))
+    assert plantilla["config_version"] == mig.VERSION_FORMATO and "idioma" not in plantilla
 
 
 # --- Valores por defecto (RF-7) --------------------------------------------------------------

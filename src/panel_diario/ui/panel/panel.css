@@ -218,6 +218,17 @@ main::-webkit-scrollbar-thumb { background: var(--line); border-radius: 8px; }
 .mercat-sub { font-size: 11px; color: var(--muted); margin: 10px 0 4px; border-top: 1px solid var(--line); padding-top: 6px; }
 .nota a { color: var(--accent); cursor: pointer; text-decoration: underline; }
 
+/* «fa X min» junto al título de cada sección */
+.card h3 .hace { margin-left: auto; padding-left: 8px; font-size: 10.5px; font-weight: 400; color: var(--muted);
+                 text-transform: none; letter-spacing: 0; white-space: nowrap; opacity: .8; }
+/* Con «fa X min» (que ya empuja a la derecha), la flecha va pegada a él */
+main > .card > :first-child:has(.hace)::after { margin-left: 0; }
+/* En las cabeceras con botones (desplegada) o con el precio del ETF no cabe al lado: va debajo del
+   título, para no partirlo ni empujar los botones a otra línea */
+.card:not(.plegada) .agenda-cab h3, .dd-cab h3 { flex-wrap: wrap; row-gap: 2px; }
+.card:not(.plegada) .agenda-cab h3 .hace, .dd-cab h3 .hace { flex-basis: 100%; margin-left: 0; padding-left: 0; }
+.mini-btn { white-space: nowrap; }
+
 footer { padding: 6px 14px 9px; font-size: 11px; color: var(--muted); display: flex; gap: 8px;
          border-top: 1px solid var(--line); }
 footer .aviso-f { color: var(--naranja); cursor: help; }

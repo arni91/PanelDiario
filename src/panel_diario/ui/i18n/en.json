@@ -23,7 +23,7 @@
  "seccion.tiempo": "weather",
  "seccion.aire": "air and pollen",
  "seccion.agenda": "calendar",
- "seccion.plans": "plans",
+ "seccion.plans": "plans nearby",
  "seccion.llum": "electricity",
  "seccion.carburants": "fuel",
  "seccion.borsa": "markets",
@@ -419,5 +419,18 @@
  "panel.todas_ocultas": "All sections are hidden.",
  "panel.ir_a_secciones": "Choose them in Settings › Sections",
 
- "ajustes.titulo_ventana": "Settings · Panel Diario"
+ "ajustes.titulo_ventana": "Settings · Panel Diario",
+
+ "ajustes.ciudad.lugar.barcelona": "Barcelona",
+ "ajustes.ciudad.lugar.girona": "Girona",
+ "ajustes.ciudad.lugar.lleida": "Lleida",
+ "ajustes.ciudad.lugar.tarragona": "Tarragona",
+ "ajustes.ciudad.lugar.valencia": "Valencia",
+ "ajustes.ciudad.lugar.palma": "Palma",
+ "ajustes.ciudad.lugar.andorra": "Andorra la Vella",
+ "ajustes.ciudad.lugar.madrid": "Madrid",
+ "ajustes.ciudad.lugar.bilbao": "Bilbao",
+ "ajustes.ciudad.lugar.sevilla": "Seville",
+ "ajustes.ciudad.lugar.zaragoza": "Zaragoza",
+ "ajustes.ciudad.lugar.perpignan": "Perpignan"
 }

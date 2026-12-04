@@ -1,4 +1,4 @@
-"""Tests del paso de deportes del asistente (settings/sports.py). ESPN se simula."""
+"""Tests de los deportes de Ajustes (settings/sports.py). ESPN se simula."""
 
 import types
 from typing import Any

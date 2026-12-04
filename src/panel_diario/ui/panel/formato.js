@@ -8,6 +8,12 @@ function ahoraTs() {
   return (D && D.ahora) || Date.now() / 1000;
 }
 
+// «fa 12 min» desde una fecha ISO (la de actualizado_en de cada sección, RF-39); "" sin fecha
+function haceISO(iso) {
+  const ms = iso ? Date.parse(iso) : NaN;
+  return Number.isNaN(ms) ? "" : hace(ms / 1000);
+}
+
 function hace(ts) {
   if (!ts) return "";
   const m = Math.round((ahoraTs() - ts) / 60);

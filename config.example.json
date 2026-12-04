@@ -1,4 +1,5 @@
 {
+  "config_version": 2,
   "ubicacion": {
     "nombre": "Girona",
     "lat": 41.9794,

@@ -44,6 +44,9 @@ def cargar(ahora: datetime, ruta: Path = DEMO) -> dict[str, Any]:
     s = d["secciones"]
     d["actualizado"] = ahora.strftime("%H:%M")
     d["ahora"] = ahora.timestamp()  # el panel mide «fa X min» y la hora de la luz desde aquí
+    # Cada sección, actualizada hace un rato (sale «fa 12 min» en su cabecera, RF-39)
+    hace_un_rato = (ahora - timedelta(minutes=12)).isoformat(timespec="seconds")
+    d["actualizado_en"] = dict.fromkeys(s, hace_un_rato)
 
     # Iconos por la misma función que la fuente real, de día o de noche según la hora
     t = s["tiempo"]
