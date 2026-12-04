@@ -145,6 +145,10 @@ Comprobados el mismo día; se pueden añadir con «Un altre…» si se encuentra
 - **Abandonados** (la última noticia tiene meses o años): RTVE, CNN, los feeds antiguos de The Wall Street Journal, Corriere della Sera.
 - **Poco actualizados o vacíos**: Der Spiegel International, Expansión (casi una semana sin noticias), Sport (sus noticias no llevan fecha), L'Esportiu, las secciones de ciencia de El Confidencial y Ara, deportes de El Mundo y The New York Times, política de VilaWeb y El Nacional, el blog de Meta AI (por Google Noticias, la última noticia tenía 25 días el 26-11-2026).
 
+## Identificación de las peticiones
+
+Los feeds se piden con el User-Agent de un navegador: algunos medios rechazan el resto. The Guardian hace justo lo contrario (403 al de navegador, 200 al del panel, comprobado el 2026-12-04): ante un 403, la petición se repite una vez con el User-Agent propio del panel (spec 003, RF-26).
+
 ## Para añadir o corregir un medio
 
 1. Comprueba que el feed responde y tiene noticias recientes (`uv run python -m panel_diario.probar_fuentes` con el medio en tu config.json).

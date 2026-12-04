@@ -12,8 +12,10 @@ import logging
 import re
 import time
 from concurrent.futures import ThreadPoolExecutor
+from typing import Any
 
 import feedparser
+import requests
 
 from panel_diario.sources import comun
 
@@ -44,13 +46,24 @@ def _limpiar_html(s: str) -> str:
     return re.sub(r"\s+", " ", s).strip()
 
 
+ACEPTA_RSS = "application/rss+xml, application/xml, text/xml, */*"
+
+
+def _pedir_feed(url: str) -> Any:
+    """El feed con User-Agent de navegador (algunos medios rechazan el resto); si responde 403, una
+    vez más con el del panel: The Guardian hace justo lo contrario (spec 003, RF-26)."""
+    try:
+        return comun.get(url, headers={"User-Agent": comun.UA_NAVEGADOR, "Accept": ACEPTA_RSS})
+    except requests.HTTPError as ex:
+        if ex.response is None or ex.response.status_code != 403:
+            raise
+        return comun.get(url, headers={"User-Agent": comun.UA, "Accept": ACEPTA_RSS})
+
+
 def _leer_feed(fuente: dict, categoria: str, horas_max: int) -> tuple[list, str | None]:
     """Devuelve (noticias, error)."""
     try:
-        r = comun.get(
-            fuente["url"],
-            headers={"User-Agent": comun.UA_NAVEGADOR, "Accept": "application/rss+xml, application/xml, text/xml, */*"},
-        )
+        r = _pedir_feed(fuente["url"])
         feed = feedparser.parse(r.content)
         if not feed.entries:
             return [], "feed vacío o no es RSS"

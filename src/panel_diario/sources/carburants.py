@@ -57,5 +57,5 @@ def obtener_carburants(cfg: dict) -> dict:
     near = _near(stations, u["lat"], u["lon"]) if "lat" in u and "lon" in u else []
     if near:
         return {"zona": {"km": RADIUS_KM}, "preus": averages(near)}
-    # El nombre de la provincia es un nombre propio: va tal cual (en catalán, el del catálogo)
-    return {"zona": {"provincia": fuel.PROVINCES[province][0]}, "preus": averages(stations)}
+    # La provincia, por su código: la interfaz pone su nombre en el idioma elegido (spec 003, RF-27)
+    return {"zona": {"provincia": province}, "preus": averages(stations)}

@@ -31,8 +31,12 @@ def test_carburants_por_radio_o_provincia() -> None:
     ]
     t = texto(pintar("carburants", {"zona": {"km": 10}, "preus": preus})["html"])
     assert "preu mitjà a menys de 10 km" in t and "Gasolina 95 1,600 €" in t and "Dièsel —" in t
-    t = texto(pintar("carburants", {"zona": {"provincia": "Girona"}, "preus": preus})["html"])
-    assert "preu mitjà a Girona" in t
+    t = texto(pintar("carburants", {"zona": {"provincia": "50"}, "preus": preus})["html"])
+    assert "preu mitjà a Saragossa" in t
+    t = texto(pintar("carburants", {"zona": {"provincia": "50"}, "preus": preus}, idioma="es")["html"])
+    assert "Zaragoza" in t
+    # Lo que dejó 6.0 en cache.json (el nombre, no el código) sale tal cual
+    assert "Girona" in texto(pintar("carburants", {"zona": {"provincia": "Girona"}, "preus": preus})["html"])
 
 
 def test_desactivadas_se_ocultan() -> None:
