@@ -61,8 +61,8 @@ def test_nivel_alcanzado(caida: float, nivel: int) -> None:
 def test_maximo_ignora_cierres_vacios() -> None:
     maximo, fecha_max, primero = drawdown.maximo_de_cierres(respuesta_yahoo([80, None, 120, 110], 100))
     assert maximo == 120
-    assert fecha_max == "26/07/2019"
-    assert primero == "24/07/2019"
+    assert fecha_max == "2019-07-26"
+    assert primero == "2019-07-24"
 
 
 # --- Flujo completo con caché (Yahoo simulado) ---
@@ -143,3 +143,13 @@ def test_si_yahoo_falla_sin_cache_lanza_error(tmp_path: Path, monkeypatch: pytes
     monkeypatch.setattr(drawdown, "_yahoo_chart", falla)
     with pytest.raises(RuntimeError):
         drawdown.obtener_drawdown(CFG, tmp_path / "dd.json")
+
+
+def test_cache_de_5x_con_fechas_formateadas_se_descarta(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    cache = tmp_path / "dd.json"
+    vieja = {"ticker": CFG["drawdown"]["ticker"], "maximo": 999.0, "fecha_maximo": "14/02/2026", "precio": 1.0,
+             "precio_ts_consulta": 0, "historico_ts": 9e12, "hora": "03/12 17:35"}  # fmt: skip
+    cache.write_text(json.dumps(vieja))
+    monkeypatch.setattr(drawdown, "_yahoo_chart", lambda t, r: respuesta_yahoo([100, 150], 120))
+    d = drawdown.obtener_drawdown(CFG, cache)
+    assert d["maximo"] == 150 and "/" not in d["fecha_maximo"] and d["hora"][4] == "-"

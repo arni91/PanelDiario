@@ -61,7 +61,7 @@ def test_labels_follow_today(datos: dict[str, Any]) -> None:
     assert (ev[2]["fecha"], ev[2]["inicio"], ev[2]["todo_el_dia"]) == ("2027-03-18", "", True)
     assert s["avisos"][0]["fin"] == "2027-03-17T18:00+01:00" and s["avisos"][0]["futuro"] is False
     assert s["borsa"]["indexs"][0]["hora"] == "2027-03-16T17:35"  # a las 10:30, el cierre de ayer
-    assert s["drawdown"]["hora"] == "16/03 17:35"
+    assert s["drawdown"]["hora"] == "2027-03-16T17:35"
 
 
 def test_weather_icons_go_through_the_source_mapping(datos: dict[str, Any]) -> None:
