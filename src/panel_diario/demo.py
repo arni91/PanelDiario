@@ -13,7 +13,7 @@ from datetime import datetime, time, timedelta
 from pathlib import Path
 from typing import Any
 
-from panel_diario.sources import agenda, avisos, comun, plans, tiempo
+from panel_diario.sources import agenda, comun, plans, tiempo
 
 DEMO = Path(__file__).resolve().parent / "demo.json"
 HORA_DEMO = time(10, 30)
@@ -58,7 +58,7 @@ def cargar(ahora: datetime, ruta: Path = DEMO) -> dict[str, Any]:
 
     for a in s["avisos"]:
         fin = ahora.replace(minute=0, second=0, microsecond=0) + timedelta(hours=a.pop("fins_hores"))
-        a["cuando"] = "fins " + avisos._fmt_aviso(fin)
+        a["inicio"], a["fin"], a["futuro"] = None, fin.isoformat(timespec="minutes"), False
 
     for e in s["agenda"]["eventos"]:
         dia = hoy + timedelta(days=e.pop("en_dies"))

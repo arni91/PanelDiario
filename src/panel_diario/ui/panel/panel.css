@@ -238,3 +238,6 @@ main > .card.plegada > .dd-aviso { margin-top: 6px; }
 
 /* Secciones que el usuario ha ocultado (spec 002, RF-25): no se pintan aunque tengan datos */
 main > .card.oculta { display: none !important; }
+
+/* Descripción original del aviso meteorológico (spec 002, RF-20) */
+.aviso-detalle { font-size: 11px; opacity: .8; margin: 2px 0 0 20px; }

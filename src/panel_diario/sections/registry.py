@@ -5,11 +5,11 @@ Ninguna otra parte del código enumera secciones (spec 002, RF-1): recorren SECC
 
 from __future__ import annotations
 
-from panel_diario.sections import tiempo
+from panel_diario.sections import avisos, tiempo
 from panel_diario.sections._legacy import LEGADO
 from panel_diario.sections.base import Seccion
 
-_DEFINIDAS = {s.id: s for s in [*LEGADO, tiempo.SECCION]}
+_DEFINIDAS = {s.id: s for s in [*LEGADO, avisos.SECCION, tiempo.SECCION]}
 
 # Orden por defecto = el del panel en 5.x
 _ORDEN = [
