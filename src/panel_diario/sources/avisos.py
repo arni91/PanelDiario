@@ -67,7 +67,8 @@ def obtener_avisos(cfg: dict) -> list:
         if inicio and inicio > ahora + timedelta(hours=36):
             continue
         evento = e.get("cap_event") or e.get("title", "Avís")
-        # AEMET los publica en castellano; si el traductor falla, se queda el original
+        # El resumen de MeteoAlarm trae el evento solo en inglés (el detalle de cada aviso, en
+        # castellano e inglés; comprobado el 2026-12-04); si el traductor falla, se queda el original
         evento = traduir_textos([evento], "ca", ("ca",)).get(evento, evento)
         clave = (area, evento, sev)
         if clave in vistos:
