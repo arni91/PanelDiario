@@ -13,10 +13,10 @@ A Windows desktop widget that brings the day's essentials into one dark, glancea
 <p align="center">
   <img src="docs/capturas/panel.png" width="31%" alt="Panel with weather alerts, hourly and six-day forecast, and today's calendar">
   <img src="docs/capturas/panel-noticias.png" width="31%" alt="Panel with folded sections and news by tab">
-  <img src="docs/capturas/asistente.png" width="34%" alt="Setup wizard, news outlets step">
+  <img src="docs/capturas/ajustes.png" width="34%" alt="Settings window, news outlets group">
 </p>
 
-From left to right: alerts, weather and calendar; folded sections and news by tab; the setup wizard. Taken with `--demo`: invented data, no network, and a fixed clock (today at 10:30). The interface is in Catalan; each headline stays in its outlet's language.
+From left to right: alerts, weather and calendar; folded sections and news by tab; the Settings window. Taken with `--demo`: invented data, no network, and a fixed clock (today at 10:30). The interface is in Catalan, Spanish or English (shown here in Catalan); each headline stays in its outlet's language.
 
 Every section folds, and the panel opens with all of them folded: the headers alone tell you whether there is an alert or how many events are nearby.
 
@@ -44,7 +44,8 @@ flowchart LR
         sources["sources/*<br/>one module per source"]
         state["state.py<br/>parallel refresh,<br/>last good value"]
         app["app.py<br/>windows, bridge,<br/>refresh loop"]
-        wizard["wizard/*<br/>setup steps"]
+        sections["sections/*<br/>one definition<br/>per section"]
+        settings["settings/*<br/>schema, checks"]
     end
     subgraph Disk
         config[("config.json<br/>personal, not in git")]
@@ -53,30 +54,33 @@ flowchart LR
     subgraph UI["WebView2 (HTML/CSS/JS)"]
         pill["Pill"]
         panel["Panel"]
-        wiz["Wizard"]
+        aj["Settings"]
     end
-    APIs --> comun --> sources --> state
+    APIs --> comun --> sources --> sections --> state
     state <--> cache
     config --> state
     state --> app
     app <-->|js_api| panel
     app <-->|js_api| pill
-    wiz <-->|js_api| wizard --> config
+    aj <-->|js_api| settings --> config
+    sections --> settings
 ```
 
-- **Refresh.** Every `actualizar_minutos` minutes (30 by default, never under 10), `state.py` asks every source at once, each in its own thread. A source that fails raises; its section keeps the last good value and the panel footer names the sections that could not refresh (and counts news feeds that are down).
-- **Sources.** Each module in `sources/` turns one API into plain data, never HTML. All network traffic goes through `comun.get`, so tests replace that single function and never touch the internet. A source that is turned off or missing its settings (iCal URL, location…) returns a "not configured" marker and the panel hides it.
+- **Refresh.** Each section has its own interval: the general `actualizar_minutos` (30 by default, never under 10) or one of its own (the ETF drawdown tracker). Every minute `state.py` asks the sections that are due, each in its own thread; hidden sections are never fetched. A source that fails raises; its section keeps the last good value, its header says how long ago that value is, and the panel footer names the sections that could not refresh (and counts news feeds that are down).
+- **Sections.** Each section is defined once in `sections/`: how it gets its data, which keys it needs, how it is validated, its interval and its Settings fields. `sections/registry.py` holds the list and the default order; the panel paints each one with its own script in `ui/panel/sections/`.
+- **Sources.** Each module in `sources/` turns one API into neutral data (numbers, codes, dates), never HTML or text in a given language. All network traffic goes through `comun.get`, so tests replace that single function and never touch the internet. A source that is turned off or missing its settings (iCal URL, location…) returns a "not configured" marker and the panel hides it.
 - **Cache.** The latest data is saved to `cache.json`, so the panel shows something before the first refresh. A cache written by another version is dropped, because a section may have changed format.
-- **Windows.** `app.py` creates three pywebview windows (pill, panel, wizard) and exposes a Python API to their JavaScript through `js_api`. pystray adds the tray icon and its menu, and a global hotkey (`atajo_teclado`, Ctrl+Alt+N in the default config) toggles the panel. Win32 calls through `ctypes` handle placement across monitors.
-- **Setup.** The wizard writes `config.json` step by step (city, calendar, daily items, events, sports, markets, ETF, outlets, tabs). Every step can be skipped and reopened later from the tray.
+- **Windows.** `app.py` creates three pywebview windows (pill, panel, Settings) and exposes a Python API to their JavaScript through `js_api`. pystray adds the tray icon and its menu, and a global hotkey (`atajo_teclado`, Ctrl+Alt+N in the default config) toggles the panel. Win32 calls through `ctypes` handle placement across monitors.
+- **Settings.** One window with a side menu (general, sections, news, calendar, events, sports, markets, home, alerts, advanced), built from the fields each section declares. The first time it opens in guided mode, step by step, and every step can be skipped. Values are checked before saving (a wrong one is marked on its field) and applied at once, without a restart. A `config.json` from an older version is upgraded on start (`config_version`), keeping a copy of the original.
+- **Languages.** Interface texts live in `ui/i18n/{ca,es,en}.json`, shared by Python and JavaScript. The first time, the panel takes the Windows language if it is one of the three, and English otherwise.
 
 ## Tech stack
 
 | Technology | Used for | Why | Alternative ruled out |
 |---|---|---|---|
-| Python 3.12 | Sources, state, windows, wizard | Readable, rich standard library, good HTTP and feed tooling | — |
+| Python 3.12 | Sources, state, windows, settings | Readable, rich standard library, good HTTP and feed tooling | — |
 | pywebview (WebView2) | The three windows | Lightweight, uses the WebView2 already in Windows, styled with CSS | Electron (heavy), Tkinter (dated look) |
-| HTML, CSS and JavaScript, no framework | Pill, panel and wizard UI | Three small views need no build step or dependency tree | A front-end framework |
+| HTML, CSS and JavaScript, no framework | Pill, panel and Settings UI | Three small views need no build step or dependency tree | A front-end framework |
 | pystray, keyboard, ctypes (Win32) | Tray icon, global hotkey, window placement | Native desktop behaviour without extra services | — |
 | requests, feedparser, icalendar | HTTP, RSS and CAP alerts, calendars | Mature libraries for each format | — |
 | uv with `uv.lock` | Environment and dependencies | Reproducible and fast; downloads Python itself | pip + requirements |
@@ -87,7 +91,7 @@ flowchart LR
 
 - **A failing source never breaks the panel**: it keeps its last good value and the footer reports it, because a dashboard that empties on a network blip is worse than one that is a few minutes old.
 - **All network traffic goes through one function** (`comun.get`), so the whole test suite runs offline by replacing it in one place.
-- **Personal settings live only in `config.json`** (and its backup), outside git and written by the wizard; runtime data stays in `%APPDATA%`; in `--demo` the panel reads the invented `demo.json` and the wizard starts from the public `config.example.json`, so screenshots never show real settings.
+- **Personal settings live only in `config.json`** (and its backup), outside git and written by Settings; runtime data stays in `%APPDATA%`; in `--demo` the panel reads the invented `demo.json` and Settings starts from the public `config.example.json` and saves nothing to disk, so screenshots never show real settings.
 - **Sections, tabs, teams and texts come from `config.json`**, never hard-coded: the panel is configured, not edited.
 - **CI runs on Windows**, not Linux, because the code and its tests use the Win32 API.
 
@@ -95,7 +99,7 @@ Product principles: [docs/constitution.md](docs/constitution.md). Known pitfalls
 
 ## Quality
 
-- **Tests**: pytest with the network mocked, laid out like `src/` (sources, catalog, wizard, desktop, state, app and UI file references).
+- **Tests**: pytest with the network mocked, laid out like `src/` (sources, sections, catalog, settings, desktop, state, app, translations and UI file references).
 - **Lint, format and types**: ruff and mypy, with type hints required on every function.
 - **Privacy check**: `scripts/check_privacy.py` blocks key-shaped strings and a local list of personal terms in every commit, because the repository is public.
 - **CI** on every pull request and push to `main` (Windows): privacy check, skill folders in sync, ruff (lint and format), mypy and pytest. pre-commit runs ruff, mypy and the privacy check before every commit.
@@ -106,7 +110,9 @@ Requirements: Windows 10 or 11 and [uv](https://docs.astral.sh/uv/) (`winget ins
 
 1. Download the repository (**Code → Download ZIP** or `git clone`).
 2. Run **`instalar.bat`**: it installs the dependencies, creates the shortcuts and opens the panel. If the folder is inside OneDrive (Desktop or Documents synced, for example), the Python environment goes to `%LOCALAPPDATA%\PanelDiario\venv` instead of `.venv`, because OneDrive cannot sync uv's `.lock` file.
-3. Follow the wizard. Click the pill to open the panel, drag it to move it. Full `config.json` reference: [docs/configuracion.md](docs/configuracion.md) (in Spanish).
+3. Follow the guided Settings. Click the pill to open the panel, drag it to move it; ⚙ in the panel reopens Settings. Full `config.json` reference: [docs/configuracion.md](docs/configuracion.md) (in Spanish).
+
+Going back to 5.10.2: version 6.0 upgrades `config.json` the first time it starts and keeps the original as `config.json.v1.bak`. To return, close the panel (tray icon → exit), run `git checkout v5.10.2` in the folder (or download that release), copy `config.json.v1.bak` over `config.json` and run `instalar.bat` again. Changes made in 6.0 Settings are lost.
 
 Development:
 
@@ -114,6 +120,7 @@ Development:
 uv sync                                      # dependencies and dev tools
 uv run python -m pre_commit install          # checks before every commit
 uv run python -m panel_diario --demo         # UI with invented data, no internet
+uv run python -m panel_diario --demo --asistente --idioma en   # guided Settings, in English
 uv run python -m pytest                      # tests
 uv run python -m ruff check && uv run python -m mypy
 uv run python scripts/check_privacy.py       # privacy check
@@ -121,7 +128,7 @@ uv run python scripts/check_privacy.py       # privacy check
 
 ## Status
 
-Complete and in maintenance: all sections above, the wizard and the tray work daily on Windows 11. Changes are limited to keeping data sources working when an upstream API or feed changes.
+Complete and in maintenance: all sections above, Settings and the tray work daily on Windows 11. Changes are limited to keeping data sources working when an upstream API or feed changes.
 
 ## License
 

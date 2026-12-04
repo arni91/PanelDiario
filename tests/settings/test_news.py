@@ -1,4 +1,4 @@
-"""Tests de los pasos de noticias del asistente (settings/news.py)."""
+"""Tests de las noticias de Ajustes (settings/news.py)."""
 
 import pytest
 

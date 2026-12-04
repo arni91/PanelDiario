@@ -102,7 +102,7 @@ def test_el_panel_no_escribe_la_direccion_en_log_ni_cache(
     assert SECRETO not in (tmp_path / "cache.json").read_text(encoding="utf-8")
 
 
-# --- Comprobación desde el asistente --------------------------------------------------
+# --- Comprobación desde Ajustes --------------------------------------------------
 
 
 def test_comprobar_ical_cuenta_los_eventos(monkeypatch: pytest.MonkeyPatch) -> None:
