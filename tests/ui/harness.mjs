@@ -1,5 +1,6 @@
 // Ejecuta un pintor de sección de ui/panel/sections/ fuera del navegador, para los tests de Python.
-// Entrada (stdin, JSON): { ficheros: [rutas a cargar en orden], id, datos, error, D }.
+// Entrada (stdin, JSON): { ficheros: [rutas a cargar en orden], id, datos, error, D, clics }.
+// "clics": [{ atributo: "data-tab", valor: "x" }, ...], clics en elementos con ese data-* tras pintar.
 // Salida (stdout, JSON): { html, display } del elemento pintado.
 import fs from "node:fs";
 import vm from "node:vm";
@@ -13,7 +14,19 @@ vm.runInContext(
   ctx,
 );
 for (const f of e.ficheros) vm.runInContext(fs.readFileSync(f, "utf8"), ctx, { filename: f });
-ctx.__el = { innerHTML: "", style: {}, dataset: {} };
+const oyentes = [];
+ctx.__el = {
+  innerHTML: "", style: {}, dataset: {},
+  addEventListener(tipo, fn) { if (tipo === "click") oyentes.push(fn); },
+  querySelector() { return { scrollIntoView() {} }; },
+};
 ctx.__args = [e.datos, e.error];
 vm.runInContext(`Secciones.pintores[${JSON.stringify(e.id)}].pintar(__el, ...__args)`, ctx);
+for (const { atributo, valor } of e.clics || []) {
+  // El elemento pulsado: closest() solo encuentra el selector de su propio atributo
+  const clave = atributo.replace(/^data-/, "").replace(/-(\w)/g, (_, c) => c.toUpperCase());
+  const objetivo = { dataset: { [clave]: valor } };
+  const target = { closest: (sel) => (sel.includes(`[${atributo}]`) ? objetivo : null) };
+  for (const fn of oyentes) fn({ target });
+}
 process.stdout.write(JSON.stringify({ html: ctx.__el.innerHTML, display: ctx.__el.style.display ?? "" }));

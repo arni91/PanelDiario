@@ -1,8 +1,3 @@
-// Pestañas de noticias: vienen de config.json ("pestanas"), cada una con id, nombre y,
-// si mira más atrás en el tiempo, "filtro_periodo" (botones de esta semana / este mes)
-const pestanas = () => (D && D.pestanas) || [];
-let periodo = 7;
-let pestana = null;   // id de la pestaña abierta; null = la primera
 let D = null;
 let mostradoEn = 0;
 
@@ -25,70 +20,12 @@ function pintarFecha() {
   document.getElementById("fecha").textContent = f;
 }
 
-// --- Secciones sin configurar (falta su clave o dato en config.json): se ocultan y el pie dice qué falta ---
-function sinConfigurar(s) {
-  const falta = [];
-  return falta;
-}
-
-
-function pestanaActual() {
-  const lista = pestanas();
-  return lista.find(p => p.id === pestana) || lista[0] || null;
-}
-
-function pintarTabs() {
-  const actual = pestanaActual();
-  document.getElementById("tabs").innerHTML = pestanas().map(p =>
-    `<button class="tab ${p === actual ? "on" : ""}" data-tab="${esc(p.id)}">${esc(p.nombre)}</button>`).join("");
-}
-
-function pintarLista() {
-  const el = document.getElementById("lista");
-  const s = (D && D.secciones) || {};
-  const actual = pestanaActual();
-  let lista = (actual && (s.noticias || {})[actual.id]) || [];
-  // Las pestañas con "filtro_periodo" miran un mes atrás: se pueden filtrar por semana o mes
-  const conPeriodo = !!(actual && actual.filtro_periodo);
-  document.getElementById("periodo").innerHTML = conPeriodo
-    ? `<button class="mini-btn ${periodo === 7 ? "on" : ""}" data-periodo="7">Aquesta setmana</button>
-       <button class="mini-btn ${periodo === 30 ? "on" : ""}" data-periodo="30">Aquest mes</button>`
-    : "";
-  if (conPeriodo) {
-    // Filtra por fecha de publicación de la noticia (no es la fecha del evento)
-    const limite = ahoraTs() - periodo * 86400;
-    lista = lista.filter(n => !n.ts || n.ts >= limite);
-  }
-  const leidos = new Set((D && D.leidos) || []);
-  if (!lista.length) {
-    el.innerHTML = `<div class="vacio">${conPeriodo ? "Res de nou en aquest període." : "Encara no hi ha titulars en aquesta secció."}</div>`;
-    return;
-  }
-  el.innerHTML = lista.map(n => {
-    // Una etiqueta por medio que lo publica (el del titular primero)
-    const medios = [n.medio, ...(n.otros_medios || [])];
-    // En las pestañas con periodo se muestra también el resumen de la fuente (dónde, cuándo, de qué va)
-    const resumen = (conPeriodo ? n.resumen : "") || "";
-    return `<div class="noti ${leidos.has(n.enlace) ? "leida" : ""}" data-url="${esc(n.enlace)}"
-              title="${esc(medios.join("\n"))}">
-      <div class="tit">${esc(n.titulo)}</div>
-      ${resumen ? `<div class="resum">${esc(resumen)}</div>` : ""}
-      <div class="meta">
-        ${medios.slice(0, 3).map(m => `<span class="etiqueta"><span class="medio">${esc(m)}</span></span>`).join("")}
-        ${medios.length > 3 ? `<span class="chip">+${medios.length - 3}</span>` : ""}
-        <span>${hace(n.ts)}</span>
-        ${n.tema ? `<span class="chip tema">${esc(n.tema)}</span>` : ""}
-      </div>
-    </div>`;
-  }).join("");
-}
-
 function pintarPie() {
   const pie = document.getElementById("pie");
   const caidas = (D && D.fuentes_caidas) || [];
   const err = (D && D.errores) || {};
   const partes = [];
-  const falta = sinConfigurar((D && D.secciones) || {}).concat(Object.keys((D && D.sin_configurar) || {}));
+  const falta = Object.keys((D && D.sin_configurar) || {});
   // config.json escrit per una versió més nova de l'aplicació: no es toca (spec 002, RF-8)
   if (D && D.config_futura) partes.push(`<span class="aviso-f" title="config.json és d'una versió més nova del Panel Diario: no es modifica i es fa servir el que s'entén.">⚠ configuració d'una versió més nova</span>`);
   if (falta.length) partes.push(`<span title="Sense configurar: ${esc(falta.join(", "))}.\nOmple-ho a config.json (instruccions al README).">⚙ ${falta.length} ${falta.length === 1 ? "secció" : "seccions"} per configurar</span>`);
@@ -153,19 +90,14 @@ async function prepararSecciones() {
   return orden;
 }
 
-// Secciones con datos propios aún pintadas aquí (adaptador temporal de la spec 002: cada una pasa
-// a su ui/panel/sections/<id>.js): id de la sección (y de su <section>) -> función que la pinta
-const PINTORES = {};
-
 // Pinta una sección sin que un fallo suyo (p. ej. datos con un formato inesperado) deje sin pintar
-// las demás: el error va a la consola y, si es una sección de PINTORES (se repinta entera cada
-// vez), se queda con un aviso. Noticias, avisos y pie no se vacían: tienen elementos fijos dentro.
+// las demás: el error va a la consola y la sección se queda con un aviso.
 function pintarSeguro(id, fn) {
   try {
     fn();
   } catch (ex) {
     console.error(`Secció ${id}:`, ex);
-    const el = (id in PINTORES || id in Secciones.pintores) && document.getElementById(id);
+    const el = id in Secciones.pintores && document.getElementById(id);
     if (el) { el.style.display = ""; el.innerHTML = `<div class="dd-aviso">⚠ No s'ha pogut mostrar aquesta secció</div>`; }
   }
 }
@@ -178,12 +110,10 @@ async function cargar() {
   pintarFecha();
   document.getElementById("actualizado").textContent = D && D.actualizado ? "Act. " + D.actualizado : "";
   document.getElementById("btn-ref").classList.toggle("girando", !!(D && D.actualizando));
-  for (const [id, fn] of Object.entries(PINTORES)) pintarSeguro(id, () => fn(s[id], err[id]));
   for (const { id } of orden) {
     const p = Secciones.pintores[id];
     if (p) pintarSeguro(id, () => p.pintar(document.getElementById(id), s[id], err[id]));
   }
-  pintarSeguro("noticias", () => { pintarTabs(); pintarLista(); });
   pintarSeguro("pie", pintarPie);
   clearTimeout(temporizador);
   if (D && D.actualizando) temporizador = setTimeout(cargar, 2500);
@@ -207,11 +137,8 @@ function alternarSeccion(objetivo) {
 
 // --- Eventos ---
 document.addEventListener("click", async (ev) => {
-  const botonPeriodo = ev.target.closest("[data-periodo]");
-  if (botonPeriodo) { periodo = Number(botonPeriodo.dataset.periodo); pintarLista(); return; }
   if (alternarSeccion(ev.target)) return;
-  const tab = ev.target.closest("[data-tab]");
-  if (tab) { pestana = tab.dataset.tab; pintarTabs(); pintarLista(); document.getElementById("lista").scrollIntoView({ block: "nearest" }); return; }
+  if (ev.target.closest("[data-tab], [data-periodo]")) return;   // pestañas de noticias: su pintor
   const link = ev.target.closest("[data-url]");
   if (link && link.dataset.url) {
     await api().abrir(link.dataset.url);

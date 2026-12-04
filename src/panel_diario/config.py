@@ -43,8 +43,6 @@ DEFAULTS_GENERALES: dict[str, Any] = {
     "ficha_escritorio": {"activa": True, "modo": "escritorio"},
     "actualizar_minutos": 30,
     "atajo_teclado": "ctrl+alt+n",
-    "titulares_por_pestana": 8,
-    "noticias_horas_max": 36,
 }
 
 
