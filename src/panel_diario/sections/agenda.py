@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from panel_diario.sections.base import Contexto, Seccion
+from panel_diario.sections.base import Campo, Contexto, Seccion
 from panel_diario.sources import agenda
 
 
@@ -32,5 +32,9 @@ SECCION = Seccion(
     validar=_validar,
     pintor=True,
     grupo_ajustes="agenda",
+    campos=(
+        Campo("agenda.ical_urls", "widget:ical"),
+        Campo("agenda.dias", "entero", min=1, max=31),
+    ),
     resumen=_resumen,
 )

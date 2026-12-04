@@ -155,7 +155,7 @@ def aplicar_zona_horaria(cfg: dict) -> None:
 
 
 def guardar_config(cfg: dict, ruta: Path = CONFIG) -> None:
-    """Escribe config.json (lo usa el asistente). Antes copia el anterior a config.json.bak."""
+    """Escribe config.json (lo usa Ajustes). Antes copia el anterior a config.json.bak."""
     if ruta.exists():
         ruta.with_name(ruta.name + ".bak").write_text(ruta.read_text(encoding="utf-8"), encoding="utf-8")
     ruta.write_text(json.dumps(cfg, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

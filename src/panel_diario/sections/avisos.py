@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from panel_diario.sections.base import Contexto, Seccion
+from panel_diario.sections.base import Campo, Contexto, Seccion
 from panel_diario.sources import avisos
 
 
@@ -31,6 +31,12 @@ SECCION = Seccion(
     validar=_validar,
     pintor=True,
     grupo_ajustes="avisos",
+    campos=(
+        Campo("avisos_meteo.activo", "bool"),
+        Campo("avisos_meteo.feed", "texto"),
+        Campo("avisos_meteo.zonas", "lista"),
+        Campo("avisos_meteo.zonas_excluir", "lista"),
+    ),
     prueba="Avisos (MeteoAlarm/AEMET)",
     resumen=_resumen,
 )

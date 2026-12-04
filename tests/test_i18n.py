@@ -156,3 +156,21 @@ def test_panel_y_ficha_saben_el_idioma_y_piden_sus_textos(tmp_path: Path, monkey
     assert api.obtener()["idioma"] == "es" and ficha.mini()["idioma"] == "es"
     textos = ficha.textos()
     assert textos["idioma"] == "es" and textos["textos"]["pie.todo_en_orden"] == "Todo en orden"
+
+
+UI_DIR = Path(i18n.__file__).resolve().parent / "ui"
+
+
+def test_las_claves_fijas_de_la_interfaz_y_de_ajustes_existen() -> None:
+    """t("clave") con la clave escrita entera, data-t / data-t-title del HTML e Invalido("clave") de
+    Ajustes: todas en los tres idiomas (las que se componen, p. ej. "seccion." + id, tienen su test)."""
+    js = "".join(p.read_text(encoding="utf-8") for p in UI_DIR.rglob("*.js"))
+    html = "".join(p.read_text(encoding="utf-8") for p in UI_DIR.rglob("*.html"))
+    py = "".join(p.read_text(encoding="utf-8") for p in (UI_DIR.parent / "settings").glob("*.py"))
+    claves = set(re.findall(r'\bt\(\s*"([a-z_]+(?:\.[a-z_0-9]+)+)"', js))
+    claves |= set(re.findall(r'data-t(?:-title)?="([a-z_.0-9]+)"', html))
+    claves |= set(re.findall(r'Invalido\(\s*"([a-z_.]+)"', py))
+    assert len(claves) > 100
+    for idioma in i18n.IDIOMAS:
+        faltan = [k for k in claves if not (i18n.existe(k, idioma) or i18n.existe(k + "_one", idioma))]
+        assert sorted(faltan) == [], idioma

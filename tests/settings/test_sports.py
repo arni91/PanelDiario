@@ -1,4 +1,4 @@
-"""Tests del paso de deportes del asistente (wizard/sports.py). ESPN se simula."""
+"""Tests del paso de deportes del asistente (settings/sports.py). ESPN se simula."""
 
 import types
 from typing import Any
@@ -7,8 +7,8 @@ import pytest
 import requests
 
 from panel_diario.catalog import sports as catalogo
+from panel_diario.settings import sports
 from panel_diario.sources import comun
-from panel_diario.wizard import sports
 
 EQUIPO = {"lliga": "soccer/esp.1", "id": "83", "nom": "Equip d'exemple"}
 
@@ -142,7 +142,7 @@ def test_buscar_solo_ofrece_equipos_con_partidos(monkeypatch: pytest.MonkeyPatch
 
 
 def test_buscar_con_pocas_letras_no_sale_a_internet() -> None:
-    with pytest.raises(ValueError, match="3 lletres"):
+    with pytest.raises(ValueError, match="ajustes.error.equipo_corto"):
         sports.search_teams("ab")
 
 
@@ -165,6 +165,10 @@ def test_solo_motogp_vale() -> None:
     assert sports.build({"motogp": True}) == {"esports": {"equips": [], "f1": False, "motogp": True}}
 
 
+def test_sin_nada_vale_y_la_seccion_no_sale() -> None:
+    assert sports.build({"equips": [], "f1": False}) == {"esports": {"equips": [], "f1": False, "motogp": False}}
+
+
 def test_sin_deportes_en_config() -> None:
     assert sports.current_choices({}) == {"equips": [], "f1": False, "motogp": False}
 
@@ -172,7 +176,6 @@ def test_sin_deportes_en_config() -> None:
 @pytest.mark.parametrize(
     "respuesta",
     [
-        {"equips": [], "f1": False, "motogp": False},
         {"equips": [{**EQUIPO, "lliga": "../../otra-web"}]},
         {"equips": [{**EQUIPO, "lliga": "soccer"}]},
         {"equips": [{**EQUIPO, "id": ""}]},

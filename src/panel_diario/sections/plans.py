@@ -4,7 +4,8 @@ from __future__ import annotations
 
 from typing import Any
 
-from panel_diario.sections.base import Contexto, Seccion
+from panel_diario.catalog import interests
+from panel_diario.sections.base import Campo, Contexto, Seccion
 from panel_diario.sources import plans
 
 
@@ -26,6 +27,10 @@ def _resumen(r: Any) -> str:
     return f"a {r['radi_km']} km: {len(r['per_a_tu'])} per a tu, {len(r['tot'])} en total"
 
 
+def _interesos() -> list[dict]:
+    return [{"valor": k, "clave": f"plans.interes.{k}"} for k in interests.INTERESTS]
+
+
 SECCION = Seccion(
     "plans",
     _obtener,
@@ -33,6 +38,13 @@ SECCION = Seccion(
     validar=_validar,
     pintor=True,
     grupo_ajustes="plans",
+    campos=(
+        Campo("plans.activa", "bool"),
+        Campo("plans.radi_km", "entero", min=1, max=100),
+        Campo("plans.dies", "entero", min=1, max=31),
+        Campo("plans.interessos", "lista", opciones=_interesos),
+        Campo("plans.paraules", "lista"),
+    ),
     prueba="Planes (Agenda Cultural de Catalunya)",
     resumen=_resumen,
 )

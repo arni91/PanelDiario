@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from panel_diario.sections.base import Contexto, Seccion
+from panel_diario.sections.base import Campo, Contexto, Seccion
 from panel_diario.sources import llum
 
 
@@ -22,6 +22,7 @@ SECCION = Seccion(
     claves={"llum": {"activa": False}},
     pintor=True,
     grupo_ajustes="casa",
+    campos=(Campo("llum.activa", "bool"),),
     prueba="Luz (Red Eléctrica)",
     resumen=_resumen,
 )

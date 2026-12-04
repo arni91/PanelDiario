@@ -10,7 +10,6 @@ from typing import Any
 from PIL import Image, ImageDraw, ImageFont
 
 from panel_diario import i18n
-from panel_diario.config import CONFIG
 from panel_diario.sources import tiempo
 from panel_diario.state import Estado
 
@@ -56,7 +55,7 @@ def iniciar_bandeja(
     icono_ref: dict,
     abrir_panel: Callable[[], Any],
     actualizar_ahora: Callable[[], Any],
-    abrir_asistente: Callable[[], Any],
+    abrir_ajustes: Callable[[], Any],
 ) -> None:
     """Crea el icono y su menú. Recibe las acciones como funciones para no depender de app.py.
 
@@ -69,8 +68,8 @@ def iniciar_bandeja(
         return pystray.Menu(
             pystray.MenuItem(i18n.t("bandeja.abrir"), lambda: abrir_panel(), default=True),
             pystray.MenuItem(i18n.t("bandeja.actualizar"), lambda: actualizar_ahora()),
-            pystray.MenuItem(i18n.t("bandeja.configurar"), lambda: abrir_asistente()),
-            pystray.MenuItem(i18n.t("bandeja.config_json"), lambda: os.startfile(CONFIG)),
+            # config.json se abre desde Ajustes › Avanzado (spec 002, RF-31)
+            pystray.MenuItem(i18n.t("bandeja.ajustes"), lambda: abrir_ajustes()),
             pystray.MenuItem(i18n.t("bandeja.salir"), lambda icono: salir(icono)),
         )
 

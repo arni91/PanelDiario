@@ -348,6 +348,23 @@ def anclar_al_escritorio(hwnd: int, pos: list[int]) -> tuple[int, int] | None:
         return None
 
 
+def desanclar_del_escritorio(hwnd: int, pos: list[int]) -> bool:
+    """Lo contrario de anclar_al_escritorio: la ficha vuelve a ser una ventana normal en `pos`
+    (coordenadas de pantalla). Al cambiar el modo de la ficha en Ajustes, sin reiniciar."""
+    if os.name != "nt" or not hwnd:
+        return False
+    try:
+        user32 = _user32()
+        user32.SetParent(hwnd, None)
+        SWP_NOSIZE, SWP_NOZORDER, SWP_NOACTIVATE = 0x1, 0x4, 0x10
+        user32.SetWindowPos(hwnd, None, pos[0], pos[1], 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE)
+        log.info("Ficha desanclada del escritorio")
+        return True
+    except Exception as ex:  # noqa: BLE001
+        log.warning("No se pudo desanclar la ficha del escritorio: %s", ex)
+        return False
+
+
 def poner_icono(hwnd: int | None, ico: Path) -> None:
     """Pone el logo en la barra de título y la barra de tareas (pywebview no lo permite en Windows)."""
     if not hwnd or not ico.exists():

@@ -2,8 +2,8 @@
 
 La sección de prueba se inyecta en el registro. Comprueba la ronda de actualización, la instantánea
 del panel (que carga su pintor por id), los valores por defecto y la demo. Sus textos los exige
-test_i18n.py (cada sección registrada, con su nombre en los tres idiomas); Ajustes y el modo
-guiado (fase 8) añaden aquí sus comprobaciones.
+test_i18n.py (cada sección registrada, con su nombre en los tres idiomas). En Ajustes, sus campos
+salen en su grupo (también en el modo guiado) y se validan al guardar.
 """
 
 import json
@@ -15,7 +15,8 @@ import pytest
 
 from panel_diario import app, config, demo, state
 from panel_diario.sections import registry
-from panel_diario.sections.base import Seccion
+from panel_diario.sections.base import Campo, Seccion
+from panel_diario.settings import esquema
 from panel_diario.sources import comun
 
 PROVA = Seccion(
@@ -23,6 +24,8 @@ PROVA = Seccion(
     lambda cfg, ctx: {"valor": cfg["prova"]["valor"]},
     claves={"prova": {"valor": 7}},
     pintor=True,
+    grupo_ajustes="casa",
+    campos=(Campo("prova.valor", "entero", min=1, max=10),),
 )
 
 
@@ -55,3 +58,18 @@ def test_sale_en_la_demo(tmp_path: Path) -> None:
     ruta = tmp_path / "demo.json"
     ruta.write_text(json.dumps(datos, ensure_ascii=False), encoding="utf-8")
     assert demo.cargar(datetime(2027, 3, 17, 10, 30, tzinfo=comun.TZ), ruta)["secciones"]["prova"] == {"valor": 3}
+
+
+def test_sus_campos_salen_en_ajustes_y_en_el_modo_guiado() -> None:
+    e = esquema.esquema()
+    casa = next(g for g in e["grupos"] if g["id"] == "casa")
+    assert casa["campos"][-1] == {"ruta": "prova.valor", "tipo": "entero", "min": 1, "max": 10}
+    assert e["campos_por_seccion"]["prova"] == ["prova.valor"]
+    assert {"id": "prova", "grupo": "casa"} in e["secciones"]  # también en la lista de orden y visibilidad
+    assert "casa" in e["pasos"]
+
+
+def test_ajustes_valida_sus_campos_al_guardar() -> None:
+    cfg = config.cargar_config(config.EJEMPLO, escribir_migracion=False) | {"idioma": "ca"}
+    assert esquema.preparar(cfg | {"prova": {"valor": 3}})[1] == {}
+    assert esquema.preparar(cfg | {"prova": {"valor": 30}})[1]["prova.valor"]["clave"] == "ajustes.error.rango"

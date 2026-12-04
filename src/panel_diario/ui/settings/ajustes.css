@@ -1,0 +1,105 @@
+:root {
+  --bg: #0f1419; --panel: #171e26; --panel-2: #1e2731; --line: #26313d;
+  --text: #e8edf2; --muted: #8a99a8; --accent: #5fb3e8; --up: #3ccf8e; --down: #ff6b6b;
+  --radius: 12px;
+}
+@media (prefers-color-scheme: light) {
+  :root { --bg: #f3f5f8; --panel: #fff; --panel-2: #eef2f6; --line: #dde3ea;
+          --text: #15202b; --muted: #5d6b79; --accent: #1f6fae; --up: #12935b; --down: #d63c3c; }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--bg); color: var(--text); display: flex; flex-direction: column;
+       font: 14px/1.45 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
+button, input, select, textarea { font: inherit; color: inherit; }
+
+/* Cabecera: título y, en el modo guiado, el progreso */
+header { padding: 14px 20px 10px; border-bottom: 1px solid var(--line); }
+header h1 { margin: 0; font-size: 17px; font-weight: 600; }
+.progreso { display: none; gap: 4px; margin-top: 10px; }
+.modo-guiat .progreso { display: flex; }
+.progreso span { flex: 1; height: 4px; border-radius: 2px; background: var(--line); }
+.progreso span.hecho { background: var(--accent); }
+
+/* Menú lateral (solo en el modo ajustes) y contenido */
+#cuerpo { flex: 1; display: flex; min-height: 0; }
+nav { width: 190px; flex: none; padding: 10px 8px; border-right: 1px solid var(--line); overflow-y: auto; }
+.modo-guiat nav { display: none; }
+nav button { display: flex; width: 100%; align-items: center; gap: 6px; text-align: left; padding: 7px 10px;
+             margin: 1px 0; border: 0; border-radius: 8px; background: none; cursor: pointer; }
+nav button:hover { background: var(--panel-2); }
+nav button.on { background: var(--panel-2); color: var(--accent); font-weight: 600; }
+nav button .punto { margin-left: auto; width: 7px; height: 7px; border-radius: 50%; background: var(--down); }
+main { flex: 1; overflow-y: auto; padding: 8px 22px 18px; }
+main h2 { font-size: 16px; margin: 8px 0 4px; }
+main p.intro { margin: 2px 0 10px; color: var(--muted); }
+h3.seccion { font-size: 13px; margin: 18px 0 2px; padding-bottom: 3px; border-bottom: 1px solid var(--line); color: var(--accent); }
+
+/* Campos */
+.campo { margin: 10px 0 4px; }
+.campo > label.titulo { display: block; font-size: 12px; color: var(--muted); margin: 0 0 4px; }
+.campo .ayuda { font-size: 12px; color: var(--muted); margin-top: 4px; }
+.campo.con-error input, .campo.con-error select, .campo.con-error textarea { border-color: var(--down); }
+.campo .error { color: var(--down); font-size: 12px; margin-top: 4px; }
+.campo .error:empty { display: none; }
+input[type=text], input[type=number], select, textarea {
+  width: 100%; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--line);
+  background: var(--panel); outline: none;
+}
+input[type=number] { width: 120px; }
+input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+textarea { min-height: 64px; resize: vertical; }
+.fila { display: flex; gap: 8px; align-items: center; }
+.fila > input[type=text], .fila > select { flex: 1; }
+.espacio { flex: 1; }
+
+.btn { padding: 7px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel-2);
+       cursor: pointer; white-space: nowrap; }
+.btn:hover { border-color: var(--accent); }
+.btn.principal { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn:disabled { opacity: .5; cursor: default; }
+.btn.mini { padding: 3px 10px; font-size: 12px; }
+
+/* Opciones (casillas y elecciones) */
+.opciones { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+.opcion { display: flex; gap: 10px; align-items: center; padding: 7px 10px; border-radius: 8px;
+          border: 1px solid var(--line); background: var(--panel); cursor: pointer; margin: 0; }
+.opcion:hover, .opcion.on { border-color: var(--accent); }
+.opcion small { color: var(--muted); }
+.rejilla { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
+.rejilla.llarga { max-height: 280px; overflow-y: auto; padding-right: 4px; }
+.rejilla .opcion small { margin-left: auto; text-align: right; }
+.grupo { margin: 12px 0 2px; font-size: 13px; font-weight: 600; }
+h4.bloc { margin: 18px 0 0; padding-bottom: 4px; font-size: 14px; color: var(--accent); border-bottom: 1px solid var(--line); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.chip { padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); cursor: pointer; }
+.chip.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.oculto { display: none !important; }
+.nota { font-size: 12px; color: var(--muted); margin-top: 6px; }
+.mensaje { margin-top: 6px; font-size: 13px; min-height: 18px; }
+.mensaje.ok { color: var(--up); } .mensaje.error { color: var(--down); }
+
+/* Niveles de caídas */
+.niveles { display: grid; grid-template-columns: auto auto auto auto; gap: 6px 10px; align-items: center; justify-content: start; }
+.niveles input[type=number] { width: 90px; }
+
+/* Orden de las secciones: arrastrar y soltar */
+.orden { display: flex; flex-direction: column; gap: 4px; }
+.orden .opcion { cursor: grab; }
+.orden .opcion.arrastrando { opacity: .4; }
+.orden .opcion.encima { border-color: var(--accent); border-style: dashed; }
+.orden .asa { color: var(--muted); }
+
+/* Pie */
+footer { display: flex; gap: 8px; align-items: center; padding: 10px 20px; border-top: 1px solid var(--line); }
+footer .estado { font-size: 12px; color: var(--muted); }
+footer .estado.ok { color: var(--up); } footer .estado.error { color: var(--down); }
+.modo-ajustes #btn-enrere, .modo-ajustes #btn-saltar, .modo-ajustes #btn-seguent { display: none; }
+.modo-guiat #btn-tancar, .modo-guiat #btn-desar { display: none; }
+.modo-guiat.ultimo #btn-desar { display: inline-block; }
+.modo-guiat.ultimo #btn-seguent, .modo-guiat.ultimo #btn-saltar { display: none; }
+
+/* Pregunta al cerrar con cambios sin guardar (RF-29) */
+.dialogo { position: fixed; inset: 0; background: rgba(0, 0, 0, .45); display: flex; align-items: center; justify-content: center; }
+.dialogo .caja { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; width: min(440px, 90vw); }
+.dialogo p { margin: 0 0 14px; }

@@ -40,7 +40,7 @@ def _descargar(url: str, n: int) -> object:
 
 
 def comprobar_ical(url: str) -> int:
-    """Número de eventos del calendario (lo usa el asistente). Lanza ErrorAgenda si no se puede leer."""
+    """Número de eventos del calendario (lo usa Ajustes). Lanza ErrorAgenda si no se puede leer."""
     cal = _descargar(url, 1)
     return len(cal.walk("VEVENT"))  # type: ignore[attr-defined]
 

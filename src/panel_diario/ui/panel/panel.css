@@ -221,6 +221,12 @@ main::-webkit-scrollbar-thumb { background: var(--line); border-radius: 8px; }
 footer { padding: 6px 14px 9px; font-size: 11px; color: var(--muted); display: flex; gap: 8px;
          border-top: 1px solid var(--line); }
 footer .aviso-f { color: var(--naranja); cursor: help; }
+footer [data-ajustes] { cursor: pointer; text-decoration: underline dotted; }
+footer .pie-btn { font-size: 13px; padding: 0 4px; margin: -3px 0; }
+/* Todas las secciones ocultas en Ajustes: un mensaje que lleva a Ajustes › Secciones */
+.todas-ocultas { text-align: center; color: var(--muted); padding: 40px 20px; }
+.todas-ocultas.oculta { display: none; }
+.todas-ocultas a { display: inline-block; margin-top: 8px; color: var(--accent); cursor: pointer; text-decoration: underline; }
 
 /* Secciones plegables: la cabecera (primer elemento de la tarjeta) pliega y despliega.
    Plegada solo se ve la cabecera y, si lo hay, el aviso de dato desactualizado. */

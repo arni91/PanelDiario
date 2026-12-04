@@ -7,7 +7,6 @@ sus ${...}); después:
 - las cadenas que parecen frases (dos palabras, o letras con acento) tampoco, salvo las claves de
   t(), los selectores y los mensajes de consola;
 - en la bandeja, las etiquetas de su menú.
-El asistente (ui/wizard) pasa a Ajustes en la fase 8 y entra aquí entonces.
 """
 
 import re
@@ -17,8 +16,8 @@ import pytest
 
 UI = Path(__file__).resolve().parents[1] / "src" / "panel_diario" / "ui"
 FICHEROS_JS = sorted([*UI.glob("common/*.js"), *UI.glob("panel/*.js"), *UI.glob("panel/sections/*.js"),
-                      *UI.glob("pill/*.js")])  # fmt: skip
-FICHEROS_HTML = sorted([*UI.glob("panel/*.html"), *UI.glob("pill/*.html")])
+                      *UI.glob("pill/*.js"), *UI.glob("settings/*.js"), *UI.glob("settings/widgets/*.js")])  # fmt: skip
+FICHEROS_HTML = sorted([*UI.glob("panel/*.html"), *UI.glob("pill/*.html"), *UI.glob("settings/*.html")])
 BANDEJA = UI.parent / "desktop" / "bandeja.py"
 
 # Lo que puede salir tal cual en cualquier idioma: unidades, símbolos y nombres propios

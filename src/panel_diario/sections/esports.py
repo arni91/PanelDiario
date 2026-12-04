@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from panel_diario.sections.base import Contexto, Seccion
+from panel_diario.sections.base import Campo, Contexto, Seccion
 from panel_diario.sources import sports
 
 
@@ -36,6 +36,7 @@ SECCION = Seccion(
     validar=_validar,
     pintor=True,
     grupo_ajustes="deportes",
+    campos=(Campo("esports.equips", "widget:equipos", cubre=("esports.f1", "esports.motogp")),),
     prueba="Esports (ESPN y MotoGP)",
     resumen=_resumen,
 )

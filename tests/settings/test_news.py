@@ -1,9 +1,10 @@
-"""Tests de los pasos de noticias del asistente (wizard/news.py)."""
+"""Tests de los pasos de noticias del asistente (settings/news.py)."""
 
 import pytest
 
+from panel_diario import i18n
 from panel_diario.catalog import outlets
-from panel_diario.wizard import news
+from panel_diario.settings import news
 
 MEDIOS = {"medios": ["Ara", "El País", "Marca"]}
 
@@ -51,7 +52,7 @@ def test_temas_propios_con_google_noticias() -> None:
 
 
 def test_secciones_que_ningun_medio_publica_es_un_error() -> None:
-    with pytest.raises(ValueError, match="Cap dels mitjans"):
+    with pytest.raises(ValueError, match="ajustes.error.sin_pestanas"):
         news.build({"medios": ["Marca"]}, {"seccions": ["politica"]})
 
 
@@ -69,7 +70,7 @@ def test_elecciones_no_validas_se_explican(respuesta: dict) -> None:
 
 
 def test_tema_vacio_se_explica() -> None:
-    with pytest.raises(ValueError, match="paraules"):
+    with pytest.raises(ValueError, match="ajustes.error.tema_vacio"):
         news.build(MEDIOS, {"temes": ["  "]})
 
 
@@ -86,9 +87,16 @@ def test_grupos_con_todos_los_medios_del_catalogo() -> None:
 
 def test_cada_grupo_lleva_su_bloque_y_los_bloques_no_se_mezclan() -> None:
     bloques = [g["bloc"] for g in news.outlet_groups()]
-    assert bloques[0] == "Actualitat" and bloques[-1] == "Per temes"
-    # Cada bloque sale seguido (el asistente pone su título una sola vez) y en su orden
-    assert [b for i, b in enumerate(bloques) if i == 0 or bloques[i - 1] != b] == list(outlets.BLOCKS.values())
+    assert bloques[0] == "actualitat" and bloques[-1] == "temes"
+    # Cada bloque sale seguido (Ajustes pone su título una sola vez) y en su orden
+    assert [b for i, b in enumerate(bloques) if i == 0 or bloques[i - 1] != b] == list(outlets.BLOCKS)
+
+
+def test_grupos_y_bloques_con_su_nombre_en_cada_idioma() -> None:
+    for idioma in i18n.IDIOMAS:
+        assert all(i18n.existe(f"medios.grupo.{g}", idioma) for g in outlets.GROUPS)
+        assert all(i18n.existe(f"medios.bloque.{b}", idioma) for b in outlets.BLOCKS)
+        assert all(i18n.existe(f"ajustes.lengua.{o.language}", idioma) for o in outlets.CATALOG)
 
 
 def test_lo_configurado_se_recupera_tal_cual() -> None:
