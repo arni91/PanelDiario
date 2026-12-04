@@ -30,6 +30,11 @@ function diaSemana(fecha) {
   const [y, m, d] = fecha.slice(0, 10).split("-").map(Number);
   return DIES_CURTS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
 }
+// "2026-11-22" → "dg 22/11"
+function diaCurt(fecha) {
+  const [, m, d] = fecha.slice(0, 10).split("-").map(Number);
+  return `${diaSemana(fecha)} ${d}/${m}`;
+}
 function horaDe(iso) { return (iso || "").slice(11, 16); }
 // "2026-12-04T17:35" → "04/12 17:35"
 // "2026-02-14" → "14/02/2026"

@@ -32,43 +32,6 @@ function sinConfigurar(s) {
 }
 
 
-// --- Deportes: próximos partidos y último resultado de cada equipo, y los campeonatos de motor ---
-const rivalTxt = (p) => `${p.local ? "vs" : "@"} ${esc(p.rival)}`;
-
-function bloqueEquipo(e) {
-  const [prox, ...resto] = e.proxims || [];
-  let html = `<div class="equip"><b>${esc(e.nom)}</b>`;
-  html += prox
-    ? `<div class="partido-prox"><b>${rivalTxt(prox)}</b><div>${esc(prox.data)} · ${esc(prox.hora)}</div>
-        <div class="c">${esc(prox.competicio)}</div></div>`
-    : `<div class="nota">No hi ha propers partits publicats.</div>`;
-  const sec = resto.map(p => `<div>${esc(p.data)} · ${rivalTxt(p)}</div>`);
-  const u = e.ultim;
-  if (u && u.gols_equip !== null && u.gols_equip !== undefined) {
-    sec.push(`<div>Últim: <span class="res ${u.resultat}">${u.gols_equip}-${u.gols_rival}</span> ${rivalTxt(u)}</div>`);
-  }
-  if (sec.length) html += `<div class="partido-sec">${sec.join("")}</div>`;
-  return html + `</div>`;
-}
-
-// F1 y MotoGP: próxima carrera y ganador de la última
-function bloqueMotor(nombre, m) {
-  return `<div class="equip"><b>${nombre}</b>
-    ${m.proxim ? `<div class="partido-prox"><b>${esc(m.proxim.nom)}</b><div>${esc(m.proxim.data)}</div></div>` : ""}
-    ${m.ultim ? `<div class="partido-sec"><div>Últim: ${esc(m.ultim.nom)} · 🏆 ${esc(m.ultim.guanyador)}</div></div>` : ""}</div>`;
-}
-
-function pintarEsports(b, error) {
-  const el = document.getElementById("esports");
-  if (ocultarSi(el, !b || !!b.sin_configurar)) return;
-  let html = `<h3>🏅 Esports</h3>` + (b.equips || []).map(bloqueEquipo).join("");
-  if (b.f1) html += bloqueMotor("Fórmula 1", b.f1);
-  if (b.motogp) html += bloqueMotor("MotoGP", b.motogp);
-  if (error) html += `<div class="dd-aviso">⚠ Dada desactualitzada: la font d'esports no respon</div>`;
-  el.innerHTML = html;
-}
-
-// --- Calidad del aire (índice europeo) y polen de hoy ---
 function pestanaActual() {
   const lista = pestanas();
   return lista.find(p => p.id === pestana) || lista[0] || null;
@@ -192,9 +155,7 @@ async function prepararSecciones() {
 
 // Secciones con datos propios aún pintadas aquí (adaptador temporal de la spec 002: cada una pasa
 // a su ui/panel/sections/<id>.js): id de la sección (y de su <section>) -> función que la pinta
-const PINTORES = {
-  esports: pintarEsports,
-};
+const PINTORES = {};
 
 // Pinta una sección sin que un fallo suyo (p. ej. datos con un formato inesperado) deje sin pintar
 // las demás: el error va a la consola y, si es una sección de PINTORES (se repinta entera cada

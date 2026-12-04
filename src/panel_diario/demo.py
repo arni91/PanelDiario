@@ -13,7 +13,7 @@ from datetime import date, datetime, time, timedelta
 from pathlib import Path
 from typing import Any
 
-from panel_diario.sources import comun, tiempo
+from panel_diario.sources import tiempo
 
 DEMO = Path(__file__).resolve().parent / "demo.json"
 HORA_DEMO = time(10, 30)
@@ -79,14 +79,14 @@ def cargar(ahora: datetime, ruta: Path = DEMO) -> dict[str, Any]:
 
     for eq in s["esports"]["equips"]:
         for m in [*eq["proxims"], eq["ultim"]]:
-            h, mi = (int(p) for p in m["hora"].split(":"))
+            h, mi = (int(p) for p in m.pop("hora").split(":"))
             cuando = datetime.combine(hoy + timedelta(days=m.pop("en_dies")), datetime.min.time(), ahora.tzinfo)
             cuando = cuando.replace(hour=h, minute=mi)
-            m["data"], m["ts"] = comun.dia_curt(cuando.date()), int(cuando.timestamp())
+            m["inicio"] = cuando.strftime("%Y-%m-%dT%H:%M")
     for k in ("f1", "motogp"):
         pr = s["esports"][k]["proxim"]
         dia = hoy + timedelta(days=pr.pop("en_dies"))
-        pr["data"] = comun.dia_curt(dia + timedelta(days=(6 - dia.weekday()) % 7))  # las carreras, en domingo
+        pr["fecha"] = (dia + timedelta(days=(6 - dia.weekday()) % 7)).isoformat()  # las carreras, en domingo
 
     for lista in (s["plans"]["per_a_tu"], s["plans"]["tot"]):
         for x in lista:

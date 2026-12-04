@@ -2,7 +2,7 @@
 
 Datos de la API pública de ESPN (no oficial, sin clave); MotoGP sale de sources/motogp.py. Un bloque
 que falla se omite con un aviso en el log; si falla todo, se lanza la excepción y state.py conserva
-el último dato bueno.
+el último dato bueno. Datos neutros (spec 002): fechas y horas ISO locales; los textos, en la interfaz.
 """
 
 from __future__ import annotations
@@ -37,6 +37,11 @@ def _local_time(iso: str) -> datetime:
     return datetime.fromisoformat(iso.replace("Z", "+00:00")).astimezone(comun.TZ)
 
 
+def _iso(dt: datetime) -> str:
+    """Fecha y hora locales en ISO, sin desfase ("2026-11-22T14:00"): ordenan bien como texto."""
+    return dt.strftime("%Y-%m-%dT%H:%M")
+
+
 def _score(competitor: dict) -> int | None:
     s = competitor.get("score")
     value = s.get("displayValue") if isinstance(s, dict) else s
@@ -58,9 +63,7 @@ def _game(event: dict, team_id: str, league_name: str) -> dict:
         "rival": rival["team"].get("shortDisplayName") or rival["team"]["displayName"],
         "local": ours.get("homeAway") == "home",
         "competicio": competition_name(event, league_name),
-        "data": comun.dia_curt(dt),
-        "hora": dt.strftime("%H:%M"),
-        "ts": dt.timestamp(),
+        "inicio": _iso(dt),
         "gols_equip": _score(ours),
         "gols_rival": _score(rival),
     }
@@ -92,13 +95,13 @@ def team_games(team: dict) -> dict:
         seen.add(e["id"])
         game = _game(e, str(team["id"]), league_name)
         (played if e["competitions"][0]["status"]["type"]["completed"] else upcoming).append(game)
-    last = max(played, key=lambda g: g["ts"]) if played else None
+    last = max(played, key=lambda g: g["inicio"]) if played else None
     if last:
         last["resultat"] = result(last)
     return {
         "nom": team["nom"],
         "esport": league.sport if league else "",
-        "proxims": sorted(upcoming, key=lambda g: g["ts"])[:NEXT_GAMES],
+        "proxims": sorted(upcoming, key=lambda g: g["inicio"])[:NEXT_GAMES],
         "ultim": last,
     }
 
@@ -111,8 +114,7 @@ def formula1() -> dict:
     upcoming = [c for c in calendar if _local_time(c["endDate"]) >= now]
     out: dict = {"proxim": None, "ultim": None}
     if upcoming:
-        dt = _local_time(upcoming[0]["endDate"])
-        out["proxim"] = {"nom": upcoming[0]["label"], "data": comun.dia_curt(dt)}
+        out["proxim"] = {"nom": upcoming[0]["label"], "fecha": _local_time(upcoming[0]["endDate"]).date().isoformat()}
     for e in data.get("events", []):
         race = e["competitions"][-1]  # la última sesión del fin de semana es la carrera
         if race.get("status", {}).get("type", {}).get("completed"):

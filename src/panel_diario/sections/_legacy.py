@@ -9,12 +9,7 @@ from __future__ import annotations
 from panel_diario.sections.base import Seccion
 from panel_diario.sources import (
     noticias,
-    sports,
 )
-
-
-def _si(valor: object) -> str:
-    return "sí" if valor else "no"
 
 
 def _sin(r: dict) -> bool:
@@ -22,16 +17,6 @@ def _sin(r: dict) -> bool:
 
 
 LEGADO: list[Seccion] = [
-    Seccion(
-        "esports",
-        lambda cfg, ctx: sports.obtener_esports(cfg),
-        prueba="Esports (ESPN y MotoGP)",
-        resumen=lambda r: (
-            "sin esports en config.json"
-            if _sin(r)
-            else f"{len(r['equips'])} equipos · F1: {_si(r['f1'])} · MotoGP: {_si(r['motogp'])}"
-        ),
-    ),
     # Noticias: probar_fuentes prueba cada RSS por separado (más útil que un total)
     Seccion("noticias", lambda cfg, ctx: noticias.obtener_noticias(cfg)),
 ]
