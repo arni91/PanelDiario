@@ -9,6 +9,7 @@ from typing import Any
 
 from PIL import Image, ImageDraw, ImageFont
 
+from panel_diario import i18n
 from panel_diario.config import CONFIG
 from panel_diario.sources import tiempo
 from panel_diario.state import Estado
@@ -63,21 +64,35 @@ def iniciar_bandeja(
     mensajes del icono pertenece al hilo que la crea y debe seguir vivo."""
     import pystray
 
+    def menu() -> Any:
+        """El menú en el idioma actual: se rehace al cambiarlo (rehacer_menu)."""
+        return pystray.Menu(
+            pystray.MenuItem(i18n.t("bandeja.abrir"), lambda: abrir_panel(), default=True),
+            pystray.MenuItem(i18n.t("bandeja.actualizar"), lambda: actualizar_ahora()),
+            pystray.MenuItem(i18n.t("bandeja.configurar"), lambda: abrir_asistente()),
+            pystray.MenuItem(i18n.t("bandeja.config_json"), lambda: os.startfile(CONFIG)),
+            pystray.MenuItem(i18n.t("bandeja.salir"), lambda icono: salir(icono)),
+        )
+
+    icono_ref["menu"] = menu
+
     def hilo() -> None:
         """Crea el menú y el icono y se queda atendiendo sus clics (bloquea este hilo)."""
-        menu = pystray.Menu(
-            pystray.MenuItem("Obre el panell", lambda: abrir_panel(), default=True),
-            pystray.MenuItem("Actualitza ara", lambda: actualizar_ahora()),
-            pystray.MenuItem("Configura…", lambda: abrir_asistente()),
-            pystray.MenuItem("Obre config.json", lambda: os.startfile(CONFIG)),
-            pystray.MenuItem("Surt", lambda icono: salir(icono)),
-        )
-        icono = pystray.Icon("PanelDiario", icono_temperatura(None), "Panel Diario", menu)
+        icono = pystray.Icon("PanelDiario", icono_temperatura(None), "Panel Diario", menu())
         icono_ref["icono"] = icono
         refrescar_icono(estado, icono_ref)
         icono.run()
 
     threading.Thread(target=hilo, daemon=True).start()
+
+
+def rehacer_menu(estado: Estado, icono_ref: dict) -> None:
+    """Tras cambiar de idioma: el menú y el texto emergente del icono, en el nuevo (RF-15)."""
+    icono, menu = icono_ref.get("icono"), icono_ref.get("menu")
+    if icono and menu:
+        icono.menu = menu()
+        icono.update_menu()
+    refrescar_icono(estado, icono_ref)
 
 
 def salir(icono: Any) -> None:

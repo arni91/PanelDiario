@@ -7,6 +7,12 @@
 
   const pestanas = () => (D && D.pestanas) || [];
   const actual = () => pestanas().find(p => p.id === pestana) || pestanas()[0] || null;
+  // El nombre que le puso el usuario o, si no tiene, el del catálogo en el idioma elegido (RF-16)
+  const nombrePestana = (p) => p.nombre || (t.existe("pestanas." + p.id) ? t("pestanas." + p.id) : p.id);
+
+  // El tema lo escribe config.json: los del catálogo («Oficial», en las fuentes de IA) se traducen;
+  // los propios del usuario (búsquedas de Cultura) van tal cual
+  const tema = (x) => (t.existe("noticias.tema." + x) ? t("noticias.tema." + x) : x);
 
   function titular(n, conPeriodo, leidos) {
     // Una etiqueta por medio que lo publica (el del titular primero)
@@ -21,7 +27,7 @@
         ${medios.slice(0, 3).map(m => `<span class="etiqueta"><span class="medio">${esc(m)}</span></span>`).join("")}
         ${medios.length > 3 ? `<span class="chip">+${medios.length - 3}</span>` : ""}
         <span>${hace(n.ts)}</span>
-        ${n.tema ? `<span class="chip tema">${esc(n.tema)}</span>` : ""}
+        ${n.tema ? `<span class="chip tema">${esc(tema(n.tema))}</span>` : ""}
       </div>
     </div>`;
   }
@@ -32,8 +38,8 @@
     // Las pestañas con "filtro_periodo" miran un mes atrás: se pueden filtrar por semana o mes
     const conPeriodo = !!(p && p.filtro_periodo);
     const botones = conPeriodo
-      ? `<button class="mini-btn ${periodo === 7 ? "on" : ""}" data-periodo="7">Aquesta setmana</button>
-         <button class="mini-btn ${periodo === 30 ? "on" : ""}" data-periodo="30">Aquest mes</button>`
+      ? `<button class="mini-btn ${periodo === 7 ? "on" : ""}" data-periodo="7">${esc(t("noticias.semana"))}</button>
+         <button class="mini-btn ${periodo === 30 ? "on" : ""}" data-periodo="30">${esc(t("noticias.mes"))}</button>`
       : "";
     if (conPeriodo) {
       // Filtra por fecha de publicación de la noticia (no es la fecha del evento)
@@ -43,7 +49,7 @@
     const leidos = new Set((D && D.leidos) || []);
     const cuerpo = items.length
       ? items.map(n => titular(n, conPeriodo, leidos)).join("")
-      : `<div class="vacio">${conPeriodo ? "Res de nou en aquest període." : "Encara no hi ha titulars en aquesta secció."}</div>`;
+      : `<div class="vacio">${esc(t(conPeriodo ? "noticias.nada_periodo" : "noticias.nada"))}</div>`;
     return `<div class="periodo">${botones}</div><div class="lista">${cuerpo}</div>`;
   }
 
@@ -52,8 +58,8 @@
     ultimo = { el, datos };
     const p = actual();
     const tabs = pestanas().map(x =>
-      `<button class="tab ${x === p ? "on" : ""}" data-tab="${esc(x.id)}">${esc(x.nombre)}</button>`).join("");
-    el.innerHTML = `<h3>📰 Notícies</h3><nav class="tabs">${tabs}</nav>${lista(datos)}`;
+      `<button class="tab ${x === p ? "on" : ""}" data-tab="${esc(x.id)}">${esc(nombrePestana(x))}</button>`).join("");
+    el.innerHTML = `<h3>📰 ${esc(t("noticias.titulo"))}</h3><nav class="tabs">${tabs}</nav>${lista(datos)}`;
     if (!el.dataset.escucha) {
       el.dataset.escucha = "1";
       el.addEventListener("click", alClic);

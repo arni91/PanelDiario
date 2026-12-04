@@ -6,6 +6,7 @@ del área metropolitana, también la ciudad grande). config.json guarda "plans".
 
 from __future__ import annotations
 
+from panel_diario import i18n
 from panel_diario.catalog import interests
 
 DEFAULT_DAYS = 7
@@ -13,7 +14,7 @@ DEFAULT_RADIUS_KM = 20
 
 
 def options() -> dict:
-    return {"interessos": [{"id": k, "nom": i.name} for k, i in interests.INTERESTS.items()]}
+    return {"interessos": [{"id": k, "nom": i18n.t(f"plans.interes.{k}")} for k in interests.INTERESTS]}
 
 
 def current_choices(cfg: dict) -> dict:

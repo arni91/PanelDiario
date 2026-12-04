@@ -16,6 +16,7 @@ from typing import Any
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from panel_diario import config_migrations as migraciones
+from panel_diario import i18n
 from panel_diario.sources import comun
 
 log = logging.getLogger("panel")
@@ -85,27 +86,26 @@ def es_de_version_futura(cfg: dict) -> bool:
 
 
 def cargar_config(ruta: Path = CONFIG, escribir_migracion: bool = True) -> dict:
-    """Lee y valida config.json (o la plantilla). Lanza ConfigError con el motivo en catalán.
+    """Lee y valida config.json (o la plantilla). Lanza ConfigError con el motivo en el idioma de
+    config.json o, si no se puede leer, en el de Windows (spec 002, RF-9).
 
     Si es de una versión de formato anterior, lo migra; con `escribir_migracion`, antes copia el
     original a config.json.v<N>.bak (sin pisar una copia anterior) y después escribe el migrado.
     """
     if not ruta.exists():
-        raise ConfigError("No trobo config.json. Executa instalar.bat: el crea a partir de config.example.json.")
+        raise ConfigError(i18n.t("config.no_existe", idioma=i18n.por_defecto()))
     texto = ruta.read_text(encoding="utf-8")
     try:
         cfg = json.loads(texto)
     except json.JSONDecodeError as ex:
-        raise ConfigError(
-            f"config.json està mal escrit (línia {ex.lineno}, columna {ex.colno}): {ex.msg}.\n"
-            "Revisa comes, cometes i claus en aquella línia."
-        ) from ex
+        textos = {"linea": ex.lineno, "columna": ex.colno, "motivo": ex.msg}
+        raise ConfigError(i18n.t("config.json_invalido", idioma=i18n.por_defecto(), **textos)) from ex
     if not isinstance(cfg, dict):
-        raise ConfigError("config.json ha de ser un objecte JSON ({ ... }).")
+        raise ConfigError(i18n.t("config.no_es_objeto", idioma=i18n.por_defecto()))
     try:
         version = migraciones.version_de(cfg)
     except migraciones.VersionInvalida as ex:
-        raise ConfigError(f"config.json: «config_version» ha de ser un nombre enter positiu (ara: {ex}).") from ex
+        raise ConfigError(i18n.t("config.version_invalida", idioma=i18n.idioma_de(cfg), valor=ex)) from ex
     if version > migraciones.VERSION_FORMATO:
         log.warning(
             "config.json es de una versión de formato más nueva (%d > %d): no se modifica",
@@ -151,9 +151,7 @@ def aplicar_zona_horaria(cfg: dict) -> None:
     try:
         comun.TZ = ZoneInfo(nombre)
     except (ZoneInfoNotFoundError, ValueError) as ex:
-        raise ConfigError(
-            f"config.json: la zona horària «{nombre}» no existeix (ubicacion → zona_horaria). Exemple: Europe/Madrid."
-        ) from ex
+        raise ConfigError(i18n.t("config.zona_horaria", idioma=i18n.idioma_de(cfg), nombre=nombre)) from ex
 
 
 def guardar_config(cfg: dict, ruta: Path = CONFIG) -> None:

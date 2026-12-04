@@ -8,15 +8,15 @@
 </head>
 <body>
   <header>
-    <h1 id="fecha" class="arrastre" title="Arrossega per moure">—</h1>
+    <h1 id="fecha" class="arrastre" data-t-title="panel.arrastra">—</h1>
     <span class="act arrastre" id="actualizado"></span>
-    <button class="icon-btn" id="btn-ref" title="Actualitza ara">⟳</button>
-    <button class="icon-btn" id="btn-cerrar" title="Tanca (Esc)">✕</button>
+    <button class="icon-btn" id="btn-ref" data-t-title="panel.actualiza_ara">⟳</button>
+    <button class="icon-btn" id="btn-cerrar" data-t-title="panel.cerrar">✕</button>
   </header>
 
   <main>
     <section class="card" id="avisos" style="display:none"></section>
-    <section class="card" id="tiempo"><h3>🌤 Temps</h3><div class="vacio">Carregant el temps…</div></section>
+    <section class="card" id="tiempo"><h3>🌤 <span data-t="tiempo.titulo"></span></h3><div class="vacio" data-t="tiempo.cargando"></div></section>
     <section class="card" id="aire"></section>
     <section class="card" id="agenda"></section>
     <section class="card" id="plans"></section>
@@ -35,6 +35,7 @@
   </footer>
 
 <script src="../common/util.js"></script>
+<script src="../common/i18n.js"></script>
 <script src="formato.js"></script>
 <script src="panel.js"></script>
 </body>

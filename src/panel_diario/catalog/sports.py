@@ -12,13 +12,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 # Deportes de equipos: el asistente ofrece todos los equipos de sus competiciones en una sola lista
-SPORTS: dict[str, str] = {
-    "futbol": "Futbol",
-    "basquet": "Bàsquet",
-    "futbol_america": "Futbol americà",
-    "hoquei": "Hoquei sobre gel",
-    "beisbol": "Beisbol",
-}
+SPORTS: tuple[str, ...] = ("futbol", "basquet", "futbol_america", "hoquei", "beisbol")  # nombres: ui/i18n
 
 # Deportes de motor: se sigue el campeonato (próxima carrera y ganador de la última)
 MOTOR: dict[str, str] = {

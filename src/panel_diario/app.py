@@ -24,7 +24,7 @@ from logging.handlers import RotatingFileHandler
 
 import webview
 
-from panel_diario import VERSION
+from panel_diario import VERSION, i18n
 from panel_diario import demo as demo_datos
 from panel_diario.config import (
     CONFIG,
@@ -39,7 +39,7 @@ from panel_diario.config import (
     es_de_version_futura,
     guardar_config,
 )
-from panel_diario.desktop.bandeja import iniciar_bandeja, refrescar_icono
+from panel_diario.desktop.bandeja import iniciar_bandeja, refrescar_icono, rehacer_menu
 from panel_diario.desktop.win32 import (
     anclar_al_escritorio,
     area_del_monitor,
@@ -114,11 +114,16 @@ class Api:
     def obtener(self) -> dict:
         d = self._estado.instantanea()
         d["pestanas"] = self._cfg.get("pestanas", [])  # nombre y orden de las pestañas de noticias
+        d["idioma"] = i18n.idioma()  # si cambia, el panel pide los textos nuevos (textos())
         d["config_futura"] = es_de_version_futura(self._cfg)
         d["hoy"] = comun.ahora_local().date().isoformat()  # las fechas de las secciones son ISO locales
         # Secciones visibles en su orden, y si tienen pintor propio (ui/panel/sections/<id>.js)
         d["secciones_orden"] = [{"id": s.id, "pintor": s.pintor} for s in registry.visibles(self._cfg)]
         return d
+
+    def textos(self) -> dict:
+        """Los textos de la interfaz en el idioma elegido (ui/i18n/<idioma>.json)."""
+        return {"idioma": i18n.idioma(), "textos": i18n.textos(i18n.idioma())}
 
     def refrescar(self) -> bool:
         if self._demo:
@@ -185,6 +190,14 @@ class Api:
         if self._visible and self._ventana:
             try:
                 self._ventana.evaluate_js("window.alMostrar && window.alMostrar()")
+            except Exception:  # noqa: BLE001
+                pass
+
+    def _recargar(self) -> None:
+        """Repinta con los datos actuales sin plegar nada (cambio de idioma: RF-15)."""
+        if self._visible and self._ventana:
+            try:
+                self._ventana.evaluate_js("window.cargar && window.cargar()")
             except Exception:  # noqa: BLE001
                 pass
 
@@ -277,7 +290,11 @@ class ApiFicha:
             "lluvia": t.get("lluvia_12h"),
             "lugar": t.get("lugar"),
             "aviso": lista_avisos[0]["nivel"] if lista_avisos else None,
+            "idioma": i18n.idioma(),
         }
+
+    def textos(self) -> dict:
+        return self._panel.textos()
 
     def clic(self) -> bool:
         log.info("Clic en la ficha")
@@ -371,6 +388,14 @@ def paso_actualizacion(estado: Estado, cfg: dict) -> bool:
     return bool(toca)
 
 
+def argumento(nombre: str) -> str | None:
+    """El valor que sigue a `nombre` en la línea de órdenes ("--idioma es"), o None."""
+    try:
+        return sys.argv[sys.argv.index(nombre) + 1]
+    except (ValueError, IndexError):
+        return None
+
+
 def bucle_actualizacion(estado: Estado, cfg: dict, api: Api, icono_ref: dict, ficha: ApiFicha | None) -> None:
     # Despierta cada minuto: cada sección tiene su intervalo (el general o el suyo). Lee cfg en cada
     # vuelta, así un cambio de intervalo en Ajustes vale sin reiniciar.
@@ -436,6 +461,10 @@ def main() -> None:
         log.error("%s", ex)
         avisar_error(str(ex))
         return
+    # Idioma: el de config.json; la primera vez (sin «idioma»), el de Windows o inglés (RF-14).
+    # --idioma xx lo cambia solo en esta sesión (capturas de la demo en cada idioma).
+    i18n.cambiar(argumento("--idioma") or i18n.idioma_de(cfg))
+    log.info("Idioma: %s", i18n.idioma())
     cfg_ficha = cfg.get("ficha_escritorio") or {}
     estado = Estado()
     borrar_ficheros_obsoletos(DATOS_DIR)
@@ -480,6 +509,17 @@ def main() -> None:
     logo = PAQUETE / "ui" / "common" / "logo.ico"
     ventana.events.shown += lambda: poner_icono(hwnd_de(ventana), logo)
 
+    def aplicar_idioma(nuevo: str) -> None:
+        """Cambio de idioma sin reiniciar (RF-15): la bandeja, ahora; el panel y la píldora piden
+        sus textos nuevos al repintarse (ven que ha cambiado "idioma")."""
+        if nuevo == i18n.idioma():
+            return
+        i18n.cambiar(nuevo)
+        log.info("Idioma: %s", nuevo)
+        rehacer_menu(estado, icono_ref)
+        api._recargar()
+        refrescar_ficha(api._ficha)
+
     # Asistente de configuración (oculto salvo la primera vez o con --asistente)
     def al_guardar(nueva: dict) -> None:
         """El asistente ha terminado: se guarda config.json y se aplica sin reiniciar."""
@@ -493,6 +533,7 @@ def main() -> None:
         guardar_config(nueva)
         cfg.clear()
         cfg.update(nueva)  # es el mismo dict que usan el panel y el bucle: ven la config nueva
+        aplicar_idioma(i18n.idioma_de(cfg))
         api.refrescar()
 
     # En demo, el asistente parte de la plantilla pública: así sus capturas nunca enseñan claves personales

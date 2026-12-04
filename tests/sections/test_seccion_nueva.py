@@ -1,8 +1,9 @@
 """RF-2: una sección nueva (su definición y sus datos de demo) aparece en todas partes sin tocar nada más.
 
 La sección de prueba se inyecta en el registro. Comprueba la ronda de actualización, la instantánea
-del panel (que carga su pintor por id), los valores por defecto y la demo. Los textos (fase 7) y
-Ajustes y el modo guiado (fase 8) añaden aquí sus comprobaciones.
+del panel (que carga su pintor por id), los valores por defecto y la demo. Sus textos los exige
+test_i18n.py (cada sección registrada, con su nombre en los tres idiomas); Ajustes y el modo
+guiado (fase 8) añaden aquí sus comprobaciones.
 """
 
 import json

@@ -1,5 +1,5 @@
 // Ejecuta un pintor de sección de ui/panel/sections/ fuera del navegador, para los tests de Python.
-// Entrada (stdin, JSON): { ficheros: [rutas a cargar en orden], id, datos, error, D, clics }.
+// Entrada (stdin, JSON): { ficheros: [rutas a cargar en orden], id, datos, error, D, idioma, textos, clics }.
 // "clics": [{ atributo: "data-tab", valor: "x" }, ...], clics en elementos con ese data-* tras pintar.
 // Salida (stdout, JSON): { html, display } del elemento pintado.
 import fs from "node:fs";
@@ -14,6 +14,8 @@ vm.runInContext(
   ctx,
 );
 for (const f of e.ficheros) vm.runInContext(fs.readFileSync(f, "utf8"), ctx, { filename: f });
+ctx.__i18n = [e.idioma || "ca", e.textos || {}];
+vm.runInContext("I18n.usar(...__i18n)", ctx);
 const oyentes = [];
 ctx.__el = {
   innerHTML: "", style: {}, dataset: {},

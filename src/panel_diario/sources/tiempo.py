@@ -6,59 +6,53 @@ Devuelve datos neutros (spec 002): códigos WMO y fechas ISO locales; los textos
 
 from __future__ import annotations
 
+from panel_diario import i18n
 from panel_diario.sources import comun
 
-WMO = {  # descripcions en català (codis WMO d'Open-Meteo)
-    0: ("☀️", "Serè"),
-    1: ("🌤️", "Gairebé serè"),
-    2: ("⛅", "Parcialment ennuvolat"),
-    3: ("☁️", "Ennuvolat"),
-    45: ("🌫️", "Boira"),
-    48: ("🌫️", "Boira gebradora"),
-    51: ("🌦️", "Plugim feble"),
-    53: ("🌦️", "Plugim"),
-    55: ("🌧️", "Plugim intens"),
-    56: ("🌧️", "Plugim gelat"),
-    57: ("🌧️", "Plugim gelat"),
-    61: ("🌦️", "Pluja feble"),
-    63: ("🌧️", "Pluja"),
-    65: ("🌧️", "Pluja forta"),
-    66: ("🌧️", "Pluja gelada"),
-    67: ("🌧️", "Pluja gelada forta"),
-    71: ("🌨️", "Neu feble"),
-    73: ("🌨️", "Neu"),
-    75: ("❄️", "Neu forta"),
-    77: ("🌨️", "Calamarsa fina"),
-    80: ("🌦️", "Ruixats febles"),
-    81: ("🌧️", "Ruixats"),
-    82: ("⛈️", "Ruixats forts"),
-    85: ("🌨️", "Ruixats de neu"),
-    86: ("❄️", "Ruixats de neu forts"),
-    95: ("⛈️", "Tempesta"),
-    96: ("⛈️", "Tempesta amb calamarsa"),
-    99: ("⛈️", "Tempesta forta amb calamarsa"),
+WMO = {  # icono de cada código WMO de Open-Meteo; el texto, en ui/i18n (tiempo.codigo.<n>)
+    0: "☀️",
+    1: "🌤️",
+    2: "⛅",
+    3: "☁️",
+    45: "🌫️",
+    48: "🌫️",
+    51: "🌦️",
+    53: "🌦️",
+    55: "🌧️",
+    56: "🌧️",
+    57: "🌧️",
+    61: "🌦️",
+    63: "🌧️",
+    65: "🌧️",
+    66: "🌧️",
+    67: "🌧️",
+    71: "🌨️",
+    73: "🌨️",
+    75: "❄️",
+    77: "🌨️",
+    80: "🌦️",
+    81: "🌧️",
+    82: "⛈️",
+    85: "🌨️",
+    86: "❄️",
+    95: "⛈️",
+    96: "⛈️",
+    99: "⛈️",
 }
 # De noche, cada icono con sol pasa a su versión sin sol: luna si está despejado, nube o lluvia si no
 NOCHE = {0: "🌙", 1: "🌙", 2: "☁️", 51: "🌧️", 53: "🌧️", 61: "🌧️", 80: "🌧️"}
 
 
 def texto(codigo: int | None) -> str:
-    """Descripción en catalán de un código WMO (la usan la bandeja y la píldora)."""
-    return WMO.get(int(codigo or 0), ("", "—"))[1]
+    """Descripción de un código WMO en el idioma elegido (la usan la bandeja y la píldora)."""
+    clave = f"tiempo.codigo.{int(codigo or 0)}"
+    return i18n.t(clave) if i18n.existe(clave) else "—"
 
 
 def icono(codigo: int | None, es_dia: bool = True) -> str:
-    """Icono (emoji) de un código WMO; de noche, sin sol."""
-    return _wmo(codigo, es_dia)[0]
-
-
-def _wmo(code: int | None, es_dia: bool = True) -> tuple[str, str]:
-    """Icono y texto en catalán de un código de tiempo WMO (de noche, luna en vez de sol)."""
-    codigo = int(code or 0)
-    icono, texto = WMO.get(codigo, ("🌡️", "—"))
-    if not es_dia and codigo in NOCHE:
-        icono = NOCHE[codigo]
-    return icono, texto
+    """Icono (emoji) de un código WMO; de noche, sin sol (luna si está despejado)."""
+    c = int(codigo or 0)
+    return NOCHE[c] if not es_dia and c in NOCHE else WMO.get(c, "🌡️")
 
 
 def obtener_tiempo(cfg: dict) -> dict:

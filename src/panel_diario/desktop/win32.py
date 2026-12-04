@@ -1,5 +1,5 @@
 """Llamadas a la API de Windows con ctypes: monitores, anclar la píldora al
-escritorio, quitar ventanas de la barra de tareas, esquinas redondeadas y mensajes de error.
+escritorio, quitar ventanas de la barra de tareas, esquinas redondeadas, mensajes de error e idioma.
 
 Trampa conocida: usar siempre _user32() (copia propia de user32). Declarar tipos en
 ctypes.windll.user32 rompe pywebview, que comparte ese objeto.
@@ -22,6 +22,26 @@ def avisar_error(texto: str) -> None:
     if os.name == "nt":
         MB_ICONERROR = 0x10
         _user32().MessageBoxW(None, texto, "Panel Diario", MB_ICONERROR)
+
+
+# Idioma principal de un LANGID de Windows (sus 10 bits bajos) -> código de los textos del panel
+_IDIOMAS_WINDOWS = {0x03: "ca", 0x0A: "es", 0x09: "en"}
+
+
+def idioma_windows() -> str:
+    """Idioma de la interfaz de Windows si el panel lo tiene ("ca", "es", "en"); si no, "".
+
+    kernel32 con copia propia, como _user32(): no se tocan los objetos que comparte pywebview.
+    """
+    if os.name != "nt":
+        return ""
+    try:
+        k = ctypes.WinDLL("kernel32")
+        k.GetUserDefaultUILanguage.restype = ctypes.c_ushort
+        langid = int(k.GetUserDefaultUILanguage())
+    except (OSError, AttributeError):
+        return ""
+    return _IDIOMAS_WINDOWS.get(langid & 0x3FF, "")
 
 
 def tamano_pantalla() -> tuple[int, int]:

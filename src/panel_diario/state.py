@@ -177,7 +177,7 @@ def actualizar(
         for nombre, futuro in futuros.items():
             if not futuro.done():
                 futuro.cancel()  # si aún no había empezado; si está en marcha, su resultado se ignora
-                errores[nombre] = "No ha acabat a temps"
+                errores[nombre] = "error.plazo"  # clave de texto: el pie lo muestra en el idioma elegido
                 log.warning("Sección %s: no acaba dentro del plazo de la ronda", nombre)
                 continue
             ex = futuro.exception()

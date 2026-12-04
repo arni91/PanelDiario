@@ -39,18 +39,19 @@ GROUPS: dict[str, Group] = {
     "cultura": Group("Cultura i revistes", "temes"),
 }
 
-# Secciones del panel, en el orden en que salen las pestañas
-SECTIONS: dict[str, str] = {
-    "portades": "Portades",
-    "politica": "Política",
-    "economia": "Economia",
-    "internacional": "Internacional",
-    "cultura": "Cultura",
-    "tecnologia": "Tecnologia",
-    "ia": "IA",
-    "ciencia": "Ciència",
-    "esports": "Esports",
-}
+# Secciones del panel, en el orden en que salen las pestañas (sus ids: el nombre, en ui/i18n, pestanas.<id>;
+# config.json solo guarda el id, spec 002 RF-16)
+SECTIONS: tuple[str, ...] = (
+    "portades",
+    "politica",
+    "economia",
+    "internacional",
+    "cultura",
+    "tecnologia",
+    "ia",
+    "ciencia",
+    "esports",
+)
 
 
 # Secciones que miran un mes atrás, con los botones «Aquesta setmana / Aquest mes»: en IA, los

@@ -12,6 +12,7 @@ import logging
 import re
 from concurrent.futures import ThreadPoolExecutor
 
+from panel_diario import i18n
 from panel_diario.catalog import sports
 from panel_diario.sources import comun
 from panel_diario.sources import sports as espn
@@ -29,7 +30,7 @@ LEAGUE_PATH = re.compile(r"^[a-z-]+/[a-z0-9._-]+$")
 
 
 def options() -> dict:
-    team_sports = [{"id": k, "nombre": v, "tipus": "equips"} for k, v in sports.SPORTS.items()]
+    team_sports = [{"id": k, "nombre": i18n.t(f"esports.deporte.{k}"), "tipus": "equips"} for k in sports.SPORTS]
     motor = [{"id": k, "nombre": v, "tipus": "motor"} for k, v in sports.MOTOR.items()]
     # Las competiciones solo sirven para mostrar de dónde es cada equipo elegido
     leagues = [{"path": lg.path, "nom": lg.name} for lg in sports.LEAGUES]
