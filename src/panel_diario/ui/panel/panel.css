@@ -127,9 +127,10 @@ main::-webkit-scrollbar-thumb { background: var(--line); border-radius: 8px; }
 
 .up { color: var(--up); } .down { color: var(--down); }
 
-/* Caídas del ETF (drawdown). Los colores por nivel están en COLORES_NIVEL (JS) */
+/* Seguimiento de caídas: un bloque por valor. Los colores por nivel están en COLORES_NIVEL (JS) */
+.dd-valor + .dd-valor { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
 .dd-cab { display: flex; align-items: baseline; gap: 8px; margin-bottom: 6px; }
-.dd-cab h3 { margin: 0; flex: 1; }
+.dd-cab h4 { margin: 0; flex: 1; font-size: 13px; font-weight: 600; }
 .dd-cab .pr { font-size: 12px; color: var(--muted); white-space: nowrap; }
 .dd-top { display: flex; align-items: center; gap: 10px; }
 .dd-caida { font-size: 30px; font-weight: 700; letter-spacing: -1px; line-height: 1; }
@@ -208,13 +209,23 @@ main::-webkit-scrollbar-thumb { background: var(--line); border-radius: 8px; }
 .nota { font-size: 11px; color: var(--muted); }
 
 /* Borsa: una fila por índice o valor (nombre, precio, variación del día) */
-.mercat { display: grid; grid-template-columns: 1fr auto auto; gap: 3px 10px; font-size: 12px; align-items: baseline; }
-.mercat .nom { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.mercat .nom small { color: var(--muted); margin-left: 4px; }
-.mercat .preu { color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
-.mercat .canvi { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
-.mercat .canvi.puja { color: var(--up); }
-.mercat .canvi.baixa { color: var(--down); }
+/* Listas de mercado (spec 003): nombre, minigráfico, precio y variación; con TradingView, clicable */
+.valores { display: flex; flex-direction: column; gap: 2px; font-size: 12px; }
+.valor { display: grid; grid-template-columns: minmax(0, 1fr) 64px 96px 58px; gap: 8px; align-items: center;
+         padding: 2px 4px; margin: 0 -4px; border-radius: 6px; }
+.valor.enlace { cursor: pointer; }
+.valor.enlace:hover { background: var(--panel-2); }
+.valor .nom { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.valor .nom small { color: var(--muted); margin-left: 4px; }
+.valor .preu { color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.valor .preu small { font-size: 10px; }
+.valor .canvi { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.valor .canvi.puja { color: var(--up); }
+.valor .canvi.baixa { color: var(--down); }
+.mini { display: block; width: 64px; height: 18px; }
+.mini polyline { fill: none; stroke-width: 1.4; stroke-linejoin: round; stroke-linecap: round; }
+.mini.puja polyline { stroke: var(--up); }
+.mini.baixa polyline { stroke: var(--down); }
 .mercat-sub { font-size: 11px; color: var(--muted); margin: 10px 0 4px; border-top: 1px solid var(--line); padding-top: 6px; }
 .nota a { color: var(--accent); cursor: pointer; text-decoration: underline; }
 

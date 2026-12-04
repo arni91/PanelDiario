@@ -1,8 +1,10 @@
-"""Borsa: cotización y variación del día de los índices elegidos y listas de valores del día.
+"""Listas de mercado (spec 003): Índices, Acciones, ETF y Cripto, con precio, variación del día y
+minigráfico de la última semana, y las listas del día de Yahoo.
 
-Datos de Yahoo Finance (no oficial). Un índice que falla se omite con un aviso en el log; si
-fallan todos, se lanza la excepción y state.py conserva el último dato bueno. Datos neutros
-(spec 002): la hora en ISO local y las listas del día por su id; los textos, en la interfaz.
+Datos de Yahoo Finance (no oficial), pedidos en bloque. Un valor que falla se omite con un aviso en
+el log; si fallan todos los de una lista, se lanza la excepción y state.py conserva el último dato
+bueno. Datos neutros (spec 002): la hora en ISO local y las listas del día por su id; los textos, en
+la interfaz.
 """
 
 from __future__ import annotations
@@ -17,9 +19,7 @@ from panel_diario.sources import comun
 
 log = logging.getLogger("panel")
 
-CHART_URL = "https://query1.finance.yahoo.com/v8/finance/chart/{symbol}"
 SCREENER_URL = "https://query1.finance.yahoo.com/v1/finance/screener/predefined/saved"
-MOVERS_COUNT = 5
 
 
 def _yahoo(url: str, params: dict) -> dict:
@@ -29,55 +29,6 @@ def _yahoo(url: str, params: dict) -> dict:
 def change_pct(price: float, previous: float) -> float:
     """Variación en % respecto al cierre anterior."""
     return (price - previous) / previous * 100 if previous else 0.0
-
-
-def quote(symbol: str) -> dict:
-    """Precio actual y variación del día respecto al cierre de la sesión anterior."""
-    # Con range=1d, chartPreviousClose es el cierre de la sesión anterior (con 5d sería el de hace 5 días)
-    meta = _yahoo(CHART_URL.format(symbol=symbol), {"range": "1d", "interval": "1d"})["chart"]["result"][0]["meta"]
-    price, previous = float(meta["regularMarketPrice"]), float(meta["chartPreviousClose"])
-    index = markets.find_index(symbol)
-    return {
-        "simbol": symbol,
-        "nom": index.name if index else meta.get("shortName", symbol),
-        "preu": price,
-        "canvi_pct": round(change_pct(price, previous), 2),
-        "moneda": meta.get("currency", ""),
-        "hora": datetime.fromtimestamp(meta["regularMarketTime"], comun.TZ).strftime("%Y-%m-%dT%H:%M"),
-    }
-
-
-def movers(screen: str, count: int = MOVERS_COUNT) -> list[dict]:
-    """Los valores de una lista del día (los que más suben, bajan...)."""
-    data = _yahoo(SCREENER_URL, {"scrIds": screen, "count": count})
-    return [
-        {
-            "simbol": q["symbol"],
-            "nom": (q.get("shortName") or q["symbol"]).strip(),
-            "preu": q.get("regularMarketPrice"),
-            "canvi_pct": round(float(q.get("regularMarketChangePercent", 0.0)), 2),
-        }
-        for q in data["finance"]["result"][0]["quotes"][:count]
-    ]
-
-
-def obtener_borsa(cfg: dict) -> dict:
-    """Sección de borsa del panel. Sin "borsa" en config.json, {"sin_configurar": True}."""
-    b = cfg.get("borsa") or {}
-    symbols, screens = b.get("indexs", []), b.get("moviments", [])
-    if not symbols and not screens:
-        return {"sin_configurar": True}
-    indexs, errors = [], []
-    for symbol in symbols:
-        try:
-            indexs.append(quote(symbol))
-        except Exception as ex:  # noqa: BLE001  (un índice caído no tapa los demás)
-            log.warning("Borsa: %s sin datos (%s)", symbol, type(ex).__name__)
-            errors.append(ex)
-    if symbols and not indexs:
-        raise RuntimeError("Yahoo Finance no respon") from errors[-1]
-    moviments = [{"id": s, "valors": movers(s)} for s in screens if s in markets.MOVERS]
-    return {"indexs": indexs, "moviments": moviments}
 
 
 # --- 6.1: listas de mercado (spec 003) ---------------------------------------------------------
@@ -213,3 +164,74 @@ def _preferir_eur(cripto: list[dict]) -> list[dict]:
             vistos.add(q["symbol"])
             salida.append(q)
     return salida
+
+
+def simbolos_de_la_ronda(cfg: dict) -> set[str]:
+    """Los símbolos elegidos a mano en las listas que se ven: los que se piden juntos en una ronda."""
+    ocultas = set((cfg.get("secciones") or {}).get("ocultas") or [])
+    return {
+        v["simbolo"]
+        for lista in TIPOS
+        if lista not in ocultas
+        for v in (cfg.get(lista) or {}).get("valores") or []
+        if isinstance(v, dict) and v.get("simbolo")
+    }
+
+
+def _valor(conf: dict, cot: dict) -> dict:
+    """Un valor elegido, con su cotización: nombre propio > del catálogo > de Yahoo (spec 003, RF-18)."""
+    simbolo = conf["simbolo"]
+    catalogo = markets.del_catalogo(simbolo)
+    propio = str(conf.get("nombre") or "").strip()
+    datos = {k: v for k, v in cot.items() if k != "nombre_fuente"}
+    return {
+        **datos,
+        "simbolo": simbolo,
+        "nombre": propio or (catalogo.nombre if catalogo else "") or cot.get("nombre_fuente") or simbolo,
+        "propio": bool(propio),  # si no, la interfaz traduce los genéricos («Or»: mercados.valor.GC=F)
+        "tradingview": str(conf.get("tradingview") or "").strip()
+        or (catalogo.tradingview if catalogo else markets.tradingview_de(simbolo)),
+    }
+
+
+def obtener_lista(cfg: dict, lista: str) -> dict:
+    """Datos de una lista de mercado: sus valores en su orden y sus listas del día (spec 003).
+
+    Sin valores ni listas del día, {"sin_configurar": True}. Un valor o una lista del día que no
+    responde se omite (RF-5, RF-10); si no queda nada que mostrar, lanza.
+    """
+    conf = cfg.get(lista) or {}
+    elegidos = [v for v in conf.get("valores") or [] if isinstance(v, dict) and str(v.get("simbolo") or "").strip()]
+    ids = [i for i in conf.get("del_dia") or [] if i in markets.DEL_DIA.get(lista, ())]
+    if not elegidos and not ids:
+        return {"sin_configurar": True}
+    valores, error = [], None
+    if elegidos:
+        try:
+            cot = cotizaciones_de_la_ronda(simbolos_de_la_ronda(cfg) | {v["simbolo"] for v in elegidos})
+        except Exception as ex:  # noqa: BLE001  (las listas del día aún pueden responder)
+            cot, error = {}, ex
+        for v in elegidos:
+            if v["simbolo"] in cot:
+                valores.append(_valor(v, cot[v["simbolo"]]))
+            else:
+                log.warning("Mercados: %s sin datos", v["simbolo"])
+    listas_dia = []
+    for i in ids:
+        try:
+            filas = del_dia(i)
+            cot_dia = cotizaciones([f["simbolo"] for f in filas])
+        except Exception as ex:  # noqa: BLE001
+            log.warning("Mercados: lista del día %s sin datos (%s)", i, type(ex).__name__)
+            error = error or ex
+            continue
+        filas_con_precio = [
+            {**{k: v for k, v in cot_dia[f["simbolo"]].items() if k != "nombre_fuente"}, "simbolo": f["simbolo"],
+             "nombre": f["nombre_fuente"], "propio": True, "tradingview": ""}
+            for f in filas if f["simbolo"] in cot_dia
+        ]  # fmt: skip
+        if filas_con_precio:
+            listas_dia.append({"id": i, "valores": filas_con_precio})
+    if not valores and not listas_dia:
+        raise RuntimeError(f"Yahoo Finance no responde ({lista})") from error
+    return {"valores": valores, "del_dia": listas_dia}

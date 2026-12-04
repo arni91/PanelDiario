@@ -37,16 +37,14 @@ def test_tipo_desconocido_usa_el_evento_y_sin_detalle_el_ingles() -> None:
 
 
 def test_numeros_y_monedas_en_ingles() -> None:
-    borsa = {"indexs": [{"simbol": "^IBEX", "nom": "IBEX 35", "preu": 12000.0, "canvi_pct": -0.5, "moneda": "EUR",
-                         "hora": "2026-12-04T17:35"},
-                        {"simbol": "GC=F", "nom": "Or", "preu": 2000.0, "canvi_pct": 1, "moneda": "USD",
-                         "hora": "2026-12-04T17:35"}],
-             "moviments": [{"id": "day_gainers", "valors": []}]}  # fmt: skip
-    t = texto(pintar("borsa", borsa, idioma="en")["html"])
-    assert "Markets · 04/12 17:35" in t and "IBEX 35 12,000.00 -0.50 %" in t and "Gold 2,000.00" in t
-    assert "Top gainers" in t
-    t = texto(pintar("borsa", borsa, idioma="es")["html"])
-    assert "IBEX 35 12.000,00 -0,50 %" in t and "Oro" in t and "Las que más suben" in t
+    lista = {"valores": [{"simbolo": "^IBEX", "nombre": "IBEX 35", "propio": False, "tradingview": "",
+                          "precio": 12000.0, "cambio_pct": -0.5, "moneda": "EUR", "hora": "2026-12-04T17:35",
+                          "serie": []}],
+             "del_dia": [{"id": "day_gainers", "valores": []}]}  # fmt: skip
+    t = texto(pintar("acciones", lista, idioma="en")["html"])
+    assert "Stocks · 04/12 17:35" in t and "IBEX 35 12,000.00 EUR -0.50 %" in t and "Top gainers (US)" in t
+    t = texto(pintar("acciones", lista, idioma="es")["html"])
+    assert "IBEX 35 12.000,00 EUR -0,50 %" in t and "Las que más suben (EE. UU.)" in t
 
 
 def test_euros_y_horas_de_la_luz_en_ingles() -> None:

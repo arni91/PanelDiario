@@ -16,23 +16,23 @@ Cada casilla, con sus tests en verde, lint, tipos y privacidad antes del commit.
 - [x] `probar_fuentes` comprueba todo el catálogo.
 
 ## 3. Listas en el panel (`feat/market-lists`)
-- [ ] Secciones `indices`, `acciones`, `etf`, `cripto` con fábrica común; `borsa` fuera (RF-1, RF-7).
-- [ ] Pintor común, minigráfico SVG propio y clic a TradingView (RF-2 a RF-4).
-- [ ] demo.json y textos en ca, es y en.
+- [x] Secciones `indices`, `acciones`, `etf`, `cripto` con fábrica común; `borsa` fuera (RF-1, RF-7).
+- [x] Pintor común, minigráfico SVG propio y clic a TradingView (RF-2 a RF-4).
+- [x] demo.json y textos en ca, es y en.
 
-## 4. Seguimiento de caídas de varios valores (`feat/multi-drawdown`)
-- [ ] Caché por símbolo; histórico con cierres diarios; caché de 6.0 descartada (RF-21).
-- [ ] Un bloque por seguido en el panel (RF-19, RF-20, RF-22).
+## 4. Seguimiento de caídas de varios valores (en `feat/market-lists`)
+- [x] Caché por símbolo; histórico con cierres diarios; caché de 6.0 descartada (RF-21).
+- [x] Un bloque por seguido en el panel (RF-19, RF-20, RF-22).
 
-## 5. Ajustes (`feat/markets-settings`)
-- [ ] `widget:valores`: catálogo, búsqueda, orden, quitar, nombre propio y TradingView (RF-14 a RF-18).
-- [ ] Listas del día como opciones (RF-8, RF-9).
-- [ ] `widget:seguidos` con niveles por valor; limpieza al guardar (RF-19, casos límite).
-- [ ] Paso Mercados del modo guiado.
+## 5. Ajustes (en `feat/market-lists`)
+- [x] `widget:valores`: catálogo, búsqueda, orden, quitar, nombre propio y TradingView (RF-14 a RF-18).
+- [x] Listas del día como opciones (RF-8, RF-9).
+- [x] `widget:seguidos` con niveles por valor; limpieza al guardar (RF-19, casos límite).
+- [x] Paso Mercados del modo guiado.
 
-## 6. Migración y plantilla (`feat/config-v3`)
-- [ ] Migración 2 → 3 (RF-23, RF-24) con tests de 6.0 → 6.1 y 5.x → 6.1.
-- [ ] `config.example.json` en versión 3 con los valores de RF-25.
+## 6. Migración y plantilla (en `feat/market-lists`: las fases 3 a 6 dependen unas de otras y no pasan los tests por separado)
+- [x] Migración 2 → 3 (RF-23, RF-24) con tests de 6.0 → 6.1 y 5.x → 6.1.
+- [x] `config.example.json` en versión 3 con los valores de RF-25.
 
 ## 7. Pendientes de 6.0 (`fix/6.0-leftovers`)
 - [ ] Noticias: reintento con la identificación propia ante un 403 (RF-26).

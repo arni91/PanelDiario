@@ -1,5 +1,5 @@
 {
-  "config_version": 2,
+  "config_version": 3,
   "ubicacion": {
     "nombre": "Girona",
     "lat": 41.9794,
@@ -22,39 +22,38 @@
     ],
     "zonas_excluir": []
   },
-  "borsa": {
-    "indexs": [
-      "^IBEX",
-      "^STOXX50E",
-      "^GSPC",
-      "^IXIC"
-    ],
-    "moviments": [
+  "indices": {
+    "valores": [
+      {
+        "simbolo": "^IBEX"
+      },
+      {
+        "simbolo": "^STOXX50E"
+      },
+      {
+        "simbolo": "^GSPC"
+      },
+      {
+        "simbolo": "^IXIC"
+      }
+    ]
+  },
+  "acciones": {
+    "valores": [],
+    "del_dia": [
       "day_gainers",
       "day_losers"
     ]
   },
+  "etf": {
+    "valores": [],
+    "del_dia": []
+  },
+  "cripto": {
+    "valores": []
+  },
   "drawdown": {
-    "nombre": "",
-    "ticker": "",
-    "niveles": [
-      {
-        "caida": -10,
-        "extra_pct": 50
-      },
-      {
-        "caida": -20,
-        "extra_pct": 100
-      },
-      {
-        "caida": -30,
-        "extra_pct": 200
-      },
-      {
-        "caida": -40,
-        "toda_la_reserva": true
-      }
-    ],
+    "seguidos": [],
     "actualizar_minutos": 30,
     "recalcular_dias": 7
   },

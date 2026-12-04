@@ -6,13 +6,16 @@ Ninguna otra parte del código enumera secciones (spec 002, RF-1): recorren SECC
 from __future__ import annotations
 
 from panel_diario.sections import (
+    acciones,
     agenda,
     aire,
     avisos,
-    borsa,
     carburants,
+    cripto,
     drawdown,
     esports,
+    etf,
+    indices,
     llum,
     noticias,
     plans,
@@ -20,10 +23,12 @@ from panel_diario.sections import (
 )
 from panel_diario.sections.base import Seccion
 
-_MODULOS = (agenda, aire, avisos, borsa, carburants, drawdown, esports, llum, noticias, plans, tiempo)
+_MODULOS = (
+    acciones, agenda, aire, avisos, carburants, cripto, drawdown, esports, etf, indices, llum, noticias, plans, tiempo,
+)  # fmt: skip
 _DEFINIDAS = {m.SECCION.id: m.SECCION for m in _MODULOS}
 
-# Orden por defecto = el del panel en 5.x
+# Orden por defecto = el del panel en 5.x, con las listas de mercado de 6.1 en el sitio de «Borsa»
 _ORDEN = [
     "avisos",
     "tiempo",
@@ -32,7 +37,10 @@ _ORDEN = [
     "plans",
     "llum",
     "carburants",
-    "borsa",
+    "indices",
+    "acciones",
+    "etf",
+    "cripto",
     "drawdown",
     "esports",
     "noticias",

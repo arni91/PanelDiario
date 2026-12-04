@@ -83,6 +83,23 @@ h4.bloc { margin: 18px 0 0; padding-bottom: 4px; font-size: 14px; color: var(--a
 .niveles { display: grid; grid-template-columns: auto auto auto auto; gap: 6px 10px; align-items: center; justify-content: start; }
 .niveles input[type=number] { width: 90px; }
 
+/* Listas de mercado y valores seguidos (spec 003) */
+.valores-lista { display: flex; flex-direction: column; gap: 4px; }
+.valor-fila { display: flex; gap: 6px; align-items: center; padding: 5px 8px; border-radius: 8px;
+              border: 1px solid var(--line); background: var(--panel); }
+.valor-fila .nom { flex: 1; min-width: 0; }
+.valor-fila small { color: var(--muted); }
+.valor-fila .aviso { display: block; color: var(--down); }
+.valor-fila.caido { border-color: var(--down); }
+.btn.on { border-color: var(--accent); color: var(--accent); }
+.valor-edicion { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 4px 8px 8px; }
+.valor-edicion label { font-size: 12px; color: var(--muted); }
+details.catalogo { margin-top: 8px; }
+details.catalogo summary { cursor: pointer; font-size: 13px; color: var(--accent); }
+.seguido-niveles { margin: 4px 0 10px 28px; }
+#contenido [data-campo="drawdown.seguidos"] .opcion { margin-top: 6px; }
+#contenido [data-campo="drawdown.seguidos"] .opcion small { margin-left: auto; }
+
 /* Orden de las secciones: arrastrar y soltar */
 .orden { display: flex; flex-direction: column; gap: 4px; }
 .orden .opcion { cursor: grab; }

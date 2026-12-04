@@ -10,7 +10,7 @@ Cómo se implementa la spec 003. La spec manda: si algo de aquí la contradice, 
 
 ## Formato de config.json (versión de formato 3)
 ```json
-"indices":  {"valores": [{"simbolo": "^IBEX", "tradingview": "BME:IBC"}], "del_dia": []},
+"indices":  {"valores": [{"simbolo": "^IBEX", "tradingview": "BME:IBC"}]},
 "acciones": {"valores": [], "del_dia": ["day_gainers", "day_losers"]},
 "etf":      {"valores": [{"simbolo": "VWCE.DE", "tradingview": "XETR:VWCE", "nombre": "El meu ETF"}], "del_dia": []},
 "cripto":   {"valores": [{"simbolo": "BTC-EUR", "tradingview": "BTCEUR"}]},
@@ -18,7 +18,7 @@ Cómo se implementa la spec 003. La spec manda: si algo de aquí la contradice, 
              "actualizar_minutos": 30, "recalcular_dias": 7}
 ```
 - Un valor: `simbolo` (Yahoo), `tradingview` (puede faltar: RF-4) y `nombre` solo si el usuario lo ha puesto (RF-18). El nombre que se ve: el propio, si no el del catálogo, si no el de Yahoo.
-- `del_dia`: ids de listas del día. Acciones: `day_gainers`, `day_losers`, `most_actives` (EE. UU.) y `day_gainers_es`, `day_losers_es`, `most_actives_es`; ETF: `most_actives_etfs`. Índices no tiene; Cripto no tiene la clave.
+- `del_dia`: ids de listas del día. Acciones: `day_gainers`, `day_losers`, `most_actives` (EE. UU.) y `day_gainers_es`, `day_losers_es`, `most_actives_es`; ETF: `most_actives_etfs`. Índices y Cripto no tienen la clave (no hay listas del día que ofrecer).
 - `drawdown.seguidos`: en el orden en que se marcaron (RF-20); un seguido cuyo símbolo no está en ninguna lista se quita al guardar, con aviso (casos límite).
 - Desaparecen `borsa` y `drawdown.ticker`, `drawdown.nombre` y `drawdown.niveles`.
 

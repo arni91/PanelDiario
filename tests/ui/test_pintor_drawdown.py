@@ -1,4 +1,5 @@
-"""Pintor de caídas (ui/panel/sections/drawdown.js): fechas ISO a dd/mm/aaaa y la acción del nivel."""
+"""Pintor del seguimiento de caídas (ui/panel/sections/drawdown.js): un bloque por valor seguido,
+fechas ISO a dd/mm/aaaa y la acción del nivel."""
 
 from tests.ui.pintores import pintar, requiere_node, texto
 
@@ -17,16 +18,26 @@ DD = {"nombre": "ETF d'exemple", "ticker": "EXEMPLE.DE", "moneda": "EUR", "preci
 
 
 def test_fechas_y_accion_del_nivel() -> None:
-    t = texto(pintar("drawdown", DD)["html"])
+    t = texto(pintar("drawdown", {"valores": [DD]})["html"])
     assert "108,40 EUR · 03/12 17:35" in t and "Màxim: 142,60 EUR (14/02/2026)" in t
     assert "des del 24/07/2019" in t and "aporta un 100 % més" in t
 
 
 def test_desactualizado_y_sin_datos() -> None:
-    t = texto(pintar("drawdown", DD | {"desactualizado": True, "nivel": 0, "niveles": _niveles(0)})["html"])
+    viejo = DD | {"desactualizado": True, "nivel": 0, "niveles": _niveles(0)}
+    t = texto(pintar("drawdown", {"valores": [viejo]})["html"])
     assert "(última: 03/12 17:35)" in t and "Tot normal" in t
     assert "Yahoo Finance no respon" in texto(pintar("drawdown", None, error=True)["html"])
 
 
-def test_sin_ticker_se_oculta() -> None:
+def test_un_bloque_por_valor_en_su_orden() -> None:
+    btc = DD | {"nombre": "Bitcoin", "ticker": "BTC-EUR", "precio": 80000.0, "caida": -5.0, "nivel": 0,
+                "niveles": _niveles(0)}  # fmt: skip
+    html = pintar("drawdown", {"valores": [DD, btc]})["html"]
+    assert html.count('class="dd-valor"') == 2
+    t = texto(html)
+    assert t.startswith("📉 Seguiment de caigudes") and t.index("ETF d'exemple") < t.index("Bitcoin")
+
+
+def test_sin_seguidos_se_oculta() -> None:
     assert pintar("drawdown", {"sin_configurar": True})["display"] == "none"

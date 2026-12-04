@@ -58,8 +58,57 @@ def _v1_a_v2(cfg: dict) -> dict:
     return cfg
 
 
+# --- 2 -> 3 (6.1, spec 003 RF-23) ------------------------------------------------------------
+# «Borsa» se reparte en las listas de mercado y el seguimiento de caídas pasa a varios valores.
+
+LISTAS_61 = ("indices", "acciones", "etf", "cripto")
+
+
+def _es_cripto_60(simbolo: str) -> bool:
+    """En el catálogo de 6.0, la única cripto de los índices era BTC-USD; a mano, cualquier par así."""
+    return simbolo.endswith(("-USD", "-EUR"))
+
+
+def _v2_a_v3(cfg: dict) -> dict:
+    """6.0 -> 6.1: los índices de «Borsa» a Índices (y las cripto, con el mismo símbolo, a Cripto),
+    sus listas del día a Acciones, el ETF de las caídas a ETF (primero y seguido, con sus niveles)
+    y, en el orden y la visibilidad, las cuatro listas en el sitio de «Borsa»."""
+    borsa = cfg.pop("borsa", None) or {}
+    simbolos = [s for s in borsa.get("indexs") or [] if isinstance(s, str) and s.strip()]
+    nuevas: dict[str, dict] = {
+        "indices": {"valores": [{"simbolo": s} for s in simbolos if not _es_cripto_60(s)]},
+        "acciones": {"valores": [], "del_dia": [m for m in borsa.get("moviments") or [] if isinstance(m, str)]},
+        "etf": {"valores": [], "del_dia": []},
+        "cripto": {"valores": [{"simbolo": s} for s in simbolos if _es_cripto_60(s)]},
+    }
+    dd = cfg.get("drawdown")
+    if isinstance(dd, dict):
+        ticker = str(dd.pop("ticker", "") or "").strip()
+        nombre = str(dd.pop("nombre", "") or "").strip()
+        niveles = dd.pop("niveles", None)
+        dd.setdefault("seguidos", [])
+        if ticker:
+            nuevas["etf"]["valores"].insert(0, {"simbolo": ticker, **({"nombre": nombre} if nombre else {})})
+            dd["seguidos"].insert(0, {"simbolo": ticker, **({"niveles": niveles} if niveles else {})})
+    for lista in LISTAS_61:
+        cfg.setdefault(lista, nuevas[lista])
+    secciones = cfg.get("secciones")
+    if isinstance(secciones, dict):
+        orden = list(secciones.get("orden") or [])
+        if "borsa" in orden:
+            i = orden.index("borsa")
+            orden[i : i + 1] = [x for x in LISTAS_61 if x not in orden]
+            secciones["orden"] = orden
+        ocultas = list(secciones.get("ocultas") or [])
+        if "borsa" in ocultas:
+            ocultas.remove("borsa")
+            ocultas += [x for x in LISTAS_61 if x not in ocultas]
+            secciones["ocultas"] = ocultas
+    return cfg
+
+
 # Versión N -> función que pasa de N a N+1
-MIGRACIONES: dict[int, Migracion] = {1: _v1_a_v2}
+MIGRACIONES: dict[int, Migracion] = {1: _v1_a_v2, 2: _v2_a_v3}
 
 VERSION_FORMATO = 1 + len(MIGRACIONES)  # versión que escribe y entiende esta aplicación
 
