@@ -1,6 +1,6 @@
-"""Pasos de noticias del asistente: medios (del catálogo o propios) y secciones del panel.
+"""Noticias en Ajustes: medios (del catálogo o propios) y pestañas del panel.
 
-El paso «Mitjans» elige medios; el paso «Seccions» elige las pestañas (Portades, Política...).
+Se eligen los medios y las pestañas (Portades, Política...).
 Cada pestaña junta el feed de esa sección de cada medio elegido (catalog/outlets.py). Además:
 temas propios (búsquedas de Google Noticias). Las noticias salen en su idioma, sin traducir.
 """
@@ -9,8 +9,8 @@ from __future__ import annotations
 
 from urllib.parse import quote
 
-from panel_diario import i18n
 from panel_diario.catalog import outlets
+from panel_diario.settings.checks import Invalido
 
 # Las búsquedas de Google Noticias se hacen en catalán, en la edición de España
 GOOGLE_NEWS_LANG, GOOGLE_NEWS_COUNTRY = "ca", "ES"
@@ -34,12 +34,13 @@ def google_news_source(query: str, topic: str = "") -> dict:
 
 
 def outlet_groups() -> list[dict]:
-    """Medios del catálogo por grupo (con el bloque de cada grupo), su idioma y las secciones que publican."""
+    """Medios del catálogo por grupo (con el bloque de cada grupo), su idioma y las secciones que publican.
+
+    Los nombres de grupos y bloques, en ui/i18n: medios.grupo.<id> y medios.bloque.<id>."""
     return [
         {
             "id": group,
-            "nombre": g.name,
-            "bloc": outlets.BLOCKS[g.block],
+            "bloc": g.block,
             "medios": [
                 {"nombre": o.name, "idioma": o.language, "seccions": list(o.feeds)}
                 for o in outlets.CATALOG
@@ -50,12 +51,8 @@ def outlet_groups() -> list[dict]:
     ]
 
 
-def sections() -> list[dict]:
-    return [{"id": k, "nombre": i18n.t(f"pestanas.{k}")} for k in outlets.SECTIONS]
-
-
 def current_choices(cfg: dict) -> dict:
-    """Lo que ya hay en config.json, para marcarlo en el asistente."""
+    """Lo que ya hay en config.json, para marcarlo en Ajustes."""
     catalog_urls = {url: o.name for o in outlets.CATALOG for url in o.feeds.values()}
     chosen: list[str] = []
     own: list[dict] = []
@@ -88,7 +85,7 @@ def current_choices(cfg: dict) -> dict:
 def _own_source(m: dict) -> dict:
     name, url = (m.get("nombre") or "").strip(), (m.get("url") or "").strip()
     if not name or not url.startswith("https://"):
-        raise ValueError("Cada mitjà propi necessita un nom i una adreça RSS que comenci per https://")
+        raise Invalido("ajustes.error.medio_propio")
     return {"nombre": name, "url": url}
 
 
@@ -97,12 +94,12 @@ def build(outlets_answer: dict, sections_answer: dict) -> dict:
 
     `outlets_answer`: {"medios": [nombres del catálogo], "propios": [{"nombre", "url"}]}.
     `sections_answer`: {"seccions": [ids], "temes": [palabras]};
-    si se ha saltado, solo Portades. Los medios propios van a Portades.
+    sin pestañas elegidas, solo Portades. Los medios propios van a Portades.
     """
     names = list(outlets_answer.get("medios", []))
     unknown = [n for n in names if outlets.find(n) is None]
     if unknown:
-        raise ValueError(f"«{unknown[0]}» no és al catàleg.")
+        raise Invalido("ajustes.error.no_catalogo", valor=unknown[0])
     own = [_own_source(m) for m in outlets_answer.get("propios", [])]
     chosen_sections = sections_answer.get("seccions") or ["portades"]
 
@@ -121,13 +118,13 @@ def build(outlets_answer: dict, sections_answer: dict) -> dict:
 
     for i, text in enumerate(t.strip() for t in sections_answer.get("temes", [])):
         if not text:
-            raise ValueError("Escriu les paraules del tema (p. ex. «energia solar») o treu-lo.")
+            raise Invalido("ajustes.error.tema_vacio")
         tab = f"tema{i + 1}"
         pestanas.append({"id": tab, "nombre": text[:1].upper() + text[1:]})
         fuentes[tab] = [google_news_source(text, topic=text)]
 
     if not pestanas:
-        raise ValueError("Cap dels mitjans triats publica les seccions triades: afegeix-ne algun.")
+        raise Invalido("ajustes.error.sin_pestanas")
     return {
         "medios_triats": names,
         "pestanas": pestanas,

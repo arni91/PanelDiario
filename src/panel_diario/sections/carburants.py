@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from panel_diario.catalog import fuel
-from panel_diario.sections.base import Contexto, Seccion
+from panel_diario.sections.base import Campo, Contexto, Seccion
 from panel_diario.sources import carburants
 
 
@@ -26,6 +26,11 @@ def _resumen(r: Any) -> str:
     return ", ".join(f"{p['id']} {p['mitjana']} €" for p in r["preus"])
 
 
+def _provincias() -> list[dict]:
+    """Provincias con precios de carburantes: el nombre en catalán y, si lo tiene, el otro."""
+    return [{"valor": k, "texto": " / ".join(v[:2])} for k, v in fuel.PROVINCES.items()]
+
+
 SECCION = Seccion(
     "carburants",
     _obtener,
@@ -33,6 +38,10 @@ SECCION = Seccion(
     validar=_validar,
     pintor=True,
     grupo_ajustes="casa",
+    campos=(
+        Campo("carburants.activa", "bool"),
+        Campo("carburants.provincia", "opcion", opciones=_provincias),
+    ),
     prueba="Carburantes (Ministerio)",
     resumen=_resumen,
 )

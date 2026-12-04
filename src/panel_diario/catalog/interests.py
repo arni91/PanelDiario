@@ -19,7 +19,7 @@ class Interest:  # su nombre, en ui/i18n (plans.interes.<id>)
     keywords: tuple[str, ...]  # fragmentos de expresión regular, sin acentos y en minúsculas
 
 
-# En el orden del asistente
+# En el orden de Ajustes
 INTERESTS: dict[str, Interest] = {
     "lgtbi": Interest(
         (

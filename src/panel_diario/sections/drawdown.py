@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from panel_diario.sections.base import Contexto, Seccion
+from panel_diario.sections.base import Campo, Contexto, Seccion
 from panel_diario.sources import drawdown
 
 
@@ -41,6 +41,12 @@ SECCION = Seccion(
     intervalo=_intervalo,
     pintor=True,
     grupo_ajustes="mercados",
+    campos=(
+        Campo("drawdown.ticker", "widget:ticker", cubre=("drawdown.nombre",)),
+        Campo("drawdown.niveles", "widget:niveles"),
+        Campo("drawdown.actualizar_minutos", "entero", min=5, max=1440),
+        Campo("drawdown.recalcular_dias", "entero", min=1, max=90),
+    ),
     prueba="Caídas del ETF (Yahoo Finance)",
     resumen=_resumen,
 )

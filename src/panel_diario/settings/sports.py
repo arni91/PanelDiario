@@ -1,4 +1,4 @@
-"""Paso de deportes del asistente: un desplegable de deportes y, debajo, sus equipos o su campeonato.
+"""Deportes en Ajustes: un desplegable de deportes y, debajo, sus equipos o su campeonato.
 
 En un deporte de equipos salen todos los equipos de sus competiciones (catalog/sports.py) en una
 sola lista, sin elegir competición: se marca el equipo y ya está. Los de motor (F1, MotoGP) se
@@ -12,8 +12,8 @@ import logging
 import re
 from concurrent.futures import ThreadPoolExecutor
 
-from panel_diario import i18n
 from panel_diario.catalog import sports
+from panel_diario.settings.checks import Invalido
 from panel_diario.sources import comun
 from panel_diario.sources import sports as espn
 
@@ -30,8 +30,9 @@ LEAGUE_PATH = re.compile(r"^[a-z-]+/[a-z0-9._-]+$")
 
 
 def options() -> dict:
-    team_sports = [{"id": k, "nombre": i18n.t(f"esports.deporte.{k}"), "tipus": "equips"} for k in sports.SPORTS]
-    motor = [{"id": k, "nombre": v, "tipus": "motor"} for k, v in sports.MOTOR.items()]
+    # Sus nombres, en ui/i18n (esports.deporte.<id> y esports.motor.<id>)
+    team_sports = [{"id": k, "tipus": "equips"} for k in sports.SPORTS]
+    motor = [{"id": k, "tipus": "motor"} for k in sports.MOTOR]
     # Las competiciones solo sirven para mostrar de dónde es cada equipo elegido
     leagues = [{"path": lg.path, "nom": lg.name} for lg in sports.LEAGUES]
     return {"esports": team_sports + motor, "lligues": leagues}
@@ -43,7 +44,7 @@ def _league_teams(league: sports.League) -> list[dict] | None:
         data = comun.get(TEAMS_URL.format(path=league.path), headers={"User-Agent": comun.UA_NAVEGADOR}).json()
         found = [t["team"] for t in data["sports"][0]["leagues"][0]["teams"]]
     except Exception as ex:  # noqa: BLE001  (una competición caída no deja sin equipos las demás)
-        log.warning("Asistente: equips de %s sense resposta (%s)", league.name, type(ex).__name__)
+        log.warning("Ajustes: equipos de %s sin respuesta (%s)", league.name, type(ex).__name__)
         return None
     # En las ligas femeninas se añade "(femení)": si no, "Barcelona" saldría dos veces sin saber cuál es cuál
     suffix = WOMEN_SUFFIX if league.women else ""
@@ -105,7 +106,7 @@ def search_teams(text: str) -> list[dict]:
     """Equipos de cualquier deporte con ese nombre que tienen partidos publicados en ESPN."""
     text = text.strip()
     if len(text) < MIN_SEARCH:
-        raise ValueError(f"Escriu almenys {MIN_SEARCH} lletres del nom de l'equip.")
+        raise Invalido("ajustes.error.equipo_corto", n=MIN_SEARCH)
     params = {"query": text, "limit": MAX_FOUND, "type": "team"}
     data = comun.get(SEARCH_URL, headers={"User-Agent": comun.UA_NAVEGADOR}, params=params).json()
     results = [c for g in data.get("results", []) if g.get("type") == "team" for c in g.get("contents", [])]
@@ -126,18 +127,16 @@ def current_choices(cfg: dict) -> dict:
 
 
 def build(answer: dict) -> dict:
-    """La parte "esports" de config.json."""
+    """La parte "esports" de config.json, limpia (sin equipos ni motor, la sección no sale)."""
     chosen = []
     for t in answer.get("equips", []):
         if not LEAGUE_PATH.match(str(t.get("lliga", ""))):
-            raise ValueError("Un equip triat no té una competició vàlida.")
+            raise Invalido("ajustes.error.equipo_liga")
         if not str(t.get("id", "")).strip().isdigit() or not str(t.get("nom", "")).strip():
-            raise ValueError("Cada equip necessita el seu identificador i el seu nom.")
+            raise Invalido("ajustes.error.equipo_incompleto")
         team = {"lliga": t["lliga"], "id": str(t["id"]).strip(), "nom": t["nom"].strip()}
         if sports.find_league(t["lliga"]) is None and str(t.get("competicio", "")).strip():
             team["competicio"] = str(t["competicio"]).strip()  # equipo de «Un altre…»: su competición, para mostrarla
         chosen.append(team)
     f1, motogp = bool(answer.get("f1")), bool(answer.get("motogp"))
-    if not chosen and not f1 and not motogp:
-        raise ValueError("Tria almenys un equip o un campionat de motor (o salta aquest pas).")
     return {"esports": {"equips": chosen, "f1": f1, "motogp": motogp}}

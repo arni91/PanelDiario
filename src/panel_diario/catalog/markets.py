@@ -1,6 +1,6 @@
 """Catálogo público de borsa: índices, materias primas, divisas y listas de valores del día.
 
-Los símbolos son los de Yahoo Finance. El asistente ofrece estas listas; config.json guarda
+Los símbolos son los de Yahoo Finance. Ajustes ofrece estas listas; config.json guarda
 los elegidos en "borsa".
 """
 

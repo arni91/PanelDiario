@@ -36,7 +36,8 @@ function pintarPie() {
   }
   if (falta.length) {
     const detalle = t("pie.por_configurar_detalle", { secciones: nombres(falta) });
-    partes.push(`<span title="${esc(detalle)}">⚙ ${esc(t("pie.por_configurar", { n: falta.length }))}</span>`);
+    // Un clic lleva a Ajustes, al grupo de la primera sección pendiente (RF-30)
+    partes.push(`<span data-ajustes="${esc(falta[0])}" title="${esc(detalle)}">⚙ ${esc(t("pie.por_configurar", { n: falta.length }))}</span>`);
   }
   if (caidas.length) {
     const lista = caidas.map(c => `${c.fuente} (${c.categoria}): ${c.error}`).join("\n");
@@ -98,6 +99,8 @@ async function prepararSecciones() {
   const sinConfig = (D && D.sin_configurar) || {};
   const visibles = new Set(orden.map(x => x.id).filter(id => !(id in sinConfig)));
   main.querySelectorAll(":scope > section.card").forEach(el => el.classList.toggle("oculta", !visibles.has(el.id)));
+  // Todas ocultas en Ajustes: un mensaje en vez de un panel vacío
+  document.getElementById("todas-ocultas").classList.toggle("oculta", orden.length > 0);
   return orden;
 }
 
@@ -165,6 +168,12 @@ document.getElementById("btn-ref").addEventListener("click", async () => {
   setTimeout(cargar, 1500);
 });
 document.getElementById("btn-cerrar").addEventListener("click", () => api().ocultar());
+// Ajustes: el botón ⚙ del pie, el aviso «N per configurar» y el enlace de «todas ocultas» (RF-30)
+document.getElementById("btn-ajustes").addEventListener("click", () => api().ajustes());
+document.addEventListener("click", (ev) => {
+  const a = ev.target.closest && ev.target.closest("[data-ajustes], [data-ajustes-grupo]");
+  if (a) api().ajustes(a.dataset.ajustes || null, a.dataset.ajustesGrupo || null);
+});
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") api().ocultar(); });
 // Se oculta al hacer clic fuera (Python ignora la pérdida de foco justo después de abrirlo)
 window.addEventListener("blur", () => {

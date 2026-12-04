@@ -56,13 +56,13 @@ Cada sección en un solo paso: definición en el registro, fuente con datos neut
 - [x] Test de cadenas sueltas fuera de `t()` (panel, píldora, bandeja; Ajustes entra en la fase 8).
 
 ## 8. Ajustes (`feat/settings-window`)
-- [ ] Ventana con menú lateral y renderizador de campos simples (RF-23).
-- [ ] Widgets a partir del asistente: ciudad, medios y pestañas, equipos, iCal, intereses, niveles de caídas.
-- [ ] Grupo Secciones: mostrar/ocultar y arrastrar; ocultas sin red (RF-25, RF-26).
-- [ ] Guardar con validación y aplicación en caliente; errores por campo; aviso de cambios sin guardar (RF-27 a RF-29).
-- [ ] Test: cada clave tiene control (RF-24).
-- [ ] Bandeja y pie; «Obre config.json» en Avanzado (RF-30, RF-31).
-- [ ] Modo guiado con las mismas pantallas, idioma primero; una sola ventana (RF-32, RF-33). Borrar el asistente viejo.
+- [x] Ventana con menú lateral y renderizador de campos simples (RF-23).
+- [x] Widgets a partir del asistente: ciudad, medios y pestañas, equipos, iCal, intereses, niveles de caídas.
+- [x] Grupo Secciones: mostrar/ocultar y arrastrar; ocultas sin red (RF-25, RF-26).
+- [x] Guardar con validación y aplicación en caliente; errores por campo; aviso de cambios sin guardar (RF-27 a RF-29).
+- [x] Test: cada clave tiene control (RF-24).
+- [x] Bandeja y pie; «Obre config.json» en Avanzado (RF-30, RF-31).
+- [x] Modo guiado con las mismas pantallas, idioma primero; una sola ventana (RF-32, RF-33). Borrar el asistente viejo.
 
 ## 9. Cierre
 - [ ] Migración 1 → 2 activa y probada con el fixture (RF-10, RF-16).

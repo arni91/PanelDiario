@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from panel_diario.sections.base import Contexto, Seccion
+from panel_diario.sections.base import Campo, Contexto, Seccion
 from panel_diario.sources import aire
 
 
@@ -30,6 +30,7 @@ SECCION = Seccion(
     validar=_validar,
     pintor=True,
     grupo_ajustes="casa",
+    campos=(Campo("aire.activa", "bool"),),
     prueba="Aire y polen (Open-Meteo)",
     resumen=_resumen,
 )
