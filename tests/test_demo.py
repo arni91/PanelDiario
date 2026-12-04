@@ -1,6 +1,6 @@
 """Tests de la demo (demo.py y Api en modo demo): «ahora» fijo a las 10:30, fechas relativas y sin red."""
 
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from typing import Any
 
 import pytest
@@ -35,14 +35,13 @@ def test_no_source_is_down_and_clock_is_fixed(datos: dict[str, Any]) -> None:
 def test_upcoming_matches_and_races_are_in_the_future(datos: dict[str, Any]) -> None:
     esports = datos["secciones"]["esports"]
     for equipo in esports["equips"]:
-        assert all(m["ts"] > AHORA.timestamp() for m in equipo["proxims"])
-        assert equipo["ultim"]["ts"] < AHORA.timestamp()
-    # dia_curt sin año: el día y el mes bastan para comprobar que caen después de hoy
+        ahora = AHORA.strftime("%Y-%m-%dT%H:%M")
+        assert all(m["inicio"] > ahora for m in equipo["proxims"])
+        assert equipo["ultim"]["inicio"] < ahora
     for k in ("f1", "motogp"):
-        dia, fecha = esports[k]["proxim"]["data"].split()
-        d, m = (int(x) for x in fecha.split("/"))
-        assert (m, d) > (AHORA.month, AHORA.day)
-        assert dia == "dg"  # Gran Premio en domingo, como en la realidad
+        fecha = date.fromisoformat(esports[k]["proxim"]["fecha"])
+        assert fecha > AHORA.date()
+        assert fecha.weekday() == 6  # Gran Premio en domingo, como en la realidad
 
 
 def test_news_are_minutes_or_hours_old(datos: dict[str, Any]) -> None:

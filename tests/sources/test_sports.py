@@ -96,6 +96,9 @@ def test_proximos_partidos_ordenados_y_ultimo_resultado(espn: EspnFalso) -> None
     ]
     u = equipo["ultim"]
     assert (u["rival"], u["gols_equip"], u["gols_rival"], u["resultat"]) == ("Rival B", 2, 0, "v")
+    # Fecha y hora ISO en la zona del panel, sin desfase: ordenan como texto y las formatea la interfaz
+    assert all(len(p["inicio"]) == 16 and p["inicio"][10] == "T" for p in equipo["proxims"])
+    assert "data" not in u and "hora" not in u and "ts" not in u
 
 
 def test_futbol_junta_todas_las_competiciones_y_otros_deportes_su_liga(espn: EspnFalso) -> None:
@@ -124,7 +127,7 @@ def test_formula1_proximo_gp_y_ganador_del_ultimo(espn: EspnFalso) -> None:
 
 
 def test_motogp_sale_de_su_propia_fuente(espn: EspnFalso, monkeypatch: pytest.MonkeyPatch) -> None:
-    datos = {"proxim": {"nom": "GP Moto", "data": "dg 22/11"}, "ultim": None}
+    datos = {"proxim": {"nom": "GP Moto", "fecha": "2026-11-22"}, "ultim": None}
     monkeypatch.setattr(motogp, "obtener_motogp", lambda: datos)
     r = sports.obtener_esports({"esports": {"motogp": True}})
     assert r == {"equips": [], "f1": None, "motogp": datos}

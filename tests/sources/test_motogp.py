@@ -46,7 +46,8 @@ def test_proximo_gp_y_ganador_de_la_carrera_del_ultimo(monkeypatch: pytest.Monke
     falso = MotoGPFalso(EVENTOS)
     monkeypatch.setattr(comun, "get", falso)
     r = motogp.obtener_motogp()
-    assert r["proxim"] == {"nom": "Grand Prix of Portugal", "data": "dg 22/11"}  # no el test, aunque no se ha corrido
+    # El próximo es Portugal, no el test, aunque no se ha corrido
+    assert r["proxim"] == {"nom": "Grand Prix of Portugal", "fecha": "2026-11-22"}
     assert r["ultim"] == {"nom": "Grand Prix of Qatar", "guanyador": "Pilot A"}
     assert falso.sesiones_pedidas == [{"eventUuid": "e2", "categoryUuid": "motogp"}]  # la categoría MotoGP
 

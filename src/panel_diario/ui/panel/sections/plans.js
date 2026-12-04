@@ -8,11 +8,6 @@
   let verTot = false;   // toda la agenda; si no, solo lo que coincide con los interesos
   let ultimo = { el: null, datos: null, error: null };
 
-  function diaCurt(fecha) {
-    const [, m, d] = fecha.split("-").map(Number);
-    return `${diaSemana(fecha)} ${d}/${m}`;
-  }
-
   // "dv 13/11", "fins dg 22/11" (ya empezado) o "dv 13/11 – dg 22/11"
   function quan(x) {
     if (x.inicio === x.fin) return diaCurt(x.inicio);

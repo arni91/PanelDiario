@@ -13,7 +13,7 @@ import threading
 import time
 import unicodedata
 from contextvars import ContextVar
-from datetime import date, datetime
+from datetime import datetime
 from email.utils import parsedate_to_datetime
 from typing import Any
 from urllib.parse import urlsplit
@@ -34,17 +34,9 @@ UA_NAVEGADOR = (
 )
 TIMEOUT = 15
 
-# Días de la semana abreviados en catalán (datetime.weekday(): 0 = lunes)
-DIAS = ["dl", "dt", "dc", "dj", "dv", "ds", "dg"]
-
 
 def ahora_local() -> datetime:
     return datetime.now(TZ)
-
-
-def dia_curt(d: date) -> str:
-    """Día corto en catalán: "dg 22/11"."""
-    return f"{DIAS[d.weekday()]} {d.day}/{d.month}"
 
 
 # ---------------------------------------------------------------------------

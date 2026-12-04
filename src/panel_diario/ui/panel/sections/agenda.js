@@ -6,8 +6,7 @@
   function etiquetaDia(fecha) {
     if (esHoy(fecha)) return "Avui";
     if (esManana(fecha)) return "Demà";
-    const [, m, d] = fecha.split("-").map(Number);
-    return `${diaSemana(fecha)} ${d}/${m}`;
+    return diaCurt(fecha);
   }
 
   function pintar(el, a, error) {
