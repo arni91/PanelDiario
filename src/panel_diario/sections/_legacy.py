@@ -18,7 +18,6 @@ from panel_diario.sources import (
     noticias,
     plans,
     sports,
-    tiempo,
 )
 
 
@@ -49,12 +48,6 @@ LEGADO: list[Seccion] = [
         lambda cfg, ctx: avisos.obtener_avisos(cfg),
         prueba="Avisos (MeteoAlarm/AEMET)",
         resumen=lambda r: f"{len(r)} avisos activos en tus zonas",
-    ),
-    Seccion(
-        "tiempo",
-        lambda cfg, ctx: tiempo.obtener_tiempo(cfg),
-        prueba="Tiempo (Open-Meteo)",
-        resumen=lambda r: f"{r['temp']}° {r['texto']}",
     ),
     Seccion(
         "aire",

@@ -53,8 +53,9 @@ def test_news_are_minutes_or_hours_old(datos: dict[str, Any]) -> None:
 
 def test_labels_follow_today(datos: dict[str, Any]) -> None:
     s = datos["secciones"]
-    assert [h["hora"] for h in s["tiempo"]["horas"][:2]] == ["10h", "11h"]
-    assert [x["dia"] for x in s["tiempo"]["dias"][:3]] == ["Avui", "dj", "dv"]
+    assert [h["hora"] for h in s["tiempo"]["horas"][:2]] == ["2027-03-17T10:00", "2027-03-17T11:00"]
+    assert [x["fecha"] for x in s["tiempo"]["dias"][:2]] == ["2027-03-17", "2027-03-18"]
+    assert (s["tiempo"]["salida_sol"], s["tiempo"]["puesta_sol"]) == ("2027-03-17T08:12", "2027-03-17T18:41")
     assert s["agenda"]["eventos"][0] == s["agenda"]["eventos"][0] | {"dia": "Avui", "es_hoy": True}
     assert s["agenda"]["eventos"][2]["dia"] == "Demà"
     assert s["avisos"][0]["cuando"] == "fins avui 18:00"
@@ -64,10 +65,10 @@ def test_labels_follow_today(datos: dict[str, Any]) -> None:
 
 def test_weather_icons_go_through_the_source_mapping(datos: dict[str, Any]) -> None:
     t = datos["secciones"]["tiempo"]
-    assert (t["icono"], t["texto"]) == ("⛅", "Parcialment ennuvolat")
+    assert (t["icono"], t["codigo"]) == ("⛅", 2)
     # Las horas despejadas (código 1) son las 18-21 h: sol antes de la puesta (18:41), luna después
     assert [h["icono"] for h in t["horas"][8:12]] == ["🌤️", "🌙", "🌙", "🌙"]
-    assert t["dias"][2] == t["dias"][2] | {"icono": "☀️", "texto": "Serè"}
+    assert t["dias"][2] == t["dias"][2] | {"icono": "☀️", "codigo": 0}
 
 
 def test_monday_market_time_is_friday_close(monkeypatch: pytest.MonkeyPatch) -> None:

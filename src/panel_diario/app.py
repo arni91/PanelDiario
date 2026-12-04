@@ -57,7 +57,7 @@ from panel_diario.desktop.win32 import (
     ya_en_marcha,
 )
 from panel_diario.sections import registry
-from panel_diario.sources import comun
+from panel_diario.sources import comun, tiempo
 from panel_diario.state import Estado, actualizar
 from panel_diario.wizard.asistente import ApiAsistente
 
@@ -115,6 +115,7 @@ class Api:
         d = self._estado.instantanea()
         d["pestanas"] = self._cfg.get("pestanas", [])  # nombre y orden de las pestañas de noticias
         d["config_futura"] = es_de_version_futura(self._cfg)
+        d["hoy"] = comun.ahora_local().date().isoformat()  # las fechas de las secciones son ISO locales
         # Secciones visibles en su orden, y si tienen pintor propio (ui/panel/sections/<id>.js)
         d["secciones_orden"] = [{"id": s.id, "pintor": s.pintor} for s in registry.visibles(self._cfg)]
         return d
@@ -268,7 +269,7 @@ class ApiFicha:
         return {
             "temp": t.get("temp"),
             "icono": t.get("icono"),
-            "texto": t.get("texto"),
+            "texto": tiempo.texto(t.get("codigo")) if t else None,
             "codigo": t.get("codigo"),
             "es_dia": t.get("es_dia", True),
             "max": hoy.get("max"),

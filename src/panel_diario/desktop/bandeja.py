@@ -10,6 +10,7 @@ from typing import Any
 from PIL import Image, ImageDraw, ImageFont
 
 from panel_diario.config import CONFIG
+from panel_diario.sources import tiempo
 from panel_diario.state import Estado
 
 
@@ -44,7 +45,7 @@ def refrescar_icono(estado: Estado, icono_ref: dict) -> None:
     t = estado.datos["secciones"].get("tiempo")
     if t:
         icono.icon = icono_temperatura(t.get("temp"))
-        icono.title = f"{t['lugar']}: {t['temp']}° · {t['texto']}"
+        icono.title = f"{t['lugar']}: {t['temp']}° · {tiempo.texto(t.get('codigo'))}"
     else:
         icono.icon = icono_temperatura(None)
 

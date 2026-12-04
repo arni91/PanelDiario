@@ -5,12 +5,27 @@ Ninguna otra parte del código enumera secciones (spec 002, RF-1): recorren SECC
 
 from __future__ import annotations
 
+from panel_diario.sections import tiempo
 from panel_diario.sections._legacy import LEGADO
 from panel_diario.sections.base import Seccion
 
-# Orden por defecto = el del panel en 5.x (avisos, tiempo, aire, agenda, plans, llum, carburants,
-# borsa, drawdown, esports, noticias)
-SECCIONES: list[Seccion] = [*LEGADO]
+_DEFINIDAS = {s.id: s for s in [*LEGADO, tiempo.SECCION]}
+
+# Orden por defecto = el del panel en 5.x
+_ORDEN = [
+    "avisos",
+    "tiempo",
+    "aire",
+    "agenda",
+    "plans",
+    "llum",
+    "carburants",
+    "borsa",
+    "drawdown",
+    "esports",
+    "noticias",
+]
+SECCIONES: list[Seccion] = [_DEFINIDAS[i] for i in _ORDEN]
 
 
 def por_id() -> dict[str, Seccion]:
