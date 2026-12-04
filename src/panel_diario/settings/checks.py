@@ -53,10 +53,11 @@ ETF_HABITUALES = [
     {"ticker": "IS3N.DE", "nombre": "iShares Core MSCI EM IMI"},
 ]
 
-# Ciudades de ejemplo: un clic las busca sin escribir
+# Ciudades de un clic en Ajustes; su nombre, en cada idioma, en ui/i18n (ajustes.ciudad.lugar.<id>),
+# que es también lo que se busca en Open-Meteo (Saragossa en catalán, Zaragoza en castellano)
 CIUDADES = [
-    "Barcelona", "Girona", "Lleida", "Tarragona", "València", "Palma", "Andorra la Vella",
-    "Madrid", "Bilbao", "Sevilla", "Saragossa", "Perpinyà",
+    "barcelona", "girona", "lleida", "tarragona", "valencia", "palma", "andorra",
+    "madrid", "bilbao", "sevilla", "zaragoza", "perpignan",
 ]  # fmt: skip
 
 # Calendarios con dirección iCal; dónde encontrarla en cada uno, en ui/i18n (ajustes.ical.ayuda.<id>)

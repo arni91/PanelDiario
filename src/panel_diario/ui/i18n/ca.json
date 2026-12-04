@@ -419,5 +419,18 @@
  "panel.todas_ocultas": "Totes les seccions estan amagades.",
  "panel.ir_a_secciones": "Tria-les a Ajustos › Seccions",
 
- "ajustes.titulo_ventana": "Ajustos · Panel Diario"
+ "ajustes.titulo_ventana": "Ajustos · Panel Diario",
+
+ "ajustes.ciudad.lugar.barcelona": "Barcelona",
+ "ajustes.ciudad.lugar.girona": "Girona",
+ "ajustes.ciudad.lugar.lleida": "Lleida",
+ "ajustes.ciudad.lugar.tarragona": "Tarragona",
+ "ajustes.ciudad.lugar.valencia": "València",
+ "ajustes.ciudad.lugar.palma": "Palma",
+ "ajustes.ciudad.lugar.andorra": "Andorra la Vella",
+ "ajustes.ciudad.lugar.madrid": "Madrid",
+ "ajustes.ciudad.lugar.bilbao": "Bilbao",
+ "ajustes.ciudad.lugar.sevilla": "Sevilla",
+ "ajustes.ciudad.lugar.zaragoza": "Saragossa",
+ "ajustes.ciudad.lugar.perpignan": "Perpinyà"
 }

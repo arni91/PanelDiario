@@ -8,6 +8,7 @@ from typing import Any
 
 import pytest
 
+from panel_diario import i18n
 from panel_diario.settings import checks
 from panel_diario.settings.checks import Invalido
 from panel_diario.sources import agenda, comun, drawdown
@@ -166,3 +167,11 @@ def test_niveles_que_no_sirven(malo: dict) -> None:
     with pytest.raises(Invalido) as ex:
         checks.niveles([malo])
     assert ex.value.clave == "ajustes.error.nivel"
+
+
+def test_ciudades_de_un_clic_tienen_nombre_en_cada_idioma() -> None:
+    # El chip muestra (y busca) el nombre del idioma de la ventana: Zaragoza en castellano
+    for idioma in i18n.IDIOMAS:
+        textos = i18n.textos(idioma)
+        assert all(f"ajustes.ciudad.lugar.{c}" in textos for c in checks.CIUDADES), idioma
+    assert i18n.t("ajustes.ciudad.lugar.zaragoza", "es") == "Zaragoza"
