@@ -23,11 +23,11 @@ Widget de escritorio para Windows: una píldora con el tiempo que, al hacer clic
 
 ## Reglas de dominio y trampas
 - Una fuente caída nunca rompe el panel: lanza excepción y state.py conserva el último dato bueno (aviso en el pie). Sin su clave, devuelve `{"sin_clave"/"sin_url"/"sin_configurar": True}` y la interfaz la oculta.
-- Noticias en su idioma (traducción opcional, `traduccio.activa`). Pestañas, equipos y textos salen de config.json, nunca fijos en el código.
+- Noticias en su idioma, sin traducir. Pestañas, equipos y textos salen de config.json, nunca fijos en el código.
 - RSS: comprobar que responde con noticias recientes antes de añadirlo; los descartados, a docs/fonts.md.
 - Repositorio público: lo personal (claves, URLs iCal, ubicación, importes, gustos) vive solo en config.json, config.json.bak y `.privado/`. Demo, tests y capturas con datos inventados.
 - Un fallo se reproduce primero con un test; si solo se ve con ventanas reales, se prueba con `--demo` y se apunta en docs/trampas.md.
-- **Lee `docs/trampas.md` antes de tocar pywebview, Win32, uv, .bat, el traductor o las peticiones con secretos en la URL.**
+- **Lee `docs/trampas.md` antes de tocar pywebview, Win32, uv, .bat o las peticiones con secretos en la URL.**
 
 ## Antes de tocar nada
 - Lee la spec activa y, si existe, `.privado/memoria.md` (fuera de git). Lo que no esté en la spec se pregunta; la spec se cambia antes que el código.

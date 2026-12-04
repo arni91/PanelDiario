@@ -307,16 +307,12 @@ const PASOS = [
         <div class="fila oculto" id="form-tema"><input type="text" id="tema-texto" placeholder="Paraules del tema (p. ex. energia solar)">
           <button class="btn" id="btn-tema">Afegeix</button></div>
       </div>
-      <label>Idioma</label>
-      <div class="opciones"><label class="opcion"><input type="checkbox" id="traduir" ${tmp.traduir ? "checked" : ""}>
-        <b>Tradueix al català</b><small>les notícies en anglès, francès…; si no, cada notícia surt en el seu idioma</small></label></div>
       <div class="mensaje" id="mensaje"></div></div>`;
     },
     alMostrar: () => {
       document.querySelectorAll("[data-seccio]").forEach(el => el.onchange = () => {
         tmp.seccions[el.checked ? "add" : "delete"](el.value);
       });
-      $("traduir").onchange = () => { tmp.traduir = $("traduir").checked; };
       $("otro-tema").onclick = () => { $("form-tema").classList.remove("oculto"); $("tema-texto").focus(); };
       $("btn-tema").onclick = anadirTema;
       $("tema-texto").onkeydown = (e) => { if (e.key === "Enter") anadirTema(); };
@@ -327,7 +323,7 @@ const PASOS = [
         mensaje("Tria almenys una secció (o salta aquest pas).", "error");
         return null;
       }
-      return { seccions: [...tmp.seccions], temes: tmp.temes, traduir: tmp.traduir };
+      return { seccions: [...tmp.seccions], temes: tmp.temes };
     },
   },
   {
@@ -494,7 +490,6 @@ function prepararNoticias() {
   tmp.propios = [...act.propios];
   tmp.seccions = new Set(act.seccions);
   tmp.temes = [...act.temes];
-  tmp.traduir = act.traduir;
 }
 
 const nomSeccio = (id) => (INICIO.seccions.find(s => s.id === id) || { nombre: id }).nombre.toLowerCase();

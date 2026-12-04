@@ -182,3 +182,28 @@ def test_valor_usa_el_de_config_o_el_de_por_defecto() -> None:
 def test_defaults_es_una_copia() -> None:
     config.defaults()["ficha_escritorio"]["modo"] = "otro"
     assert config.valor({}, "ficha_escritorio.modo") == "escritorio"
+
+
+# --- Ficheros del traductor (spec 002, RF-18) ------------------------------------------------
+
+
+def test_borra_los_ficheros_del_traductor(tmp_path: Path) -> None:
+    for nombre in config.OBSOLETOS:
+        (tmp_path / nombre).write_text("{}", encoding="utf-8")
+    (tmp_path / "cache.json").write_text("{}", encoding="utf-8")
+    config.borrar_ficheros_obsoletos(tmp_path)
+    assert [p.name for p in tmp_path.iterdir()] == ["cache.json"]
+
+
+def test_sin_ficheros_del_traductor_no_pasa_nada(tmp_path: Path) -> None:
+    config.borrar_ficheros_obsoletos(tmp_path)
+
+
+def test_si_no_se_pueden_borrar_sigue_sin_error(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    (tmp_path / "traduccions.json").write_text("{}", encoding="utf-8")
+
+    def bloqueado(self: Path, missing_ok: bool = False) -> None:
+        raise PermissionError("en uso por otro proceso")
+
+    monkeypatch.setattr(Path, "unlink", bloqueado)
+    config.borrar_ficheros_obsoletos(tmp_path)  # no lanza

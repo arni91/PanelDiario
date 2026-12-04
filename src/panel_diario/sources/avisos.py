@@ -10,7 +10,6 @@ from datetime import UTC, datetime, timedelta
 import feedparser
 
 from panel_diario.sources import comun
-from panel_diario.sources.traduccion import traduir_textos
 
 SEVERIDAD = {"moderate": ("amarillo", 1), "severe": ("naranja", 2), "extreme": ("rojo", 3)}
 
@@ -68,8 +67,8 @@ def obtener_avisos(cfg: dict) -> list:
             continue
         evento = e.get("cap_event") or e.get("title", "Avís")
         # El resumen de MeteoAlarm trae el evento solo en inglés (el detalle de cada aviso, en
-        # castellano e inglés; comprobado el 2026-12-04); si el traductor falla, se queda el original
-        evento = traduir_textos([evento], "ca", ("ca",)).get(evento, evento)
+        # castellano e inglés; comprobado el 2026-12-04). El título en el idioma del panel llega con
+        # la spec 002 (avisos con su detalle); mientras tanto, el texto original.
         clave = (area, evento, sev)
         if clave in vistos:
             continue

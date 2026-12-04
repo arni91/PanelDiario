@@ -247,8 +247,9 @@ def construir_config(base: dict, respuestas: dict) -> dict:
         # Un paso saltado conserva lo que ya había (los medios o las secciones actuales)
         actual = news.current_choices(cfg)
         medios = respuestas.get("noticias") or {k: actual[k] for k in ("medios", "propios")}
-        seccions = respuestas.get("seccions") or {k: actual[k] for k in ("seccions", "temes", "traduir")}
+        seccions = respuestas.get("seccions") or {k: actual[k] for k in ("seccions", "temes")}
         cfg.update(news.build(medios, seccions))
+        cfg.pop("traduccio", None)  # la traducción de noticias ya no existe (spec 002, RF-17)
     return cfg
 
 

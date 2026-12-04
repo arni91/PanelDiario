@@ -26,8 +26,8 @@ Cada casilla, con sus tests en verde, lint, tipos y privacidad antes del commit.
 - [x] Contenedores del panel creados en el orden de config.
 
 ## 5. Fuera el traductor (`feat/remove-translator`)
-- [ ] Borrar traductor, su config, su opción y su trampa (RF-17).
-- [ ] Limpieza de sus ficheros al arrancar (RF-18).
+- [x] Borrar traductor, su config, su opción y su trampa (RF-17).
+- [x] Limpieza de sus ficheros al arrancar (RF-18).
 
 ## 6. Secciones una a una (`refactor/sections-<id>`)
 Cada sección en un solo paso: definición en el registro, fuente con datos neutros (fechas ISO, códigos, números), pintor `ui/panel/sections/<id>.js` que los formatea (textos aún en catalán), demo neutra, tests y `--demo`.
