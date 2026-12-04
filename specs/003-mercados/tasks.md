@@ -2,13 +2,13 @@
 Cada casilla, con sus tests en verde, lint, tipos y privacidad antes del commit. Entre paréntesis, los RF que cubre.
 
 ## 0. Preparación
-- [ ] Rama `release/6.1.0` desde `main`, con la spec, el plan y las tareas juntados.
+- [x] Rama `release/6.1.0` desde `main`, con la spec, el plan y las tareas juntados.
 
 ## 1. Fuente Yahoo en bloque (`feat/yahoo-batch`)
-- [ ] `cotizaciones` en lotes de 20 con minigráfico de 7 días y cierre anterior; ausentes omitidos (RF-2, RF-5, RF-6, RF-11).
-- [ ] Caché de ronda compartida entre las cuatro listas (RF-6).
-- [ ] `del_dia` con los ids de EE. UU., España y ETF; fallo omitido (RF-8 a RF-10).
-- [ ] `buscar` por tipo; cripto con preferencia por EUR (RF-13, RF-16).
+- [x] `cotizaciones` en lotes de 20 con minigráfico de 7 días y cierre anterior; ausentes omitidos (RF-2, RF-5, RF-6, RF-11).
+- [x] Caché de ronda compartida entre las cuatro listas (RF-6).
+- [x] `del_dia` con los ids de EE. UU., España y ETF; fallo omitido (RF-8 a RF-10).
+- [x] `buscar` por tipo; cripto con preferencia por EUR (RF-13, RF-16).
 
 ## 2. Catálogos (`feat/markets-catalog`)
 - [ ] Índices (sin Bitcoin), acciones, ETF y cripto con símbolo de TradingView, comprobados con peticiones reales (RF-12, RF-15).

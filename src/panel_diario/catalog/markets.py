@@ -50,3 +50,44 @@ DEFAULT_MOVERS = ("day_gainers", "day_losers")
 
 def find_index(symbol: str) -> Index | None:
     return next((i for i in INDICES if i.symbol == symbol), None)
+
+
+# --- 6.1: listas de mercado (spec 003) ---------------------------------------------------------
+
+# Listas del día de Yahoo (screeners) por lista de mercado: sus ids; el nombre, en ui/i18n
+# (mercados.del_dia.<id>). Comprobadas el 2026-12-04; las de ETF solo existen para EE. UU.
+DEL_DIA: dict[str, tuple[str, ...]] = {
+    "acciones": ("day_gainers", "day_losers", "most_actives", "day_gainers_es", "day_losers_es", "most_actives_es"),
+    "etf": ("most_actives_etfs",),
+}
+
+# Bolsa de Yahoo (sufijo del símbolo o código de bolsa de la búsqueda) -> prefijo de TradingView
+_TV_SUFIJO = {"DE": "XETR", "MC": "BME", "L": "LSE", "MI": "MIL", "AS": "EURONEXT", "PA": "EURONEXT"}
+_TV_BOLSA = {
+    "GER": "XETR",
+    "MCE": "BME",
+    "NYQ": "NYSE",
+    "NMS": "NASDAQ",
+    "NGM": "NASDAQ",
+    "NCM": "NASDAQ",
+    "PCX": "AMEX",  # NYSE Arca: en TradingView, AMEX
+    "LSE": "LSE",
+    "MIL": "MIL",
+    "AMS": "EURONEXT",
+    "PAR": "EURONEXT",
+}
+
+
+def tradingview_de(simbolo: str, bolsa: str = "") -> str:
+    """Símbolo de TradingView deducido del de Yahoo y su bolsa (spec 003, RF-17); "" si no se sabe.
+
+    "VWCE.DE" -> "XETR:VWCE", "SAN.MC" -> "BME:SAN", "NVDA" de NMS -> "NASDAQ:NVDA",
+    "BTC-EUR" (cripto) -> "BTCEUR" (TradingView lo resuelve sin bolsa).
+    """
+    if bolsa == "CCC" or (not bolsa and simbolo.endswith(("-EUR", "-USD"))):
+        return simbolo.replace("-", "") if "-" in simbolo else ""
+    if simbolo.startswith("^") or "=" in simbolo:
+        return ""  # índices, futuros y divisas no siguen ninguna regla: van fijados en el catálogo
+    base, _, sufijo = simbolo.partition(".")
+    prefijo = _TV_SUFIJO.get(sufijo) if sufijo else _TV_BOLSA.get(bolsa)
+    return f"{prefijo}:{base}" if prefijo and base else ""

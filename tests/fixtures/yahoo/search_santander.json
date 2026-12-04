@@ -1,0 +1,67 @@
+{
+ "quotes": [
+  {
+   "symbol": "SAN",
+   "shortname": "Banco Santander, S.A. Sponsored",
+   "longname": "Banco Santander, S.A.",
+   "quoteType": "EQUITY",
+   "exchange": "NYQ",
+   "exchDisp": "NYSE",
+   "typeDisp": "Equity"
+  },
+  {
+   "symbol": "SAN.MC",
+   "shortname": "BANCO SANTANDER S.A.",
+   "longname": "Banco Santander, S.A.",
+   "quoteType": "EQUITY",
+   "exchange": "MCE",
+   "exchDisp": "Madrid Stock Exchange CATS",
+   "typeDisp": "Equity"
+  },
+  {
+   "symbol": "BSBR",
+   "shortname": "Banco Santander Brasil SA",
+   "longname": "Banco Santander (Brasil) S.A.",
+   "quoteType": "EQUITY",
+   "exchange": "NYQ",
+   "exchDisp": "NYSE",
+   "typeDisp": "Equity"
+  },
+  {
+   "symbol": "BSAC",
+   "shortname": "Banco Santander - Chile",
+   "longname": "Banco Santander-Chile",
+   "quoteType": "EQUITY",
+   "exchange": "NYQ",
+   "exchDisp": "NYSE",
+   "typeDisp": "Equity"
+  },
+  {
+   "symbol": "BNC.L",
+   "shortname": "BANCO SANTANDER S.A. ORD EUR0.5",
+   "longname": "Banco Santander, S.A.",
+   "quoteType": "EQUITY",
+   "exchange": "LSE",
+   "exchDisp": "London",
+   "typeDisp": "Equity"
+  },
+  {
+   "symbol": "SANB11.SA",
+   "shortname": "SANTANDER BRUNT",
+   "longname": "Banco Santander (Brasil) S.A.",
+   "quoteType": "EQUITY",
+   "exchange": "SAO",
+   "exchDisp": "S\u00e3o Paulo",
+   "typeDisp": "Equity"
+  },
+  {
+   "symbol": "BSANTANDER.SN",
+   "shortname": "BANCO SANTANDER-CHILE",
+   "longname": "Banco Santander-Chile",
+   "quoteType": "EQUITY",
+   "exchange": "SGO",
+   "exchDisp": "Santiago Stock Exchange",
+   "typeDisp": "Equity"
+  }
+ ]
+}

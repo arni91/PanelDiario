@@ -1,0 +1,225 @@
+{
+ "spark": {
+  "result": [
+   {
+    "symbol": "SAN.MC",
+    "response": [
+     {
+      "meta": {
+       "currency": "EUR",
+       "symbol": "SAN.MC",
+       "exchangeName": "MCE",
+       "instrumentType": "EQUITY",
+       "regularMarketTime": 1796402386,
+       "regularMarketPrice": 10.644,
+       "chartPreviousClose": 10.44,
+       "previousClose": 10.846,
+       "shortName": "BANCO SANTANDER S.A.",
+       "longName": "Banco Santander, S.A."
+      },
+      "timestamp": [
+       1795680000,
+       1795698000,
+       1795770000,
+       1795788000,
+       1796032800,
+       1796050800,
+       1796122800,
+       1796140800,
+       1796212800,
+       1796284800,
+       1796302800,
+       1796374800,
+       1796392800
+      ],
+      "indicators": {
+       "quote": [
+        {
+         "close": [
+          10.352,
+          10.342,
+          10.838,
+          10.89,
+          10.906,
+          10.9,
+          10.986,
+          10.966,
+          11.068,
+          10.904,
+          10.796,
+          10.74,
+          10.702
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "symbol": "^IBEX",
+    "response": [
+     {
+      "meta": {
+       "currency": "EUR",
+       "symbol": "^IBEX",
+       "exchangeName": "MCE",
+       "instrumentType": "INDEX",
+       "regularMarketTime": 1796402130,
+       "regularMarketPrice": 19466.3,
+       "chartPreviousClose": 19057.9,
+       "previousClose": 19590.0,
+       "shortName": "IBEX 35",
+       "longName": "IBEX 35"
+      },
+      "timestamp": [
+       1795680000,
+       1795698000,
+       1795770000,
+       1795788000,
+       1796032800,
+       1796050800,
+       1796122800,
+       1796140800,
+       1796212800,
+       1796284800,
+       1796302800,
+       1796374800,
+       1796392800
+      ],
+      "indicators": {
+       "quote": [
+        {
+         "close": [
+          18987.4,
+          18998.4,
+          19302.5,
+          19357.8,
+          19414.0,
+          19424.9,
+          19503.6,
+          19494.0,
+          19640.8,
+          19607.7,
+          19528.7,
+          19574.3,
+          19566.9
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "symbol": "BTC-EUR",
+    "response": [
+     {
+      "meta": {
+       "currency": "EUR",
+       "symbol": "BTC-EUR",
+       "exchangeName": "CCC",
+       "instrumentType": "CRYPTOCURRENCY",
+       "regularMarketTime": 1796424177,
+       "regularMarketPrice": 43887.0,
+       "chartPreviousClose": 54192.848,
+       "previousClose": 48795.777,
+       "shortName": "Bitcoin EUR",
+       "longName": "Bitcoin EUR"
+      },
+      "timestamp": [
+       1795824000,
+       1795874400,
+       1795924800,
+       1795975200,
+       1796025600,
+       1796076000,
+       1796126400,
+       1796176800,
+       1796227200,
+       1796277600,
+       1796328000,
+       1796378400
+      ],
+      "indicators": {
+       "quote": [
+        {
+         "close": [
+          54713.44,
+          54251.72,
+          54221.11,
+          55422.6,
+          54487.06,
+          54434.09,
+          56041.84,
+          55029.84,
+          55092.46,
+          52570.8,
+          48562.69,
+          47433.67
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "symbol": "VWCE.DE",
+    "response": [
+     {
+      "meta": {
+       "currency": "EUR",
+       "symbol": "VWCE.DE",
+       "exchangeName": "GER",
+       "instrumentType": "ETF",
+       "regularMarketTime": 1796402172,
+       "regularMarketPrice": 168.96,
+       "chartPreviousClose": 158.72,
+       "previousClose": 170.78,
+       "shortName": "Vanguard FTSE All-World U.ETF R",
+       "longName": "Vanguard FTSE All-World UCITS ETF USD Accumulation"
+      },
+      "timestamp": [
+       1795680000,
+       1795698000,
+       1795770000,
+       1795788000,
+       1796032800,
+       1796050800,
+       1796122800,
+       1796140800,
+       1796212800,
+       1796284800,
+       1796302800,
+       1796374800,
+       1796392800
+      ],
+      "indicators": {
+       "quote": [
+        {
+         "close": [
+          163.56,
+          163.4,
+          165.54,
+          164.16,
+          167.7,
+          167.76,
+          168.64,
+          169.66,
+          169.7,
+          170.18,
+          169.76,
+          169.2,
+          169.2
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   }
+  ],
+  "error": null
+ }
+}

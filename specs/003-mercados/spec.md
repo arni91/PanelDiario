@@ -112,7 +112,7 @@ La versión cierra también tres pendientes de 6.0: The Guardian, que hoy no lle
 - Sin fuentes de datos nuevas (Yahoo Finance ya lo es) ni dependencias nuevas.
 - Peticiones a Yahoo por ronda:
   - una por cada 20 valores distintos de las cuatro listas;
-  - una por lista del día marcada;
+  - una por lista del día marcada, y sus valores se suman a la cotización en bloque (para su minigráfico);
   - por valor seguido, una corta en cada ronda de su intervalo y una con todo el histórico cada 7 días, como hoy.
 - Ninguna petición lleva datos personales; las listas del usuario solo viven en config.json.
 - Los tests van con respuestas guardadas de Yahoo (red simulada), como el resto.

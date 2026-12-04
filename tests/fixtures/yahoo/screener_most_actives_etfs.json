@@ -1,0 +1,58 @@
+{
+ "finance": {
+  "result": [
+   {
+    "id": "76320b05-b87f-4d78-a8d7-11868c28cb44",
+    "title": "Most Actives",
+    "quotes": [
+     {
+      "symbol": "SOXL",
+      "shortName": "Direxion Daily Semiconductor Bu",
+      "longName": "Direxion Daily Semiconductor Bull 3X Shares",
+      "regularMarketPrice": 38.2,
+      "regularMarketChangePercent": -19.7816,
+      "currency": "USD",
+      "quoteType": "ETF"
+     },
+     {
+      "symbol": "SNXX",
+      "shortName": "Tradr 2X Long SNDK Daily ETF",
+      "longName": "Tradr 2X Long Sndk Daily ETF",
+      "regularMarketPrice": 2.7,
+      "regularMarketChangePercent": 2.27273,
+      "currency": "USD",
+      "quoteType": "ETF"
+     },
+     {
+      "symbol": "IBIT",
+      "shortName": "iShares Bitcoin Trust ETF",
+      "longName": "iShares Bitcoin Trust ETF",
+      "regularMarketPrice": 27.55,
+      "regularMarketChangePercent": -7.1452675,
+      "currency": "USD",
+      "quoteType": "ETF"
+     },
+     {
+      "symbol": "SPDN",
+      "shortName": "Direxion Daily S&P 500 Bear 1X ",
+      "longName": "Direxion Daily S&P 500 Bear 1X Shares",
+      "regularMarketPrice": 8.92,
+      "regularMarketChangePercent": 1.59454,
+      "currency": "USD",
+      "quoteType": "ETF"
+     },
+     {
+      "symbol": "SOXS",
+      "shortName": "Direxion Daily Semiconductor Be",
+      "longName": "Direxion Daily Semiconductor Bear 3X Shares",
+      "regularMarketPrice": 46.41,
+      "regularMarketChangePercent": 19.4902,
+      "currency": "USD",
+      "quoteType": "ETF"
+     }
+    ]
+   }
+  ],
+  "error": null
+ }
+}
