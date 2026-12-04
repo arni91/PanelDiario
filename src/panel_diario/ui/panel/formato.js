@@ -46,3 +46,6 @@ function ocultarSi(el, ocultar) {
   el.style.display = ocultar ? "none" : "";
   return ocultar;
 }
+
+// Euros con coma decimal: "0,214 €"
+const euros = (n, dec = 3) => coma(n, dec) + " €";

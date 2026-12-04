@@ -45,23 +45,23 @@ def test_media_de_cada_combustible_cerca_de_casa(ministerio: list[str]) -> None:
     r = carburants.obtener_carburants(CFG)
     assert ministerio == [carburants.API.format(province="17")]  # una sola petición
     assert r == {
-        "zona": "a menys de 10 km",
+        "zona": {"km": 10},
         "preus": [
-            {"nom": "Gasolina 95", "mitjana": 1.6, "gasolineres": 3},
-            {"nom": "Gasolina 98", "mitjana": 1.75, "gasolineres": 2},
-            {"nom": "Dièsel", "mitjana": 1.45, "gasolineres": 2},
+            {"id": "gasolina95", "mitjana": 1.6, "gasolineres": 3},
+            {"id": "gasolina98", "mitjana": 1.75, "gasolineres": 2},
+            {"id": "diesel", "mitjana": 1.45, "gasolineres": 2},
         ],
     }
 
 
 def test_sin_gasolineras_cerca_la_media_de_la_provincia(ministerio: list[str]) -> None:
     r = carburants.obtener_carburants({**CFG, "ubicacion": {"lat": 40.0, "lon": -3.0}})
-    assert r["zona"] == "a Girona" and r["preus"][0]["gasolineres"] == 4
+    assert r["zona"] == {"provincia": "Girona"} and r["preus"][0]["gasolineres"] == 4
 
 
 def test_combustible_que_no_vende_nadie() -> None:
     preus = carburants.averages([_gasolinera("1,500", "", "")])
-    assert preus[1] == {"nom": "Gasolina 98", "mitjana": None, "gasolineres": 0}
+    assert preus[1] == {"id": "gasolina98", "mitjana": None, "gasolineres": 0}
 
 
 @pytest.mark.parametrize(

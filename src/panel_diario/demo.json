@@ -637,36 +637,37 @@
   },
   "aire": {
    "ica": 24,
-   "qualitat": "Acceptable",
    "nivell": 1,
    "pollen": [
     {
-     "nom": "Gramínies",
+     "id": "grass_pollen",
      "valor": 14.2,
-     "nivell": "moderat"
+     "nivell": 2
     },
     {
-     "nom": "Artemísia",
+     "id": "mugwort_pollen",
      "valor": 2.1,
-     "nivell": "baix"
+     "nivell": 1
     }
    ]
   },
   "carburants": {
-   "zona": "a menys de 10 km",
+   "zona": {
+    "km": 10
+   },
    "preus": [
     {
-     "nom": "Gasolina 95",
+     "id": "gasolina95",
      "mitjana": 1.598,
      "gasolineres": 412
     },
     {
-     "nom": "Gasolina 98",
+     "id": "gasolina98",
      "mitjana": 1.742,
      "gasolineres": 287
     },
     {
-     "nom": "Dièsel",
+     "id": "diesel",
      "mitjana": 1.549,
      "gasolineres": 405
     }
