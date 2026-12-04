@@ -1,5 +1,5 @@
 # Spec 002 — Cimientos (versión 6.0.0)
-Estado: aprobada (2026-12-04)
+Estado: implementada
 
 ## Contexto y objetivo
 Panel Diario se reabre para crecer: más idiomas, configurarlo todo sin tocar ficheros y, en las versiones siguientes, más mercados (6.1) y un diseño propio (6.2). La base es buena (fuentes separadas de la interfaz, último dato bueno por sección, red simulada en los tests), pero hoy impide crecer:
