@@ -56,8 +56,9 @@ def test_labels_follow_today(datos: dict[str, Any]) -> None:
     assert [h["hora"] for h in s["tiempo"]["horas"][:2]] == ["2027-03-17T10:00", "2027-03-17T11:00"]
     assert [x["fecha"] for x in s["tiempo"]["dias"][:2]] == ["2027-03-17", "2027-03-18"]
     assert (s["tiempo"]["salida_sol"], s["tiempo"]["puesta_sol"]) == ("2027-03-17T08:12", "2027-03-17T18:41")
-    assert s["agenda"]["eventos"][0] == s["agenda"]["eventos"][0] | {"dia": "Avui", "es_hoy": True}
-    assert s["agenda"]["eventos"][2]["dia"] == "Demà"
+    ev = s["agenda"]["eventos"]
+    assert ev[0] == ev[0] | {"fecha": "2027-03-17", "inicio": "2027-03-17T10:00+01:00", "fin": "2027-03-17T11:00+01:00"}
+    assert (ev[2]["fecha"], ev[2]["inicio"], ev[2]["todo_el_dia"]) == ("2027-03-18", "", True)
     assert s["avisos"][0]["fin"] == "2027-03-17T18:00+01:00" and s["avisos"][0]["futuro"] is False
     assert s["borsa"]["indexs"][0]["hora"] == "16/03 17:35"  # a las 10:30, el cierre de ayer
     assert s["drawdown"]["hora"] == "16/03 17:35"

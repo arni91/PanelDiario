@@ -9,11 +9,11 @@ los tests no dependan de la hora en que se ejecutan; el panel lo recibe en "ahor
 from __future__ import annotations
 
 import json
-from datetime import datetime, time, timedelta
+from datetime import date, datetime, time, timedelta
 from pathlib import Path
 from typing import Any
 
-from panel_diario.sources import agenda, comun, plans, tiempo
+from panel_diario.sources import comun, plans, tiempo
 
 DEMO = Path(__file__).resolve().parent / "demo.json"
 HORA_DEMO = time(10, 30)
@@ -27,6 +27,12 @@ def _ultimo_cierre(ahora: datetime) -> datetime:
     while cierre.weekday() >= 5:
         cierre -= timedelta(days=1)
     return cierre
+
+
+def _iso_local(dia: date, hhmm: str, ahora: datetime) -> str:
+    """«HH:MM» del día `dia` como fecha ISO local con desfase (como las fuentes reales)."""
+    h, m = (int(x) for x in hhmm.split(":"))
+    return datetime.combine(dia, time(h, m), ahora.tzinfo).isoformat(timespec="minutes")
 
 
 def cargar(ahora: datetime, ruta: Path = DEMO) -> dict[str, Any]:
@@ -62,7 +68,10 @@ def cargar(ahora: datetime, ruta: Path = DEMO) -> dict[str, Any]:
 
     for e in s["agenda"]["eventos"]:
         dia = hoy + timedelta(days=e.pop("en_dies"))
-        e["dia"], e["es_hoy"] = agenda._etiqueta_dia(dia, hoy), dia == hoy
+        e["fecha"] = dia.isoformat()
+        hora, hora_fin = e.pop("hora"), e.pop("hora_fin")
+        e["inicio"] = _iso_local(dia, hora, ahora) if hora else ""
+        e["fin"] = _iso_local(dia, hora_fin, ahora) if hora_fin else ""
 
     for i in s["borsa"]["indexs"]:
         i["hora"] = hora_mercado

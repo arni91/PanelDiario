@@ -2,12 +2,14 @@
 
 La dirección iCal es secreta: quien la tiene lee el calendario. Por eso los errores de esta
 fuente (que acaban en el log, en cache.json y en el pie del panel) nunca la incluyen.
+Devuelve datos neutros (spec 002): fechas ISO locales; las etiquetas («Avui», «Demà»…) las pone
+la interfaz.
 """
 
 from __future__ import annotations
 
 import re
-from datetime import date, datetime, timedelta
+from datetime import datetime, timedelta
 
 import requests
 
@@ -53,14 +55,6 @@ def resumir_lugar(lugar: str) -> tuple[str, str]:
     return lugar, ""
 
 
-def _etiqueta_dia(d: date, hoy: date) -> str:
-    if d == hoy:
-        return "Avui"
-    if d == hoy + timedelta(days=1):
-        return "Demà"
-    return comun.dia_curt(d)
-
-
 def obtener_agenda(cfg: dict) -> dict:
     """Eventos de hoy a N días de todos los calendarios iCal, ordenados por hora."""
     ag = cfg.get("agenda") or {}
@@ -82,25 +76,24 @@ def obtener_agenda(cfg: dict) -> dict:
             ini = ev.get("DTSTART").dt
             fin_ev = ev.get("DTEND").dt if ev.get("DTEND") else None
             todo_el_dia = not isinstance(ini, datetime)  # los eventos de día completo son "date"
+            inicio_iso = fin_iso = ""
             if todo_el_dia:
-                dia, hora, hora_fin = max(ini, hoy), "", ""
+                dia = max(ini, hoy)  # un evento de varios días que empezó antes sale hoy
                 orden = datetime(dia.year, dia.month, dia.day, tzinfo=tz)
             else:
                 ini = ini.astimezone(tz) if ini.tzinfo else ini.replace(tzinfo=tz)
-                dia, hora = ini.date(), ini.strftime("%H:%M")
-                hora_fin = ""
+                dia, inicio_iso = ini.date(), ini.isoformat(timespec="minutes")
                 if isinstance(fin_ev, datetime):
                     fin_ev = fin_ev.astimezone(tz) if fin_ev.tzinfo else fin_ev.replace(tzinfo=tz)
-                    hora_fin = fin_ev.strftime("%H:%M")
+                    fin_iso = fin_ev.isoformat(timespec="minutes")
                 orden = ini
             eventos.append(
                 {
-                    "titulo": str(ev.get("SUMMARY", "(sense títol)")),
+                    "titulo": str(ev.get("SUMMARY", "") or ""),  # sin título: la interfaz pone el suyo
                     **dict(zip(("lugar", "enlace"), resumir_lugar(str(ev.get("LOCATION", "") or "")), strict=True)),
-                    "dia": _etiqueta_dia(dia, hoy),
-                    "es_hoy": dia == hoy,
-                    "hora": hora,
-                    "hora_fin": hora_fin,
+                    "fecha": dia.isoformat(),
+                    "inicio": inicio_iso,
+                    "fin": fin_iso,
                     "todo_el_dia": todo_el_dia,
                     "_orden": orden.timestamp(),
                 }

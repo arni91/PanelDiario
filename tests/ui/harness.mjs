@@ -5,7 +5,8 @@ import fs from "node:fs";
 import vm from "node:vm";
 
 const e = JSON.parse(fs.readFileSync(0, "utf8"));
-const ctx = vm.createContext({ console });
+// document mínimo: algunos pintores escuchan clics en sus botones al cargar
+const ctx = vm.createContext({ console, document: { addEventListener() {} } });
 vm.runInContext(
   `var D = ${JSON.stringify(e.D || {})};
    var Secciones = { pintores: {}, registrar(id, def) { this.pintores[id] = def; } };`,
