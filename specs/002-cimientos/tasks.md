@@ -36,7 +36,7 @@ Cada sección en un solo paso: definición en el registro, fuente con datos neut
 - [x] agenda
 - [x] plans
 - [x] borsa
-- [ ] drawdown
+- [x] drawdown
 - [x] llum
 - [x] aire
 - [x] carburants
