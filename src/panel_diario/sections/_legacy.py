@@ -8,7 +8,6 @@ from __future__ import annotations
 
 from panel_diario.sections.base import Seccion
 from panel_diario.sources import (
-    drawdown,
     noticias,
     sports,
 )
@@ -22,27 +21,7 @@ def _sin(r: dict) -> bool:
     return bool(r.get("sin_configurar") or r.get("sin_clave") or r.get("sin_url"))
 
 
-def _drawdown(r: dict) -> str:
-    if _sin(r):
-        return "sin ticker en config.json"
-    return (
-        f"{r['precio']} {r['moneda']} · máximo {r['maximo']} ({r['fecha_maximo']}) · "
-        f"caída {r['caida']} % · histórico desde {r['primer_dato']}"
-    )
-
-
-def _intervalo_drawdown(cfg: dict) -> int:
-    return int((cfg.get("drawdown") or {}).get("actualizar_minutos", 30))
-
-
 LEGADO: list[Seccion] = [
-    Seccion(
-        "drawdown",
-        lambda cfg, ctx: drawdown.obtener_drawdown(cfg, ctx.datos_dir / "drawdown.json"),
-        intervalo=_intervalo_drawdown,
-        prueba="Caídas del ETF (Yahoo Finance)",
-        resumen=_drawdown,
-    ),
     Seccion(
         "esports",
         lambda cfg, ctx: sports.obtener_esports(cfg),

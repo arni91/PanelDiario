@@ -32,6 +32,8 @@ function diaSemana(fecha) {
 }
 function horaDe(iso) { return (iso || "").slice(11, 16); }
 // "2026-12-04T17:35" → "04/12 17:35"
+// "2026-02-14" → "14/02/2026"
+function fechaLarga(iso) { return iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}` : ""; }
 function diaHora(iso) { return iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)} ${horaDe(iso)}` : ""; }
 
 function pct(v) {

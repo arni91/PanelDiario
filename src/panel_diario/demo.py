@@ -40,7 +40,7 @@ def cargar(ahora: datetime, ruta: Path = DEMO) -> dict[str, Any]:
     ahora = datetime.combine(ahora.date(), HORA_DEMO, ahora.tzinfo)
     d: dict[str, Any] = json.loads(ruta.read_text(encoding="utf-8"))
     hoy = ahora.date()
-    hora_mercado = _ultimo_cierre(ahora).strftime("%d/%m %H:%M")
+    hora_mercado = _ultimo_cierre(ahora).strftime("%Y-%m-%dT%H:%M")
     s = d["secciones"]
     d["actualizado"] = ahora.strftime("%H:%M")
     d["ahora"] = ahora.timestamp()  # el panel mide «fa X min» y la hora de la luz desde aquí
@@ -74,7 +74,7 @@ def cargar(ahora: datetime, ruta: Path = DEMO) -> dict[str, Any]:
         e["fin"] = _iso_local(dia, hora_fin, ahora) if hora_fin else ""
 
     for i in s["borsa"]["indexs"]:
-        i["hora"] = _ultimo_cierre(ahora).strftime("%Y-%m-%dT%H:%M")
+        i["hora"] = hora_mercado
     s["drawdown"]["hora"] = hora_mercado
 
     for eq in s["esports"]["equips"]:

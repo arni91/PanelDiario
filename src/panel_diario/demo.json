@@ -393,8 +393,8 @@
    "moneda": "EUR",
    "precio": 108.4,
    "maximo": 142.6,
-   "fecha_maximo": "14/02/2026",
-   "primer_dato": "24/07/2019",
+   "fecha_maximo": "2026-02-14",
+   "primer_dato": "2019-07-24",
    "caida": -23.98,
    "nivel": 2,
    "niveles": [
