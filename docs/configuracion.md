@@ -4,7 +4,7 @@ Lo normal es configurar el panel en **Ajustes** (se abre sola la primera vez, en
 
 `config.json` vive en la raíz del proyecto y **no se sube a git** (está en `.gitignore`); la plantilla pública es `config.example.json`. Si está mal escrito (una coma de más, unas comillas sin cerrar), el panel no arranca y dice en qué línea está el error. Cada vez que Ajustes guarda, deja una copia de la versión anterior en `config.json.bak`.
 
-`config_version` dice en qué formato está escrito. Al arrancar, el panel pone al día un `config.json` antiguo (de la 5.x, sin `config_version`) y guarda antes una copia intacta en `config.json.v1.bak`: el idioma se queda en catalán, se quita la traducción automática de noticias (`traduccio`), las pestañas del catálogo pierden su nombre fijo en catalán (lo toman del idioma del panel) y las secciones conservan el orden de la 5.x. No hace falta tocarlo a mano.
+`config_version` dice en qué formato está escrito. Al arrancar, el panel pone al día un `config.json` antiguo (de la 5.x, sin `config_version`) y guarda antes una copia intacta en `config.json.v1.bak`: el idioma se queda en catalán, se quita la traducción automática de noticias (`traduccio`), las pestañas del catálogo pierden su nombre fijo en catalán (lo toman del idioma del panel) y las secciones conservan el orden de la 5.x. Uno de la 6.0 (versión 2) pasa a la 3 con una copia en `config.json.v2.bak`: «Borsa» se reparte en las listas de mercado (los índices a `indices`, el bitcoin a `cripto` con el mismo símbolo, las listas del día a `acciones`) y el ETF de las caídas pasa a ser el primero de `etf` y el primer valor seguido, con sus niveles. Un `config.json` de la 5.x pasa por los dos pasos seguidos. No hace falta tocarlo a mano.
 
 ## Qué funciona sin claves
 
@@ -29,7 +29,7 @@ Ajustes las agrupa en «Casa», con una casilla para cada una. Las tres vienen a
 
 - `llum.activa`: el precio de la luz (PVPC, la tarifa regulada) de cada hora de hoy, en €/kWh: el de ahora, la media del día, la hora más barata y la más cara, y las tres más baratas. API pública de Red Eléctrica (apidatos.ree.es), sin clave. Precios de la península.
 - `aire.activa`: la calidad del aire (índice europeo, de «Bona» a «Extremadament dolenta») y el polen de hoy en la ubicación del panel. API de calidad del aire de Open-Meteo, sin clave. El polen solo existe en Europa y en temporada; los niveles (baix, moderat, alt: menos de 10, de 10 a 50 y más de 50 granos/m³) son orientativos e iguales para todos los pólenes.
-- `carburants`: precio medio de la gasolina 95, la gasolina 98 y el diésel entre las gasolineras a menos de 10 km de la ubicación (si no hay ninguna, el de toda la provincia). En Ajustes es solo una casilla. `provincia` es el código de provincia del Ministerio (`08` Barcelona, `17` Girona…; lista en [`catalog/fuel.py`](../src/panel_diario/catalog/fuel.py)), y Ajustes lo saca de la ciudad del tiempo. API pública de precios de carburantes del Ministerio, sin clave, solo España.
+- `carburants`: precio medio de la gasolina 95, la gasolina 98 y el diésel entre las gasolineras a menos de 10 km de la ubicación (si no hay ninguna, el de toda la provincia). En Ajustes es solo una casilla. `provincia` es el código de provincia del Ministerio (`08` Barcelona, `17` Girona…; lista en [`catalog/fuel.py`](../src/panel_diario/catalog/fuel.py)), y Ajustes lo saca de la ciudad del tiempo. El nombre de la provincia sale en el idioma del panel: en catalán, el catalán; en castellano e inglés, el oficial en castellano. API pública de precios de carburantes del Ministerio, sin clave, solo España.
 
 ## Plans (`plans`)
 
@@ -52,17 +52,33 @@ La Agenda la alimentan los equipamientos y los ayuntamientos: museos, centros de
 - Equipos y F1: API pública de ESPN. MotoGP: API pública de resultados de motogp.com (ESPN no la tiene). Las dos son sin clave y no oficiales: si no responden, se muestra el último dato bueno.
 - Descartados (comprobado el 10-11-2026): Euroliga y ACB (ESPN no publica sus partidos), voleibol (solo la liga universitaria de EE. UU.), rugbi (da los equipos, pero el calendario sale vacío), balonmano y tenis (no hay datos; el tenis, además, es de jugadores).
 
-## Borsa (`borsa`)
+## Listas de mercado (`indices`, `acciones`, `etf`, `cripto`)
 
-- `indexs`: símbolos de Yahoo Finance de los índices o activos a seguir (IBEX 35 `^IBEX`, Euro Stoxx 50 `^STOXX50E`, S&P 500 `^GSPC`, Nasdaq `^IXIC`, oro, Brent, euro/dólar, bitcoin…; la lista de Ajustes está en [`catalog/markets.py`](../src/panel_diario/catalog/markets.py)). Cada uno muestra el precio y la variación respecto al cierre de la sesión anterior.
-- `moviments`: listas de valores del día del mercado de EE. UU.: `day_gainers` (los que más suben), `day_losers` (los que más bajan), `most_actives` (los más negociados). Cinco valores por lista.
-- Sin `borsa` (o con las dos listas vacías), la sección no se muestra. Yahoo Finance no es un servicio oficial: si un índice no responde se omite; si no responde ninguno, se muestra el último dato bueno.
+Cuatro secciones con la misma forma. En Ajustes › Mercados, cada lista tiene su catálogo de los más negociados (en [`catalog/markets.py`](../src/panel_diario/catalog/markets.py)), un buscador de Yahoo Finance que solo ofrece valores de su tipo, flechas para ordenar y un botón para quitar.
 
-## El teu ETF o acció, opcional (`drawdown`)
+```json
+"indices":  {"valores": [{"simbolo": "^IBEX"}, {"simbolo": "^GSPC"}]},
+"acciones": {"valores": [{"simbolo": "SAN.MC", "nombre": "El meu banc"}], "del_dia": ["day_gainers_es"]},
+"etf":      {"valores": [{"simbolo": "VWCE.DE"}], "del_dia": []},
+"cripto":   {"valores": [{"simbolo": "BTC-EUR"}]}
+```
 
-- `ticker`: símbolo del ETF o la acción en Yahoo Finance (p. ej. `VWCE.DE` para el Vanguard FTSE All-World o `EUNL.DE` para el MSCI World; Ajustes ofrece los 10 más negociados). Vacío = sección oculta. `nombre`: cómo quieres que aparezca.
-- `niveles`: a partir de qué caída (`caida`, en %) cuánto aportar de más ese mes, en % sobre tu aportación habitual (`extra_pct`; 100 = el doble). El último puede ser `"toda_la_reserva": true`. Por defecto: −10 % → +50 %, −20 % → +100 %, −30 % → +200 %, −40 % → toda la reserva. El widget no guarda importes.
-- Caída = (precio actual − máximo histórico) / máximo histórico, con todos los cierres del ETF desde que cotiza. Si Yahoo no responde, se muestra el último dato guardado con un aviso.
+- `valores`: en el orden en que salen. Cada uno con `simbolo` (de Yahoo Finance), y si hace falta `nombre` (un nombre propio, que sustituye al de la fuente) y `tradingview` (el símbolo de TradingView, p. ej. `BME:SAN`; los del catálogo ya lo llevan y, para los demás, Ajustes lo deduce de la bolsa). Cada valor muestra el precio con su moneda, la variación respecto al cierre anterior y un minigráfico de la última semana (verde si acaba por encima de donde empezó, rojo si no). Con símbolo de TradingView, un clic abre su gráfico allí.
+- `del_dia` (solo Acciones y ETF): listas del día de Yahoo, con cinco valores cada una. Acciones: `day_gainers`, `day_losers`, `most_actives` (EE. UU.) y `day_gainers_es`, `day_losers_es`, `most_actives_es` (España). ETF: `most_actives_etfs` (EE. UU.).
+- Cripto usa pares en euros (`BTC-EUR`); si una moneda no tiene par en euros, el buscador ofrece el de dólares.
+- Una lista sin valores ni listas del día queda «por configurar» y no se ve. Yahoo Finance no es un servicio oficial: un valor que no responde se omite; si no responde ninguno, se muestra el último dato bueno. Ajustes marca los valores de los que Yahoo ya no da datos (fusiones, exclusiones de bolsa) para que los quites.
+- Los valores de las cuatro listas se piden juntos, hasta 20 por petición, con el intervalo general.
+
+## Seguimiento de caídas, opcional (`drawdown`)
+
+```json
+"drawdown": {"seguidos": [{"simbolo": "VWCE.DE", "niveles": [{"caida": -10, "extra_pct": 50}, {"caida": -40, "toda_la_reserva": true}]}],
+             "actualizar_minutos": 30, "recalcular_dias": 7}
+```
+
+- `seguidos`: los valores que sigues, en el orden en que salen; cada uno ha de estar en alguna de las cuatro listas (en Ajustes, una casilla al lado de cada valor). Un seguido que quitas de su lista deja de seguirse al guardar (Ajustes avisa de que se pierden sus niveles). Sin seguidos, la sección no se ve.
+- `niveles` de cada seguido: a partir de qué caída (`caida`, en %) cuánto aportar de más ese mes, en % sobre tu aportación habitual (`extra_pct`; 100 = el doble). El último puede ser `"toda_la_reserva": true`. Sin `niveles`, los de por defecto: −10 % → +50 %, −20 % → +100 %, −30 % → +200 %, −40 % → toda la reserva. El widget no guarda importes.
+- Caída = (precio actual − máximo histórico) / máximo histórico, con todos los cierres diarios del valor desde que cotiza. Si Yahoo no responde, se muestra el último dato guardado con un aviso.
 - `actualizar_minutos` (30 por defecto): cada cuánto se pide el precio, independiente del intervalo general. `recalcular_dias` (7): cada cuántos días se vuelve a bajar el histórico entero.
 
 ## Noticias
@@ -81,6 +97,6 @@ Ajustes lo escribe todo a partir de dos elecciones: los medios (`medios_triats`)
 ## Otros
 
 - `idioma`: idioma de la interfaz: `"ca"`, `"es"` o `"en"`. Sin él (la primera vez), el de Windows si es uno de esos tres y, si no, inglés. Las noticias salen siempre en su idioma original.
-- `secciones.orden`: el orden de las secciones en el panel (ids: `avisos`, `tiempo`, `aire`, `agenda`, `plans`, `llum`, `carburants`, `borsa`, `drawdown`, `esports`, `noticias`). Una sección que falte va al final, en su orden por defecto. Las ocultas no se piden a la red. `secciones.ocultas`: las que no quieres ver aunque estén configuradas. En Ajustes › Secciones se arrastran y se marcan.
+- `secciones.orden`: el orden de las secciones en el panel (ids: `avisos`, `tiempo`, `aire`, `agenda`, `plans`, `llum`, `carburants`, `indices`, `acciones`, `etf`, `cripto`, `drawdown`, `esports`, `noticias`). Una sección que falte va al final, en su orden por defecto. Las ocultas no se piden a la red. `secciones.ocultas`: las que no quieres ver aunque estén configuradas. En Ajustes › Secciones se arrastran y se marcan.
 - `ficha_escritorio.modo`: `"escritorio"` deja la píldora a la altura de los iconos (detrás de las ventanas, visible con Win+D); `"encima"`, siempre por encima. `activa: false` la quita.
 - `atajo_teclado`: atajo para abrir el panel. `actualizar_minutos`: cada cuánto se refrescan los datos (mínimo 10). Lo siguen todas las secciones salvo el seguimiento de caídas, que tiene el suyo (`drawdown.actualizar_minutos`). «Actualitza ara» las refresca todas.
