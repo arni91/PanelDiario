@@ -1,6 +1,6 @@
 # Configuración y datos personales (ver AGENTS.md, sección Privacidad)
 config.json
-config.json.bak
+config.json*.bak
 .privado/
 .env
 
