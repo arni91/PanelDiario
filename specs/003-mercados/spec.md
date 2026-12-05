@@ -1,5 +1,5 @@
 # Spec 003 — Mercados (versión 6.1.0)
-Estado: aprobada (2026-12-04)
+Estado: implementada (2026-12-05)
 
 ## Contexto y objetivo
 Los mercados del panel se quedaron cortos: una sección «Borsa» con índices y las listas del día de EE. UU., y un seguimiento de caídas de un solo ETF. Las criptomonedas son solo «Bitcoin» (en dólares) dentro de los índices, y los ETF que se ofrecen son una lista fija de nueve. No hay ningún gráfico de tendencia ni forma de abrir un valor en la herramienta de gráficos que ya usa el usuario.
