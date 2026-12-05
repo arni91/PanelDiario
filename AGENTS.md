@@ -26,7 +26,7 @@ Widget de escritorio para Windows: una píldora con el tiempo que, al hacer clic
 - Noticias en su idioma, sin traducir. Pestañas, equipos y textos salen de config.json, nunca fijos en el código.
 - Una sección nueva: `sections/<id>.py` (con sus `campos`), `ui/panel/sections/<id>.js`, sus textos en los tres idiomas y su dato en demo.json; nada más (docs/decisiones/0001).
 - RSS: comprobar que responde con noticias recientes antes de añadirlo; los descartados, a docs/fonts.md.
-- Repositorio público: lo personal (claves, URLs iCal, ubicación, importes, gustos) vive solo en config.json, config.json.bak y `.privado/`. Demo, tests y capturas con datos inventados.
+- Repositorio público: lo personal (claves, URLs iCal, ubicación, importes, gustos) vive solo en config.json, sus copias `config.json*.bak` y `.privado/`. Demo, tests y capturas con datos inventados.
 - Un fallo se reproduce primero con un test; si solo se ve con ventanas reales, se prueba con `--demo` y se apunta en docs/trampas.md.
 - **Lee `docs/trampas.md` antes de tocar pywebview, Win32, uv, .bat o las peticiones con secretos en la URL.**
 
