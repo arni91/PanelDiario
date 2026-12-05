@@ -34,6 +34,7 @@ def pintar(
     esos clics: (atributo data-*, valor)). `pintor`: otro fichero de pintor (los tests de formato.js)."""
     assert NODE
     ficheros = [UI / "common" / "util.js", UI / "common" / "i18n.js", UI / "panel" / "formato.js"]
+    ficheros.append(UI / "panel" / "mercado.js")
     ficheros.append(pintor or UI / "panel" / "sections" / f"{id_}.js")
     entrada = {
         "ficheros": [str(f) for f in ficheros],

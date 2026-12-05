@@ -76,8 +76,9 @@ def test_error_de_config_en_su_idioma(tmp_path: Path) -> None:
 
 CLAVES_DE_CATALOGO = [
     *(f"pestanas.{s}" for s in outlets.SECTIONS),
-    *(f"borsa.lista.{m}" for m in markets.MOVERS),
-    *(f"borsa.grupo.{g}" for g in {i.group for i in markets.INDICES}),
+    *(f"mercados.del_dia.{i}" for ids in markets.DEL_DIA.values() for i in ids),
+    *(f"mercados.grupo.{v.grupo}" for valores in markets.CATALOGO.values() for v in valores),
+    *(f"mercados.titulo.{lista}" for lista in markets.CATALOGO),
     *(f"esports.deporte.{s}" for s in sports.SPORTS),
     *(f"plans.interes.{i}" for i in interests.INTERESTS),
     *(f"carburants.producto.{p.id}" for p in fuel.PRODUCTS),

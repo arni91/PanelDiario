@@ -57,9 +57,9 @@ def test_textos_en_el_idioma_pedido_o_el_actual() -> None:
 def test_guardar_valido_entrega_la_config_limpia() -> None:
     recibidas: list[dict] = []
     api = ApiAjustes(plantilla(), recibidas.append, modo="guiat")
-    nueva = {**plantilla(), "idioma": "es", "drawdown": {**plantilla()["drawdown"], "ticker": " vwce.de "}}
+    nueva = {**plantilla(), "idioma": "es", "etf": {"valores": [{"simbolo": " vwce.de "}], "del_dia": []}}
     r = api.guardar(nueva)
-    assert r["ok"] is True and recibidas[0]["drawdown"]["ticker"] == "VWCE.DE"
+    assert r["ok"] is True and recibidas[0]["etf"]["valores"] == [{"simbolo": "VWCE.DE"}]
     assert api._modo == "ajustes"  # tras el modo guiado, la próxima vez se abre como Ajustes
 
 

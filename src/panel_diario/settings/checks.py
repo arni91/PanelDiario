@@ -8,8 +8,11 @@ from __future__ import annotations
 
 from typing import Any
 
+from panel_diario import i18n
 from panel_diario.catalog import fuel
-from panel_diario.sources import agenda, comun, drawdown, noticias
+from panel_diario.catalog import markets as catalogo_mercados
+from panel_diario.sources import agenda, comun, noticias
+from panel_diario.sources import markets as mercados
 
 
 class Invalido(ValueError):
@@ -39,19 +42,6 @@ PAISES_METEOALARM = {
     "GB": "united-kingdom",
 }
 FEED_METEOALARM = "https://feeds.meteoalarm.org/feeds/meteoalarm-legacy-atom-{}"
-
-# ETF UCITS indexados más negociados, con su ticker de Xetra en Yahoo Finance (verificados).
-ETF_HABITUALES = [
-    {"ticker": "VWCE.DE", "nombre": "Vanguard FTSE All-World"},
-    {"ticker": "EUNL.DE", "nombre": "iShares Core MSCI World"},
-    {"ticker": "XDWD.DE", "nombre": "Xtrackers MSCI World"},
-    {"ticker": "IUSQ.DE", "nombre": "iShares MSCI ACWI"},
-    {"ticker": "SPYI.DE", "nombre": "SPDR MSCI ACWI IMI"},
-    {"ticker": "SXR8.DE", "nombre": "iShares Core S&P 500"},
-    {"ticker": "VUAA.DE", "nombre": "Vanguard S&P 500"},
-    {"ticker": "SXRV.DE", "nombre": "iShares Nasdaq 100"},
-    {"ticker": "IS3N.DE", "nombre": "iShares Core MSCI EM IMI"},
-]
 
 # Ciudades de un clic en Ajustes; su nombre, en cada idioma, en ui/i18n (ajustes.ciudad.lugar.<id>),
 # que es también lo que se busca en Open-Meteo (Saragossa en catalán, Zaragoza en castellano)
@@ -123,18 +113,81 @@ def cambios_de_lugar(lugar: dict, avisos_actuales: dict | None = None) -> dict:
     return cambios
 
 
-def validar_ticker(ticker: str) -> dict:
-    """Comprueba en Yahoo Finance que el ticker existe y devuelve su nombre y precio."""
-    ticker = ticker.strip().upper()
-    if not ticker:
-        raise Invalido("ajustes.error.ticker_vacio")
-    meta = drawdown._yahoo_chart(ticker, "5d")["meta"]  # misma consulta que usa la sección de caídas
+def catalogo_mercados_ajustes() -> dict[str, list[dict]]:
+    """Los catálogos de las listas de mercado para Ajustes (spec 003, RF-15): por lista, cada valor con
+    su símbolo, su nombre (o la clave del genérico, «Or»), su TradingView y la clave de su grupo."""
     return {
-        "ticker": ticker,
-        "nombre": meta.get("longName") or meta.get("shortName") or ticker,
-        "moneda": meta.get("currency", ""),
-        "precio": meta.get("regularMarketPrice"),
+        lista: [
+            {
+                "simbolo": v.simbolo,
+                "nombre": v.nombre,
+                "clave": f"mercados.valor.{v.simbolo}" if i18n.existe(f"mercados.valor.{v.simbolo}", "ca") else "",
+                "tradingview": v.tradingview,
+                "grupo_clave": f"mercados.grupo.{v.grupo}",
+            }
+            for v in valores
+        ]
+        for lista, valores in catalogo_mercados.CATALOGO.items()
     }
+
+
+def buscar_valor(texto: str, lista: str) -> list[dict]:
+    """Valores de Yahoo del tipo de la lista que coinciden con `texto` (spec 003, RF-16 y RF-17)."""
+    if lista not in mercados.TIPOS:
+        raise Invalido("mercados.lista_desconocida")
+    if not texto.strip():
+        raise Invalido("ajustes.error.valor_vacio")
+    return mercados.buscar(texto, lista)
+
+
+def valores_sin_datos(simbolos: list[str]) -> list[str]:
+    """Los símbolos que Yahoo ya no devuelve (fusión, exclusión de bolsa): Ajustes los marca para
+    quitarlos (spec 003, casos límite)."""
+    con_datos = mercados.cotizaciones(simbolos)
+    return [s for s in dict.fromkeys(simbolos) if s and s not in con_datos]
+
+
+def valores(lista: Any) -> list[dict]:
+    """Los valores de una lista limpios: símbolo sin espacios, sin repetidos y sin claves vacías."""
+    if not isinstance(lista, list):
+        raise Invalido("mercados.valor_invalido")
+    limpios: list[dict] = []
+    vistos: set[str] = set()
+    for v in lista:
+        if not isinstance(v, dict) or not str(v.get("simbolo") or "").strip():
+            raise Invalido("mercados.valor_invalido")
+        simbolo = str(v["simbolo"]).strip().upper()
+        if simbolo in vistos:
+            continue
+        vistos.add(simbolo)
+        limpio = {**v, "simbolo": simbolo}
+        for clave in ("nombre", "tradingview"):
+            texto = str(v.get(clave) or "").strip()
+            if texto:
+                limpio[clave] = texto
+            else:
+                limpio.pop(clave, None)
+        limpios.append(limpio)
+    return limpios
+
+
+def seguidos(lista: Any, en_listas: set[str]) -> list[dict]:
+    """Valores seguidos limpios: solo los que siguen en alguna lista (spec 003, casos límite), sin
+    repetidos y con sus niveles limpios (o sin niveles: los de por defecto)."""
+    if not isinstance(lista, list):
+        raise Invalido("mercados.valor_invalido")
+    limpios: list[dict] = []
+    for s in lista:
+        if not isinstance(s, dict):
+            raise Invalido("mercados.valor_invalido")
+        simbolo = str(s.get("simbolo") or "").strip().upper()
+        if simbolo not in en_listas or any(x["simbolo"] == simbolo for x in limpios):
+            continue
+        limpio: dict = {"simbolo": simbolo}
+        if s.get("niveles"):
+            limpio["niveles"] = niveles(s["niveles"])
+        limpios.append(limpio)
+    return limpios
 
 
 def verificar_rss(url: str) -> dict:

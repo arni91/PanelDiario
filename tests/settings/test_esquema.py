@@ -91,8 +91,9 @@ def test_la_plantilla_es_valida() -> None:
         ("idioma", "fr", "ajustes.error.opcion"),
         ("ficha_escritorio.modo", "flotant", "ajustes.error.opcion"),
         ("agenda.ical_urls", ["http://insegura.example/x.ics"], "ajustes.error.ical_https"),
-        ("drawdown.niveles", [{"caida": "x"}], "ajustes.error.nivel"),
-        ("borsa.indexs", ["^NOEXISTE"], "borsa.indice_desconocido"),
+        ("acciones.valores", [{"simbolo": " "}], "mercados.valor_invalido"),
+        ("acciones.del_dia", ["inventada"], "ajustes.error.opcion"),
+        ("drawdown.seguidos", [{"simbolo": "^IBEX", "niveles": [{"caida": "x"}]}], "ajustes.error.nivel"),
     ],
 )
 def test_un_valor_erroneo_se_marca_en_su_campo(ruta: str, valor: Any, clave: str) -> None:
@@ -113,13 +114,15 @@ def test_un_dato_que_falta_no_impide_guardar() -> None:
 def test_preparar_limpia_y_no_toca_la_original() -> None:
     cfg = {**plantilla(), "idioma": "ca"}
     cfg["agenda"]["ical_urls"] = [" webcal://cal.example.com/a.ics ", ""]
-    cfg["drawdown"]["ticker"] = " ejemplo.de "
+    cfg["etf"] = {"valores": [{"simbolo": " ejemplo.de ", "nombre": ""}], "del_dia": []}
+    cfg["drawdown"]["seguidos"] = [{"simbolo": "EJEMPLO.DE"}, {"simbolo": "QUITADO.DE"}]
     cfg["esports"] = {"equips": [{"lliga": "soccer/esp.1", "id": 7, "nom": " Equip "}], "f1": True}
     original = json.dumps(cfg)
     limpia, errores = esquema.preparar(cfg)
     assert errores == {} and json.dumps(cfg) == original
     assert limpia["agenda"]["ical_urls"] == ["https://cal.example.com/a.ics"]
-    assert limpia["drawdown"]["ticker"] == "EJEMPLO.DE"
+    assert limpia["etf"]["valores"] == [{"simbolo": "EJEMPLO.DE"}]
+    assert limpia["drawdown"]["seguidos"] == [{"simbolo": "EJEMPLO.DE"}]  # el quitado de las listas, fuera
     assert limpia["esports"] == {
         "equips": [{"lliga": "soccer/esp.1", "id": "7", "nom": "Equip"}],
         "f1": True,

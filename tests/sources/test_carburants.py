@@ -56,7 +56,7 @@ def test_media_de_cada_combustible_cerca_de_casa(ministerio: list[str]) -> None:
 
 def test_sin_gasolineras_cerca_la_media_de_la_provincia(ministerio: list[str]) -> None:
     r = carburants.obtener_carburants({**CFG, "ubicacion": {"lat": 40.0, "lon": -3.0}})
-    assert r["zona"] == {"provincia": "Girona"} and r["preus"][0]["gasolineres"] == 4
+    assert r["zona"] == {"provincia": "17"} and r["preus"][0]["gasolineres"] == 4
 
 
 def test_combustible_que_no_vende_nadie() -> None:

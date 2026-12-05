@@ -1,0 +1,58 @@
+{
+ "finance": {
+  "result": [
+   {
+    "id": "8d1545dc-2fd9-4cac-854e-88f74c54b5dc",
+    "title": "Most Actives - Spain",
+    "quotes": [
+     {
+      "symbol": "SAI.MC",
+      "shortName": "SUBSTRATE ARTIFICIAL INTELLIGEN",
+      "longName": "Substrate Artificial Inteligence, S.A.",
+      "regularMarketPrice": 0.0244,
+      "regularMarketChangePercent": -16.151207,
+      "currency": "EUR",
+      "quoteType": "EQUITY"
+     },
+     {
+      "symbol": "NYE.MC",
+      "shortName": "NYESA VALORES CORPORACION S.A.",
+      "longName": "Nyesa Valores Corporaci\u00f3n, S.A.",
+      "regularMarketPrice": 0.0023,
+      "regularMarketChangePercent": -4.166669,
+      "currency": "EUR",
+      "quoteType": "EQUITY"
+     },
+     {
+      "symbol": "SAN.MC",
+      "shortName": "BANCO SANTANDER S.A.",
+      "longName": "Banco Santander, S.A.",
+      "regularMarketPrice": 10.644,
+      "regularMarketChangePercent": -1.8624346,
+      "currency": "EUR",
+      "quoteType": "EQUITY"
+     },
+     {
+      "symbol": "CITY.MC",
+      "shortName": "CLUB DE FUTBOL INTERCITY, S.A.D",
+      "longName": "Club De Futbol Intercity Sad",
+      "regularMarketPrice": 0.0084,
+      "regularMarketChangePercent": -4.5454574,
+      "currency": "EUR",
+      "quoteType": "EQUITY"
+     },
+     {
+      "symbol": "TEF.MC",
+      "shortName": "TELEFONICA,S.A.",
+      "longName": "Telef\u00f3nica, S.A.",
+      "regularMarketPrice": 3.402,
+      "regularMarketChangePercent": 1.2801423,
+      "currency": "EUR",
+      "quoteType": "EQUITY"
+     }
+    ]
+   }
+  ],
+  "error": null
+ }
+}
