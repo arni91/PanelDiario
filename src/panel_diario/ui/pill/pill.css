@@ -1,0 +1,34 @@
+/* Píldora: papel o tinta de tema.css, filete de 1 px de tinta para no perderse sobre un
+   escritorio del mismo tono, temperatura en la monoespaciada y lluvia probable en el color de acento.
+   Solo var(--…): ni colores, ni familias, ni radios propios (tests/ui/test_pill_diseno.py). */
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; background: var(--panel); }
+body { font-family: var(--serif); color: var(--text); user-select: none; cursor: pointer; }
+.ficha {
+  height: 100%; position: relative;
+  display: flex; align-items: center; justify-content: center; gap: var(--esp-2); padding: 0 var(--esp-3);
+  /* Sin esquinas redondeadas: la ventana es rectangular y el filete la recorre entera */
+  background: var(--panel); border: var(--filete) solid var(--text); border-radius: var(--radius);
+  transition: background-color .15s ease;
+}
+.ficha:hover { background: var(--panel-2); }
+.ficha.pulsada { box-shadow: inset 0 0 0 var(--filete) var(--text); }  /* el filete, doble mientras se pulsa */
+.ficha.arrastrando { cursor: grabbing; }
+.ico { font-size: 16px; line-height: 1; display: flex; }
+.temp { font-family: var(--mono); font-size: var(--t-l); font-weight: 500; line-height: 1;
+        font-variant-numeric: tabular-nums; }
+/* Máxima y mínima: ↑ y ↓ son de IBM Plex Mono (Newsreader no los tiene) */
+.rango { font-family: var(--mono); font-size: var(--t-xs); color: var(--muted); white-space: nowrap; line-height: 1; }
+/* Probabilidad de lluvia: discreta normalmente; en acento y más gruesa si es probable (>= 40 %) */
+.lluvia { font-family: var(--mono); font-size: var(--t-xs); color: var(--muted); white-space: nowrap; line-height: 1;
+          display: flex; align-items: center; gap: 1px; }
+.lluvia.alta { color: var(--accent); font-weight: 600; }
+/* Vacías no ocupan sitio (ni el hueco del gap): así la medida de ajustarAncho es exacta */
+.rango:empty, .lluvia:empty { display: none; }
+/* Aviso meteorológico: un cuadradito del color de su nivel en la esquina, unido al filete (el amarillo no se
+   distingue del papel sin él); fuera del margen del texto, para no tapar el «%» */
+.aviso { position: absolute; top: 0; right: 0; width: 8px; height: 8px; display: none;
+         border-left: var(--filete) solid var(--text); border-bottom: var(--filete) solid var(--text); }
+.aviso.amarillo { display: block; background: var(--amarillo); }
+.aviso.naranja  { display: block; background: var(--naranja); }
+.aviso.rojo     { display: block; background: var(--rojo); }

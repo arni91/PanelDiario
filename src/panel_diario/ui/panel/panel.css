@@ -1,0 +1,276 @@
+/* Panel desplegable (dirección A «Hoja de periódico»): solo var(--…) de ../common/tema.css,
+   sin colores, familias ni radios propios (lo comprueba tests/ui/test_diseno.py). Tarjetas sin caja:
+   filete grueso de tinta arriba, cuadradito de acento ante el título y filetes finos entre filas. Los
+   espaciados son --esp-*, así la densidad compacta los reduce. */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--bg); color: var(--text);
+  font-family: var(--serif); font-size: var(--t-m); line-height: var(--interlineado);
+  display: flex; flex-direction: column; overflow: hidden;
+  border: var(--filete) solid var(--line); border-radius: var(--radius);
+  user-select: none;
+}
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+.muted { color: var(--muted); }
+/* Cifras: monoespaciada con cifras tabulares, para que una columna quede alineada */
+.num, .act, .hace, .temp, .hora, .dia .mx, .dia .mn, .dia .p, .ev .h, .res, .llum-ara, .llum-eix,
+.dd-caida, .dd-cab .pr, .dd-barra .tick, .dd-nivel .p, .gas b, .valor .preu, .valor .canvi, .plegar-n, .version {
+  font-family: var(--mono); font-variant-numeric: tabular-nums;
+}
+
+/* Cabecera: la fecha como la de un diario. Sin filete debajo: la primera tarjeta ya abre con el suyo
+   (revisión 6.2.1) */
+header {
+  display: flex; align-items: center; gap: var(--esp-2);
+  margin: 0 var(--esp-4); padding: var(--esp-3) 0 var(--esp-2);
+}
+header h1 { font-size: var(--t-xl); font-weight: 600; letter-spacing: -.01em; line-height: 1.15;
+            margin: 0; flex: 1; cursor: move; padding: var(--esp-1) 0; }
+header h1::first-letter { text-transform: uppercase; }
+header .act { cursor: move; font-size: var(--t-xs); color: var(--muted); }
+.icon-btn {
+  width: 28px; height: 28px; border-radius: var(--radio-control); display: grid; place-items: center;
+  color: var(--muted); font-size: var(--t-l);
+}
+.icon-btn:hover { background: var(--panel-2); color: var(--text); }
+.girando { animation: gira 1s linear infinite; }
+@keyframes gira { to { transform: rotate(360deg); } }
+
+/* Solo desplazamiento vertical: nada puede ensanchar el panel (overflow-x: hidden) */
+main { flex: 1; overflow-y: auto; overflow-x: hidden; padding: var(--esp-3) var(--esp-3) var(--esp-3);
+       display: flex; flex-direction: column; gap: var(--esp-3); }
+.card { min-width: 0; overflow-wrap: anywhere; }
+main > * { flex-shrink: 0; }
+main::-webkit-scrollbar { width: 8px; }
+main::-webkit-scrollbar-thumb { background: var(--line); border-radius: var(--radius); }
+
+.card { background: var(--panel); border-top: var(--filete-grueso) solid var(--text); border-radius: var(--radius);
+        padding: var(--esp-3) var(--esp-4); }
+
+/* Título de sección: serif seminegra con el cuadradito de acento delante (sin emoji) */
+.card h3 { margin: 0 0 var(--esp-2); font-size: var(--t-l); font-weight: 600; line-height: 1.25;
+           display: flex; align-items: baseline; gap: var(--esp-2); }
+/* En la primera línea del título, también si pasa a dos */
+.card h3::before { content: ""; flex: 0 0 auto; width: 7px; height: 7px; background: var(--accent);
+                  align-self: flex-start; margin-top: calc((1.25em - 7px) / 2); }
+/* La hora del dato junto al título (cierre de mercado), en pequeño */
+.card h3 .h3-dato { font-family: var(--mono); font-size: var(--t-xs); font-weight: 400; color: var(--muted); }
+.nota { font-size: var(--t-s); font-style: italic; color: var(--muted); }
+
+/* Avisos meteorológicos: el color oficial de su nivel y su texto (el nivel también va escrito) */
+.aviso {
+  display: flex; flex-wrap: wrap; gap: var(--esp-2); align-items: center; padding: var(--esp-2) var(--esp-3);
+  font-size: var(--t-s); font-weight: 600; color: var(--sobre-aviso);
+}
+.avisos-lista { display: flex; flex-direction: column; gap: var(--esp-1); }
+.aviso.amarillo { background: var(--amarillo); }
+.aviso.naranja { background: var(--naranja); }
+.aviso.rojo { background: var(--rojo); color: var(--sobre-aviso-rojo); }
+.aviso-detalle { flex-basis: 100%; font-size: var(--t-xs); font-weight: 400; margin: 0 0 0 calc(var(--esp-4) + var(--esp-1)); }
+
+/* Tiempo */
+.tiempo-top { display: flex; align-items: center; gap: var(--esp-3); }
+.tiempo-top .ico { font-size: calc(var(--t-xl) * 2); line-height: 1; display: flex; }
+.tiempo-top .temp { font-size: calc(var(--t-xl) * 1.85); font-weight: 500; letter-spacing: -.04em; line-height: 1; }
+.tiempo-top .desc { flex: 1; min-width: 0; }
+.tiempo-top .desc b { font-size: var(--t-m); font-weight: 600; display: block; }
+.tiempo-top .desc span { font-size: var(--t-s); color: var(--muted); }
+.horas { display: flex; gap: 2px; margin-top: var(--esp-3); overflow-x: auto; padding: 2px 2px var(--esp-1); }
+.horas::-webkit-scrollbar { height: 0; }
+.hora { flex: 0 0 29px; text-align: center; font-size: var(--t-xs); padding: 2px 0; }
+.hora .i { font-size: var(--t-l); margin: 2px 0; }
+.hora .t { font-weight: 500; }
+/* Lluvia por hora: barras de tinta; la hora de ahora, en acento y con contorno */
+.barra { height: 22px; display: flex; align-items: flex-end; justify-content: center; margin-top: 3px; }
+.barra div { width: 6px; background: var(--muted); }
+.barra div.cero { background: var(--line); }
+.hora .p { color: var(--muted); min-height: 1.3em; }
+.hora.ahora { outline: var(--filete) solid var(--text); outline-offset: -1px; }
+.hora.ahora .barra div { background: var(--accent); }
+.dias { display: grid; grid-template-columns: repeat(6, 1fr); gap: var(--esp-1); margin-top: var(--esp-3);
+        border-top: var(--filete) solid var(--line); padding-top: var(--esp-3); }
+.dia { text-align: center; font-size: var(--t-xs); }
+.dia .n { color: var(--muted); text-transform: capitalize; }
+.dia .i { font-size: var(--t-xl); margin: 2px 0; }
+.dia .mx { font-weight: 500; }
+.dia .mn, .dia .p { color: var(--muted); }
+
+/* Deportes */
+.fila { display: grid; grid-template-columns: 1fr 1fr; gap: var(--esp-3); }
+.partido-prox { font-size: var(--t-m); }
+.partido-prox b { font-size: var(--t-m); display: block; }
+.partido-prox .num { font-size: var(--t-s); }
+.partido-prox .c { color: var(--muted); font-size: var(--t-xs); font-style: italic; }
+.equip + .equip { margin-top: var(--esp-3); padding-top: var(--esp-3); border-top: var(--filete) solid var(--line); }
+.partido-sec { font-size: var(--t-xs); color: var(--muted); margin-top: var(--esp-2);
+               border-top: var(--filete) solid var(--line); padding-top: var(--esp-2); }
+.partido-sec div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.res { font-weight: 500; }
+.res.v { color: var(--up); } .res.d { color: var(--down); }
+.up { color: var(--up); } .down { color: var(--down); }
+
+/* Agenda y planes */
+.agenda-cab { display: flex; align-items: center; gap: var(--esp-2); margin-bottom: var(--esp-2); }
+.agenda-cab h3 { margin: 0; flex: 1; }
+.plegar-n { font-size: var(--t-xs); font-weight: 400; color: var(--muted); }
+/* Botones de cabecera (hoy/semana, para ti/todo): el elegido, en tinta invertida */
+.mini-btn { font-size: var(--t-xs); min-height: 24px; padding: 0 var(--esp-3); border-radius: var(--radio-control);
+            border: var(--filete) solid var(--line); color: var(--muted); white-space: nowrap; }
+.mini-btn:hover { color: var(--text); border-color: var(--text); }
+.mini-btn.on { background: var(--text); border-color: var(--text); color: var(--panel); }
+.ev { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: var(--esp-2); padding: var(--esp-1) 0; align-items: baseline; }
+.ev > div { min-width: 0; }   /* sin esto, un texto largo sin espacios ensancha la columna */
+.ev + .ev { border-top: var(--filete) solid var(--line); }
+.ev .h { font-size: var(--t-s); font-weight: 500; white-space: nowrap; }
+/* Título: hasta 2 líneas y, si no cabe, "…" */
+.ev .t { font-size: var(--t-m); overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.ev .l { font-size: var(--t-xs); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ev .l a, .nota a, .todas-ocultas a { color: var(--text); cursor: pointer; text-decoration: underline;
+                                      text-decoration-color: var(--line); text-underline-offset: 2px; }
+.ev .l a:hover, .nota a:hover, .todas-ocultas a:hover { text-decoration-color: currentColor; }
+.dia-cab { font-size: var(--t-xs); font-weight: 600; color: var(--muted); text-transform: uppercase;
+           letter-spacing: .06em; margin: var(--esp-3) 0 2px; }
+.dia-cab:first-child { margin-top: 0; }
+/* Planes: como la agenda, clicables y con los intereses que coinciden */
+/* Columna de fechas de 112 px: "until Wed 30/12" (en, 15 caracteres de Plex Mono) cabe en una
+   línea; si un texto no cupiera, parte línea en vez de pisar el título (6.2.2) */
+.plan { cursor: pointer; grid-template-columns: 112px minmax(0, 1fr); }
+.plan .h { white-space: normal; }
+.plan:hover .t { text-decoration: underline; text-decoration-color: var(--line); }
+.plan .meta { display: flex; gap: var(--esp-1); flex-wrap: wrap; margin-top: 3px; }
+
+/* Caídas: un bloque por valor, al final de su lista. El color de cada nivel es un --nivel-* (caidas.js) */
+.dd-valor + .dd-valor { margin-top: var(--esp-4); padding-top: var(--esp-3); border-top: var(--filete) solid var(--line); }
+.dd-cab { display: flex; align-items: baseline; gap: var(--esp-2); margin-bottom: var(--esp-2); }
+.dd-cab h4 { margin: 0; flex: 1; font-size: var(--t-m); font-weight: 600; }
+.dd-cab .pr { font-size: var(--t-xs); color: var(--muted); white-space: nowrap; }
+.dd-top { display: flex; align-items: center; gap: var(--esp-3); }
+.dd-caida { font-size: calc(var(--t-xl) * 1.4); font-weight: 500; letter-spacing: -.04em; line-height: 1; }
+.dd-info { font-size: var(--t-s); color: var(--muted); }
+.dd-info b { color: var(--text); font-weight: 600; }
+.dd-barra { position: relative; height: 6px; margin: var(--esp-4) 0 calc(var(--esp-4) + 6px); }
+.dd-barra .marca { position: absolute; top: -5px; width: 3px; height: 16px;
+                   background: var(--text); box-shadow: 0 0 0 2px var(--panel); transform: translateX(-1.5px); }
+.dd-barra .tick { position: absolute; top: 9px; font-size: var(--t-xs); color: var(--muted); transform: translateX(-50%); }
+.dd-niveles { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: var(--esp-2); }
+.dd-nivel { border-top: var(--filete) solid var(--line); padding: var(--esp-1) 2px; text-align: center; font-size: var(--t-xs); }
+.dd-nivel .u, .dd-nivel .e { display: block; color: var(--muted); }
+.dd-nivel .p { display: block; font-size: var(--t-l); font-weight: 500; margin: 1px 0; }
+/* Nivel alcanzado: filete grueso de su color y la cifra en su color (además de ✓) */
+.dd-nivel.ok { border-top: var(--filete-grueso) solid currentColor; }
+.dd-accion { margin-top: var(--esp-3); padding: var(--esp-1) 0 var(--esp-1) var(--esp-3); font-size: var(--t-s); font-weight: 600;
+             border-left: var(--filete-grueso) solid currentColor; }
+/* Dato que no se ha podido actualizar (también el de las demás tarjetas) */
+.dd-aviso { margin-top: var(--esp-2); font-size: var(--t-xs); font-style: italic; color: var(--nivel-4); }
+
+/* Aire y polen: un cuadradito del color del nivel, con el nivel escrito al lado */
+.aire-fila { display: flex; align-items: center; gap: var(--esp-2); flex-wrap: wrap; }
+.aire-fila + .aire-fila { margin-top: var(--esp-1); }
+.punt { width: 9px; height: 9px; flex-shrink: 0; }
+
+/* Luz: precio de ahora y una barra por hora del día; la de ahora, con contorno */
+.llum-top { display: flex; align-items: center; gap: var(--esp-3); }
+.llum-ara { font-size: calc(var(--t-xl) * 1.2); font-weight: 500; line-height: 1; white-space: nowrap; }
+.llum-txt { font-size: var(--t-s); color: var(--muted); }
+.llum-txt b { color: var(--text); }
+.llum-barres { display: flex; align-items: flex-end; gap: 2px; height: 46px; margin-top: var(--esp-3); padding-top: 3px; }
+.llum-barres div { flex: 1; }
+.llum-barres div.ara { outline: var(--filete-grueso) solid var(--text); outline-offset: 1px; }
+.llum-eix { display: flex; justify-content: space-between; font-size: var(--t-xs); color: var(--muted); margin-top: 3px; }
+.llum-nota { font-size: var(--t-xs); font-style: italic; margin-top: var(--esp-2); }
+
+/* Carburantes: una columna por combustible, nombre arriba y precio medio debajo */
+.gas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--esp-2); padding: var(--esp-1) 0; }
+.gas small { display: block; font-size: var(--t-xs); }
+.gas b { font-size: var(--t-l); font-weight: 500; }
+
+/* Noticias: pestañas subrayadas en acento (la activa), titulares separados por filetes */
+.tabs { display: flex; flex-wrap: wrap; gap: 0 var(--esp-3); border-bottom: var(--filete) solid var(--line); }
+.tab {
+  flex: 0 0 auto; min-height: 24px; padding: var(--esp-1) 0; margin-bottom: calc(var(--filete) * -1);
+  font-size: var(--t-s); color: var(--muted); border-bottom: var(--filete-grueso) solid transparent;
+}
+.tab:hover { color: var(--text); }
+.tab.on { color: var(--text); font-weight: 600; border-bottom-color: var(--accent); }
+.lista { display: flex; flex-direction: column; }
+.noti { padding: var(--esp-3) 0; border-bottom: var(--filete) solid var(--line); cursor: pointer; }
+.noti:last-child { border-bottom: 0; }
+.noti:hover { background: var(--panel-2); }
+.noti .tit { font-size: var(--t-m); font-weight: 600; line-height: 1.3; }
+.noti .resum { font-size: var(--t-s); color: var(--muted); margin-top: 3px;
+               overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.noti .meta { font-size: var(--t-xs); color: var(--muted); margin-top: var(--esp-1); display: flex; gap: var(--esp-2);
+              flex-wrap: wrap; align-items: center; }
+.chip { border: var(--filete) solid var(--line); border-radius: var(--radio-control); padding: 0 var(--esp-2);
+        font-size: var(--t-xs); color: var(--muted); }
+.chip.tema { font-style: italic; }
+/* El medio de cada titular siempre a la vista: de dónde sale la información */
+.noti .medio { font-weight: 600; color: var(--text); }
+.etiqueta { display: inline-flex; gap: var(--esp-1); align-items: baseline; }
+.etiqueta + .etiqueta::before { content: "·"; color: var(--muted); margin-right: var(--esp-1); }
+#noticias h3 { margin: 0 0 var(--esp-2); }
+.periodo { display: flex; gap: var(--esp-2); margin: var(--esp-2) 0 2px; }
+.periodo:empty { display: none; }
+.noti.leida .tit { color: var(--muted); font-weight: 400; }
+
+.vacio { padding: var(--esp-4) var(--esp-2); text-align: center; color: var(--muted); font-size: var(--t-s); font-style: italic; }
+
+/* Listas de mercado: nombre, minigráfico, precio y variación (signo y ▲/▼) */
+.valores { display: flex; flex-direction: column; font-size: var(--t-s); }
+.valor { display: grid; grid-template-columns: minmax(0, 1fr) 56px 96px 76px; gap: var(--esp-2); align-items: center;
+         min-height: 24px; padding: var(--esp-1) 0; }
+.valor + .valor { border-top: var(--filete) solid var(--line); }
+.valor.enlace { cursor: pointer; }
+.valor.enlace:hover { background: var(--panel-2); }
+.valor .nom { font-size: var(--t-m); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.valor .nom small { font-family: var(--mono); font-size: var(--t-xs); color: var(--muted); margin-left: var(--esp-1); }
+.valor .preu { text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.valor .preu small { font-size: var(--t-xs); color: var(--muted); }
+.valor .canvi { text-align: right; font-weight: 500; white-space: nowrap; }
+.valor .canvi.puja { color: var(--up); }
+.valor .canvi.baixa { color: var(--down); }
+.mini { display: block; width: 56px; height: 18px; }
+.mini polyline { fill: none; stroke-width: var(--trazo); stroke-linejoin: round; stroke-linecap: round; stroke: var(--text); }
+.mini.puja polyline { stroke: var(--up); }
+.mini.baixa polyline { stroke: var(--down); }
+.mercat-sub { font-size: var(--t-xs); font-style: italic; color: var(--muted); margin: var(--esp-3) 0 2px;
+              border-top: var(--filete) solid var(--text); padding-top: var(--esp-1); }
+
+/* «fa X min» a la derecha del título de cada sección */
+.card h3 .hace { margin-left: auto; padding-left: var(--esp-2); font-size: var(--t-xs); font-weight: 400; color: var(--muted);
+                 white-space: nowrap; }
+/* Con «fa X min» (que ya empuja a la derecha), la flecha va pegada a él */
+main > .card > :first-child:has(.hace)::after { margin-left: 0; }
+/* En las cabeceras con botones (desplegada) o con el precio del ETF no cabe al lado: va debajo del
+   título, para no partirlo ni empujar los botones a otra línea */
+.card:not(.plegada) .agenda-cab h3, .dd-cab h3 { flex-wrap: wrap; row-gap: 2px; }
+.card:not(.plegada) .agenda-cab h3 .hace, .dd-cab h3 .hace { flex-basis: 100%; margin-left: 0; padding-left: calc(7px + var(--esp-2)); }
+
+footer { margin: 0 var(--esp-4); padding: var(--esp-2) 0 var(--esp-2); font-size: var(--t-xs); color: var(--muted);
+         display: flex; align-items: center; gap: var(--esp-2); border-top: var(--filete) solid var(--text); }
+footer .aviso-f { color: var(--down); cursor: help; }
+footer [data-ajustes] { cursor: pointer; text-decoration: underline dotted; }
+footer .pie-btn { margin: calc(var(--esp-1) * -1) 0; }
+/* Todas las secciones ocultas en Ajustes: un mensaje que lleva a Ajustes › Secciones */
+.todas-ocultas { text-align: center; color: var(--muted); font-style: italic; padding: 40px 20px; }
+.todas-ocultas.oculta { display: none; }
+.todas-ocultas a { display: inline-block; margin-top: var(--esp-2); font-style: normal; }
+
+/* Secciones plegables: la cabecera (primer elemento de la tarjeta) pliega y despliega, y mide al
+   menos 24 px de alto. Plegada solo se ve la cabecera y, si lo hay, el aviso de dato viejo. */
+main > .card > :first-child { cursor: pointer; min-height: 24px; align-items: center; }
+/* La flecha, siempre al final de la cabecera: un triángulo dibujado (las fuentes no tienen ▾ ▸) */
+main > .card > :first-child::after {
+  content: ""; flex: 0 0 auto; width: 9px; height: 6px; margin-left: auto; margin-right: 1px;
+  background: var(--muted); clip-path: polygon(0 0, 100% 0, 50% 100%); }
+main > .card.plegada > :first-child::after { width: 6px; height: 9px; margin-right: 2px; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+main > .card > :first-child:hover::after { background: var(--text); }
+main > .card.plegada > :not(:first-child):not(.dd-aviso) { display: none; }
+main > .card.plegada > :first-child, #noticias.plegada > h3 { margin-bottom: 0; }
+main > .card.plegada > :first-child h3 { margin: 0; }
+main > .card.plegada > :first-child > button { display: none; }
+main > .card.plegada > .dd-aviso { margin-top: var(--esp-2); }
+
+/* Secciones que el usuario ha ocultado: no se pintan aunque tengan datos */
+main > .card.oculta { display: none !important; }

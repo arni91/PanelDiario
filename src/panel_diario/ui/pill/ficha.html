@@ -1,0 +1,27 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Panel Diario - ficha</title>
+<!--
+  Ficha plana del escritorio (176x34): icono, temperatura, máx/mín y probabilidad de lluvia.
+  Clic = abrir/cerrar el panel. Mantener pulsado y mover = arrastrar la ficha.
+  Rectangular, con filete de 1 px de tinta.
+-->
+<link rel="stylesheet" href="../common/tema.css">
+<link rel="stylesheet" href="pill.css">
+</head>
+<body>
+  <div class="ficha" id="ficha" data-t-title="ficha.ayuda">
+    <span class="aviso" id="aviso"></span>
+    <span class="ico" id="ico"></span>
+    <span class="temp" id="temp">--°</span>
+    <span class="rango" id="rango"></span>
+    <span class="lluvia" id="lluvia"></span>
+  </div>
+<script src="../common/i18n.js"></script>
+<script src="../common/apariencia.js"></script>
+<script src="../common/iconos.js"></script>
+<script src="pill.js"></script>
+</body>
+</html>

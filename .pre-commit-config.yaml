@@ -1,0 +1,38 @@
+# Comprobaciones antes de cada commit (se instalan con: uv run python -m pre_commit install).
+# Hooks locales con `uv run`: usan las versiones fijadas en uv.lock, las mismas que en CI.
+# install deja puestos los dos tipos de hook: antes de cada commit y al escribir el mensaje.
+# Un hook sin stages corre solo antes del commit; el del mensaje lo dice con stages: [commit-msg].
+default_install_hook_types: [pre-commit, commit-msg]
+default_stages: [pre-commit]
+repos:
+  - repo: local
+    hooks:
+      - id: ruff-check
+        name: ruff (lint)
+        entry: uv run python -m ruff check --fix
+        language: system
+        types_or: [python, pyi]
+      - id: ruff-format
+        name: ruff (formato)
+        entry: uv run python -m ruff format
+        language: system
+        types_or: [python, pyi]
+      - id: mypy
+        name: mypy (tipos)
+        entry: uv run python -m mypy
+        language: system
+        types: [python]
+        pass_filenames: false   # mypy revisa todo el proyecto (configurado en pyproject.toml)
+      # Nada personal en lo versionado (lista local en .privado/terminos.txt). Igual que la plantilla.
+      - id: privacidad
+        name: revisión de privacidad
+        entry: uv run --no-project python scripts/check_privacy.py
+        language: system
+        pass_filenames: false
+        always_run: true
+      # Lo mismo en el mensaje de commit, que además no puede llevar rayas.
+      - id: privacidad-mensaje
+        name: revisión del mensaje de commit
+        entry: uv run --no-project python scripts/check_privacy.py --commit-msg
+        language: system
+        stages: [commit-msg]

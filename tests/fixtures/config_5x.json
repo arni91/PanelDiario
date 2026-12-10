@@ -1,0 +1,256 @@
+{
+  "ubicacion": {
+    "nombre": "Vilafranca del Penedès",
+    "lat": 41.3465,
+    "lon": 1.6977,
+    "zona_horaria": "Europe/Madrid"
+  },
+  "ficha_escritorio": {
+    "activa": true,
+    "modo": "escritorio"
+  },
+  "actualizar_minutos": 30,
+  "atajo_teclado": "ctrl+alt+n",
+  "titulares_por_pestana": 8,
+  "noticias_horas_max": 36,
+  "avisos_meteo": {
+    "activo": true,
+    "feed": "https://feeds.meteoalarm.org/feeds/meteoalarm-legacy-atom-spain",
+    "zonas": [
+      "Pirineu de Lleida"
+    ],
+    "zonas_excluir": []
+  },
+  "borsa": {
+    "indexs": [],
+    "moviments": [
+      "day_gainers"
+    ]
+  },
+  "drawdown": {
+    "nombre": "iShares Core MSCI World",
+    "ticker": "EUNL.DE",
+    "niveles": [
+      {
+        "caida": -10,
+        "extra_pct": 25
+      },
+      {
+        "caida": -20,
+        "extra_pct": 50
+      },
+      {
+        "caida": -30,
+        "extra_pct": 100
+      },
+      {
+        "caida": -40,
+        "extra_pct": 150
+      }
+    ],
+    "actualizar_minutos": 60,
+    "recalcular_dias": 7
+  },
+  "agenda": {
+    "ical_urls": [
+      "https://calendar.example.com/ical/inventat/basic.ics"
+    ],
+    "dias": 7
+  },
+  "esports": {
+    "equips": [
+      {
+        "id": "94",
+        "lliga": "soccer/esp.1",
+        "nom": "Equip Inventat"
+      }
+    ],
+    "f1": true,
+    "motogp": false
+  },
+  "claude": {
+    "api_key": "clau-inventada",
+    "modelo": "model-inventat",
+    "cada_horas": 6
+  },
+  "pestanas": [
+    {
+      "id": "portades",
+      "nombre": "Portades"
+    },
+    {
+      "id": "politica",
+      "nombre": "Política"
+    },
+    {
+      "id": "economia",
+      "nombre": "Economia"
+    },
+    {
+      "id": "internacional",
+      "nombre": "Internacional"
+    },
+    {
+      "id": "cultura",
+      "nombre": "Cultura"
+    },
+    {
+      "id": "tecnologia",
+      "nombre": "Tecnologia"
+    },
+    {
+      "id": "ia",
+      "nombre": "IA"
+    },
+    {
+      "id": "ciencia",
+      "nombre": "Ciència"
+    }
+  ],
+  "fuentes": {
+    "portades": [
+      {
+        "nombre": "Ara",
+        "url": "https://www.ara.cat/rss/",
+        "idioma": "ca"
+      },
+      {
+        "nombre": "BBC News",
+        "url": "https://feeds.bbci.co.uk/news/rss.xml",
+        "idioma": "en"
+      }
+    ],
+    "politica": [
+      {
+        "nombre": "Ara",
+        "url": "https://www.ara.cat/rss/politica/",
+        "idioma": "ca"
+      }
+    ],
+    "economia": [
+      {
+        "nombre": "Cinco Días",
+        "url": "https://feeds.elpais.com/mrss-s/pages/ep/site/cincodias.elpais.com/portada",
+        "idioma": "es"
+      }
+    ],
+    "internacional": [
+      {
+        "nombre": "The Guardian",
+        "url": "https://www.theguardian.com/world/rss",
+        "idioma": "en"
+      }
+    ],
+    "cultura": [
+      {
+        "nombre": "VilaWeb",
+        "url": "https://www.vilaweb.cat/categoria/cultura/feed/",
+        "idioma": "ca"
+      },
+      {
+        "nombre": "Google Noticias",
+        "url": "https://news.google.com/rss/search?q=concerts&hl=ca&gl=ES&ceid=ES:ca",
+        "agregador": true,
+        "tema": "concerts",
+        "horas_max": 72
+      }
+    ],
+    "tecnologia": [
+      {
+        "nombre": "Xataka",
+        "url": "https://www.xataka.com/feedburner.xml",
+        "idioma": "es"
+      }
+    ],
+    "ciencia": [
+      {
+        "nombre": "Nature",
+        "url": "https://www.nature.com/nature.rss",
+        "idioma": "en"
+      }
+    ],
+    "ia": [
+      {
+        "nombre": "Laboratori Inventat",
+        "url": "https://lab.example.com/rss.xml",
+        "idioma": "en",
+        "tema": "Oficial",
+        "horas_max": 720
+      },
+      {
+        "nombre": "Mitjà Inventat",
+        "url": "https://media.example.com/ai/feed",
+        "idioma": "en"
+      }
+    ]
+  },
+  "titulares_por_categoria": {
+    "portades": 20,
+    "politica": 12,
+    "economia": 12,
+    "internacional": 12,
+    "cultura": 12,
+    "tecnologia": 12,
+    "ciencia": 12
+  },
+  "max_per_font": {
+    "portades": 4,
+    "politica": 4,
+    "economia": 4,
+    "internacional": 4,
+    "cultura": 4,
+    "tecnologia": 4,
+    "ciencia": 4
+  },
+  "medios_excluidos": [],
+  "prioridad_medios": [
+    "Europa Press",
+    "BBC News",
+    "DW",
+    "Ara",
+    "Xataka",
+    "VilaWeb",
+    "Nature",
+    "The Guardian"
+  ],
+  "traduccio": {
+    "activa": true,
+    "idioma": "ca",
+    "conservar": [
+      "ca",
+      "es"
+    ]
+  },
+  "medios_triats": [
+    "Ara",
+    "VilaWeb",
+    "BBC News",
+    "The Guardian",
+    "Cinco Días",
+    "Xataka",
+    "Nature",
+    "Mitjà Inventat",
+    "Laboratori Inventat"
+  ],
+  "llum": {
+    "activa": true
+  },
+  "aire": {
+    "activa": true
+  },
+  "carburants": {
+    "activa": true,
+    "provincia": "08"
+  },
+  "plans": {
+    "activa": true,
+    "radi_km": 25,
+    "dies": 7,
+    "interessos": [
+      "concerts",
+      "teatre",
+      "mercats"
+    ],
+    "paraules": []
+  }
+}

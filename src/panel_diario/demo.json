@@ -1,0 +1,1284 @@
+{
+ "leidos": [],
+ "errores": {},
+ "fuentes_caidas": [],
+ "secciones": {
+  "tiempo": {
+   "lugar": "Girona",
+   "temp": 18,
+   "sensacion": 17,
+   "viento": 12,
+   "humedad": 70,
+   "lluvia_12h": 60,
+   "salida_sol": "08:12",
+   "puesta_sol": "18:41",
+   "horas": [
+    {
+     "temp": 18,
+     "lluvia": 0,
+     "codi": 2
+    },
+    {
+     "temp": 19,
+     "lluvia": 0,
+     "codi": 2
+    },
+    {
+     "temp": 20,
+     "lluvia": 10,
+     "codi": 3
+    },
+    {
+     "temp": 20,
+     "lluvia": 20,
+     "codi": 61
+    },
+    {
+     "temp": 21,
+     "lluvia": 40,
+     "codi": 63
+    },
+    {
+     "temp": 20,
+     "lluvia": 60,
+     "codi": 63
+    },
+    {
+     "temp": 19,
+     "lluvia": 30,
+     "codi": 61
+    },
+    {
+     "temp": 18,
+     "lluvia": 10,
+     "codi": 3
+    },
+    {
+     "temp": 17,
+     "lluvia": 0,
+     "codi": 1
+    },
+    {
+     "temp": 16,
+     "lluvia": 0,
+     "codi": 1
+    },
+    {
+     "temp": 16,
+     "lluvia": 0,
+     "codi": 1
+    },
+    {
+     "temp": 15,
+     "lluvia": 0,
+     "codi": 1
+    }
+   ],
+   "dias": [
+    {
+     "max": 21,
+     "min": 13,
+     "lluvia": 60,
+     "codi": 61
+    },
+    {
+     "max": 20,
+     "min": 12,
+     "lluvia": 10,
+     "codi": 2
+    },
+    {
+     "max": 22,
+     "min": 12,
+     "lluvia": 0,
+     "codi": 0
+    },
+    {
+     "max": 23,
+     "min": 13,
+     "lluvia": 0,
+     "codi": 0
+    },
+    {
+     "max": 19,
+     "min": 12,
+     "lluvia": 20,
+     "codi": 3
+    },
+    {
+     "max": 17,
+     "min": 11,
+     "lluvia": 80,
+     "codi": 63
+    }
+   ],
+   "codi": 2
+  },
+  "avisos": [
+   {
+    "nivel": "amarillo",
+    "orden": 1,
+    "tipo": 10,
+    "evento": {
+     "es": "Aviso de lluvias de nivel amarillo (ejemplo)",
+     "en": "Moderate rain warning (example)"
+    },
+    "descripcion": {
+     "es": "Acumulada en 12 horas: 60 mm (ejemplo).",
+     "en": "Accumulated in 12 hours: 60 mm (example)."
+    },
+    "zona": "Litoral de Girona",
+    "fins_hores": 8
+   }
+  ],
+  "noticias": {
+   "portades": [
+    {
+     "titulo": "[Demo] Cimera internacional sobre el clima amb acords de mínims",
+     "enlace": "https://example.com/93594222",
+     "medio": "Mitjà A",
+     "resumen": "",
+     "tema": "",
+     "otros_medios": [
+      "Mitjà B",
+      "Mitjà C"
+     ],
+     "enlaces": [],
+     "fa_min": 72
+    },
+    {
+     "titulo": "[Demo] El Parlament aprova una llei d'exemple",
+     "enlace": "https://example.com/19826129",
+     "medio": "Mitjà A",
+     "resumen": "",
+     "tema": "",
+     "otros_medios": [
+      "Mitjà C"
+     ],
+     "enlaces": [],
+     "fa_min": 12
+    },
+    {
+     "titulo": "[Demo] Nou model d'IA obert per a programadors",
+     "enlace": "https://example.com/99827918",
+     "medio": "Mitjà B",
+     "resumen": "",
+     "tema": "",
+     "otros_medios": [
+      "Mitjà D"
+     ],
+     "enlaces": [],
+     "fa_min": 492
+    }
+   ],
+   "politica": [
+    {
+     "titulo": "[Demo] El Parlament aprova una llei d'exemple",
+     "enlace": "https://example.com/19826129",
+     "medio": "Mitjà A",
+     "resumen": "",
+     "tema": "",
+     "otros_medios": [
+      "Mitjà C"
+     ],
+     "enlaces": [],
+     "fa_min": 12
+    },
+    {
+     "titulo": "[Demo] Nova línia de tren regional en estudi",
+     "enlace": "https://example.com/45020326",
+     "medio": "Mitjà C",
+     "resumen": "",
+     "tema": "",
+     "otros_medios": [],
+     "enlaces": [],
+     "fa_min": 372
+    }
+   ],
+   "internacional": [
+    {
+     "titulo": "[Demo] Cimera internacional sobre el clima amb acords de mínims",
+     "enlace": "https://example.com/93594222",
+     "medio": "Mitjà A",
+     "resumen": "",
+     "tema": "",
+     "otros_medios": [
+      "Mitjà B",
+      "Mitjà C"
+     ],
+     "enlaces": [],
+     "fa_min": 72
+    },
+    {
+     "titulo": "[Demo] Eleccions en un país europeu d'exemple",
+     "enlace": "https://example.com/68193921",
+     "medio": "Mitjà B",
+     "resumen": "",
+     "tema": "",
+     "otros_medios": [],
+     "enlaces": [],
+     "fa_min": 252
+    }
+   ],
+   "tecnologia": [
+    {
+     "titulo": "[Demo] Un robot d'exemple aprèn tasques domèstiques",
+     "enlace": "https://example.com/27819856",
+     "medio": "Mitjà D",
+     "resumen": "",
+     "tema": "",
+     "otros_medios": [],
+     "enlaces": [],
+     "fa_min": 132
+    },
+    {
+     "titulo": "[Demo] Nou model d'IA obert per a programadors",
+     "enlace": "https://example.com/99827918",
+     "medio": "Mitjà B",
+     "resumen": "",
+     "tema": "",
+     "otros_medios": [
+      "Mitjà D"
+     ],
+     "enlaces": [],
+     "fa_min": 492
+    }
+   ],
+   "ia": [
+    {
+     "titulo": "[Demo] Un laboratori d'exemple presenta un model nou",
+     "enlace": "https://example.com/ia/1",
+     "medio": "Laboratori A",
+     "ts": null,
+     "resumen": "",
+     "tema": "Oficial",
+     "otros_medios": [],
+     "enlaces": []
+    },
+    {
+     "titulo": "[Demo] Com canvien els assistents de programació",
+     "enlace": "https://example.com/ia/2",
+     "medio": "Mitjà B",
+     "ts": null,
+     "resumen": "",
+     "tema": "",
+     "otros_medios": [
+      "Mitjà D"
+     ],
+     "enlaces": []
+    },
+    {
+     "titulo": "[Demo] Models oberts d'exemple: què ofereixen",
+     "enlace": "https://example.com/ia/3",
+     "medio": "Laboratori C",
+     "ts": null,
+     "resumen": "",
+     "tema": "Oficial",
+     "otros_medios": [],
+     "enlaces": []
+    }
+   ],
+   "salut": [
+    {
+     "titulo": "[Demo] Un estudi d'exemple relaciona caminar cada dia amb dormir millor",
+     "enlace": "https://example.com/40172635",
+     "medio": "Mitjà A",
+     "resumen": "",
+     "tema": "",
+     "otros_medios": [
+      "Mitjà C"
+     ],
+     "enlaces": [],
+     "fa_min": 35
+    },
+    {
+     "titulo": "[Demo] Nueva campaña de vacunación de ejemplo para este invierno",
+     "enlace": "https://example.com/40172636",
+     "medio": "Medio B",
+     "resumen": "",
+     "tema": "",
+     "otros_medios": [],
+     "enlaces": [],
+     "fa_min": 210
+    }
+   ],
+   "clima": [
+    {
+     "titulo": "[Demo] Rècord d'exemple de temperatura de l'aigua a la Mediterrània",
+     "enlace": "https://example.com/40172637",
+     "medio": "Mitjà C",
+     "resumen": "",
+     "tema": "",
+     "otros_medios": [],
+     "enlaces": [],
+     "fa_min": 58
+    },
+    {
+     "titulo": "[Demo] Example report: glaciers lost more ice this year",
+     "enlace": "https://example.com/40172638",
+     "medio": "Outlet D",
+     "resumen": "",
+     "tema": "",
+     "otros_medios": [],
+     "enlaces": [],
+     "fa_min": 330
+    }
+   ],
+   "motor": [
+    {
+     "titulo": "[Demo] Prova d'exemple: un cotxe elèctric petit amb 400 km d'autonomia",
+     "enlace": "https://example.com/40172639",
+     "medio": "Mitjà A",
+     "resumen": "",
+     "tema": "",
+     "otros_medios": [],
+     "enlaces": [],
+     "fa_min": 95
+    },
+    {
+     "titulo": "[Demo] Las ventas de ejemplo de coches híbridos suben un 12 %",
+     "enlace": "https://example.com/40172640",
+     "medio": "Medio B",
+     "resumen": "",
+     "tema": "",
+     "otros_medios": [],
+     "enlaces": [],
+     "fa_min": 400
+    }
+   ],
+   "videojocs": [
+    {
+     "titulo": "[Demo] Example studio announces a sequel for next year",
+     "enlace": "https://example.com/40172641",
+     "medio": "Outlet D",
+     "resumen": "",
+     "tema": "",
+     "otros_medios": [
+      "Outlet E"
+     ],
+     "enlaces": [],
+     "fa_min": 22
+    },
+    {
+     "titulo": "[Demo] Un joc indie d'exemple fet a Barcelona arriba a les consoles",
+     "enlace": "https://example.com/40172642",
+     "medio": "Mitjà C",
+     "resumen": "",
+     "tema": "",
+     "otros_medios": [],
+     "enlaces": [],
+     "fa_min": 260
+    }
+   ],
+   "cinema": [
+    {
+     "titulo": "[Demo] Estrena d'exemple: un thriller rodat al Pirineu",
+     "enlace": "https://example.com/40172643",
+     "medio": "Mitjà A",
+     "resumen": "",
+     "tema": "",
+     "otros_medios": [],
+     "enlaces": [],
+     "fa_min": 47
+    },
+    {
+     "titulo": "[Demo] La serie de ejemplo renueva por una tercera temporada",
+     "enlace": "https://example.com/40172644",
+     "medio": "Medio B",
+     "resumen": "",
+     "tema": "",
+     "otros_medios": [],
+     "enlaces": [],
+     "fa_min": 185
+    }
+   ],
+   "musica": [
+    {
+     "titulo": "[Demo] Un grup d'exemple anuncia gira per Catalunya a la primavera",
+     "enlace": "https://example.com/40172645",
+     "medio": "Mitjà C",
+     "resumen": "",
+     "tema": "",
+     "otros_medios": [
+      "Mitjà A"
+     ],
+     "enlaces": [],
+     "fa_min": 66
+    },
+    {
+     "titulo": "[Demo] Example album tops the charts in its first week",
+     "enlace": "https://example.com/40172646",
+     "medio": "Outlet D",
+     "resumen": "",
+     "tema": "",
+     "otros_medios": [],
+     "enlaces": [],
+     "fa_min": 510
+    }
+   ],
+   "viatges": [
+    {
+     "titulo": "[Demo] Cinc pobles d'exemple per a una escapada d'hivern",
+     "enlace": "https://example.com/40172647",
+     "medio": "Mitjà A",
+     "resumen": "",
+     "tema": "",
+     "otros_medios": [],
+     "enlaces": [],
+     "fa_min": 80
+    },
+    {
+     "titulo": "[Demo] Ruta gastronómica de ejemplo por la costa",
+     "enlace": "https://example.com/40172648",
+     "medio": "Medio B",
+     "resumen": "",
+     "tema": "",
+     "otros_medios": [],
+     "enlaces": [],
+     "fa_min": 300
+    }
+   ]
+  },
+  "agenda": {
+   "eventos": [
+    {
+     "titulo": "[Demo] Reunió de projecte",
+     "lugar": "Oficina",
+     "enlace": "",
+     "hora": "10:00",
+     "hora_fin": "11:00",
+     "todo_el_dia": false,
+     "en_dies": 0
+    },
+    {
+     "titulo": "[Demo] Gimnàs",
+     "lugar": "",
+     "enlace": "",
+     "hora": "19:30",
+     "hora_fin": "20:30",
+     "todo_el_dia": false,
+     "en_dies": 0
+    },
+    {
+     "titulo": "[Demo] Aniversari",
+     "lugar": "",
+     "enlace": "",
+     "hora": "",
+     "hora_fin": "",
+     "todo_el_dia": true,
+     "en_dies": 1
+    },
+    {
+     "titulo": "[Demo] Videotrucada",
+     "lugar": "🔗 meet.example.com",
+     "enlace": "https://meet.example.com/demo",
+     "hora": "09:15",
+     "hora_fin": "",
+     "todo_el_dia": false,
+     "en_dies": 4
+    }
+   ]
+  },
+  "indices": {
+   "valores": [
+    {
+     "simbolo": "^IBEX",
+     "nombre": "IBEX 35",
+     "propio": false,
+     "tradingview": "BME:IBC",
+     "precio": 12000.0,
+     "moneda": "EUR",
+     "cambio_pct": 0.85,
+     "tendencia": 1.6
+    },
+    {
+     "simbolo": "^STOXX50E",
+     "nombre": "Euro Stoxx 50",
+     "propio": false,
+     "tradingview": "TVC:SX5E",
+     "precio": 5000.0,
+     "moneda": "EUR",
+     "cambio_pct": -0.32,
+     "tendencia": -0.8
+    },
+    {
+     "simbolo": "^GSPC",
+     "nombre": "S&P 500",
+     "propio": false,
+     "tradingview": "SP:SPX",
+     "precio": 6000.0,
+     "moneda": "USD",
+     "cambio_pct": 1.12,
+     "tendencia": 2.1
+    },
+    {
+     "simbolo": "^IXIC",
+     "nombre": "Nasdaq",
+     "propio": false,
+     "tradingview": "NASDAQ:IXIC",
+     "precio": 20000.0,
+     "moneda": "USD",
+     "cambio_pct": 1.54,
+     "tendencia": 2.9
+    },
+    {
+     "simbolo": "GC=F",
+     "nombre": "Or",
+     "propio": false,
+     "tradingview": "COMEX:GC1!",
+     "precio": 2500.0,
+     "moneda": "USD",
+     "cambio_pct": -0.41,
+     "tendencia": -1.2
+    }
+   ],
+   "del_dia": []
+  },
+  "acciones": {
+   "valores": [
+    {
+     "simbolo": "EXA.MC",
+     "nombre": "Empresa d'exemple A",
+     "propio": true,
+     "tradingview": "BME:EXA",
+     "precio": 24.6,
+     "moneda": "EUR",
+     "cambio_pct": 1.9,
+     "tendencia": 3.4
+    },
+    {
+     "simbolo": "EXB.DE",
+     "nombre": "Empresa d'exemple B",
+     "propio": true,
+     "tradingview": "XETR:EXB",
+     "precio": 88.2,
+     "moneda": "EUR",
+     "cambio_pct": -0.7,
+     "tendencia": -2.2
+    }
+   ],
+   "del_dia": [
+    {
+     "id": "day_gainers",
+     "valores": [
+      {
+       "simbolo": "EXC",
+       "nombre": "Empresa d'exemple C",
+       "propio": true,
+       "tradingview": "",
+       "precio": 42.0,
+       "moneda": "USD",
+       "cambio_pct": 18.4,
+       "tendencia": 12.0
+      },
+      {
+       "simbolo": "EXD",
+       "nombre": "Empresa d'exemple D",
+       "propio": true,
+       "tradingview": "",
+       "precio": 12.5,
+       "moneda": "USD",
+       "cambio_pct": 11.2,
+       "tendencia": 8.0
+      }
+     ]
+    },
+    {
+     "id": "day_losers",
+     "valores": [
+      {
+       "simbolo": "EXE",
+       "nombre": "Empresa d'exemple E",
+       "propio": true,
+       "tradingview": "",
+       "precio": 8.1,
+       "moneda": "USD",
+       "cambio_pct": -14.7,
+       "tendencia": -11.0
+      },
+      {
+       "simbolo": "EXF",
+       "nombre": "Empresa d'exemple F",
+       "propio": true,
+       "tradingview": "",
+       "precio": 30.0,
+       "moneda": "USD",
+       "cambio_pct": -9.3,
+       "tendencia": -6.0
+      }
+     ]
+    }
+   ]
+  },
+  "etf": {
+   "valores": [
+    {
+     "simbolo": "EXEMPLE.DE",
+     "nombre": "ETF global d'exemple",
+     "propio": true,
+     "tradingview": "XETR:EXEMPLE",
+     "precio": 108.4,
+     "moneda": "EUR",
+     "cambio_pct": -0.62,
+     "tendencia": -1.9
+    },
+    {
+     "simbolo": "EXEMPLE2.DE",
+     "nombre": "ETF d'exemple S&P 500",
+     "propio": true,
+     "tradingview": "XETR:EXEMPLE2",
+     "precio": 96.1,
+     "moneda": "EUR",
+     "cambio_pct": 0.48,
+     "tendencia": 1.1
+    }
+   ],
+   "del_dia": [
+    {
+     "id": "most_actives_etfs",
+     "valores": [
+      {
+       "simbolo": "EXQ",
+       "nombre": "Exemple Q",
+       "propio": true,
+       "tradingview": "",
+       "precio": 512.3,
+       "moneda": "USD",
+       "cambio_pct": 0.9,
+       "tendencia": 2.4
+      },
+      {
+       "simbolo": "EXR",
+       "nombre": "Exemple R",
+       "propio": true,
+       "tradingview": "",
+       "precio": 41.7,
+       "moneda": "USD",
+       "cambio_pct": -1.3,
+       "tendencia": -2.8
+      }
+     ]
+    },
+    {
+     "id": "day_gainers_etfs",
+     "valores": [
+      {
+       "simbolo": "EXS",
+       "nombre": "Exemple S",
+       "propio": true,
+       "tradingview": "",
+       "precio": 23.4,
+       "moneda": "USD",
+       "cambio_pct": 6.8,
+       "tendencia": 9.1
+      },
+      {
+       "simbolo": "EXT",
+       "nombre": "Exemple T",
+       "propio": true,
+       "tradingview": "",
+       "precio": 15.2,
+       "moneda": "USD",
+       "cambio_pct": 4.9,
+       "tendencia": 6.0
+      }
+     ]
+    }
+   ]
+  },
+  "cripto": {
+   "valores": [
+    {
+     "simbolo": "BTC-EUR",
+     "nombre": "Bitcoin",
+     "propio": false,
+     "tradingview": "BTCEUR",
+     "precio": 60000.0,
+     "moneda": "EUR",
+     "cambio_pct": -2.35,
+     "tendencia": -6.5
+    },
+    {
+     "simbolo": "ETH-EUR",
+     "nombre": "Ethereum",
+     "propio": false,
+     "tradingview": "ETHEUR",
+     "precio": 2400.0,
+     "moneda": "EUR",
+     "cambio_pct": 1.8,
+     "tendencia": 4.2
+    },
+    {
+     "simbolo": "SOL-EUR",
+     "nombre": "Solana",
+     "propio": false,
+     "tradingview": "SOLEUR",
+     "precio": 120.0,
+     "moneda": "EUR",
+     "cambio_pct": 3.1,
+     "tendencia": 7.5
+    }
+   ],
+   "del_dia": [
+    {
+     "id": "day_gainers_cryptocurrencies",
+     "valores": [
+      {
+       "simbolo": "EXA-USD",
+       "nombre": "Moneda d'exemple A USD",
+       "propio": true,
+       "tradingview": "",
+       "precio": 0.84,
+       "moneda": "USD",
+       "cambio_pct": 27.5,
+       "tendencia": 21.0
+      },
+      {
+       "simbolo": "EXB-USD",
+       "nombre": "Moneda d'exemple B USD",
+       "propio": true,
+       "tradingview": "",
+       "precio": 3.2,
+       "moneda": "USD",
+       "cambio_pct": 16.1,
+       "tendencia": 12.4
+      },
+      {
+       "simbolo": "EXC-USD",
+       "nombre": "Moneda d'exemple C USD",
+       "propio": true,
+       "tradingview": "",
+       "precio": 0.051,
+       "moneda": "USD",
+       "cambio_pct": 12.8,
+       "tendencia": 9.6
+      }
+     ]
+    }
+   ]
+  },
+  "drawdown": {
+   "valores": [
+    {
+     "nombre": "ETF global d'exemple",
+     "ticker": "EXEMPLE.DE",
+     "moneda": "EUR",
+     "precio": 108.4,
+     "maximo": 142.6,
+     "fecha_maximo": "2026-02-14",
+     "primer_dato": "2019-07-24",
+     "caida": -23.98,
+     "nivel": 2,
+     "niveles": [
+      {
+       "umbral": -10,
+       "toda_la_reserva": false,
+       "alcanzado": true,
+       "extra_pct": 50
+      },
+      {
+       "umbral": -20,
+       "toda_la_reserva": false,
+       "alcanzado": true,
+       "extra_pct": 100
+      },
+      {
+       "umbral": -30,
+       "toda_la_reserva": false,
+       "alcanzado": false,
+       "extra_pct": 200
+      },
+      {
+       "umbral": -40,
+       "toda_la_reserva": true,
+       "alcanzado": false,
+       "extra_pct": null
+      }
+     ],
+     "desactualizado": false,
+     "error": null
+    },
+    {
+     "nombre": "Bitcoin",
+     "ticker": "BTC-EUR",
+     "moneda": "EUR",
+     "precio": 60000.0,
+     "maximo": 80000.0,
+     "fecha_maximo": "2025-10-06",
+     "primer_dato": "2014-10-01",
+     "caida": -25.0,
+     "nivel": 2,
+     "niveles": [
+      {
+       "umbral": -10,
+       "toda_la_reserva": false,
+       "alcanzado": true,
+       "extra_pct": 50
+      },
+      {
+       "umbral": -20,
+       "toda_la_reserva": false,
+       "alcanzado": true,
+       "extra_pct": 100
+      },
+      {
+       "umbral": -30,
+       "toda_la_reserva": false,
+       "alcanzado": false,
+       "extra_pct": 200
+      },
+      {
+       "umbral": -40,
+       "toda_la_reserva": true,
+       "alcanzado": false,
+       "extra_pct": null
+      }
+     ],
+     "desactualizado": false,
+     "error": null
+    }
+   ]
+  },
+  "esports": {
+   "equips": [
+    {
+     "nom": "Equip d'exemple",
+     "esport": "futbol",
+     "proxims": [
+      {
+       "rival": "Rival A",
+       "local": true,
+       "competicio": "LaLiga",
+       "hora": "21:00",
+       "gols_equip": null,
+       "gols_rival": null,
+       "en_dies": 5
+      },
+      {
+       "rival": "Rival B",
+       "local": false,
+       "competicio": "Champions League",
+       "hora": "18:45",
+       "gols_equip": null,
+       "gols_rival": null,
+       "en_dies": 9
+      },
+      {
+       "rival": "Rival C",
+       "local": true,
+       "competicio": "LaLiga",
+       "hora": "16:15",
+       "gols_equip": null,
+       "gols_rival": null,
+       "en_dies": 13
+      }
+     ],
+     "ultim": {
+      "rival": "Rival D",
+      "local": false,
+      "competicio": "LaLiga",
+      "hora": "21:00",
+      "gols_equip": 2,
+      "gols_rival": 1,
+      "resultat": "v",
+      "en_dies": -1
+     }
+    },
+    {
+     "nom": "Equip de bàsquet d'exemple",
+     "esport": "basquet",
+     "proxims": [
+      {
+       "rival": "Rival E",
+       "local": false,
+       "competicio": "NBA",
+       "hora": "01:00",
+       "gols_equip": null,
+       "gols_rival": null,
+       "en_dies": 3
+      }
+     ],
+     "ultim": {
+      "rival": "Rival F",
+      "local": true,
+      "competicio": "NBA",
+      "hora": "02:00",
+      "gols_equip": 98,
+      "gols_rival": 104,
+      "resultat": "d",
+      "en_dies": -1
+     }
+    }
+   ],
+   "f1": {
+    "proxim": {
+     "nom": "Gran Premi d'exemple",
+     "en_dies": 13
+    },
+    "ultim": {
+     "nom": "Gran Premi anterior",
+     "guanyador": "Pilot d'exemple"
+    }
+   },
+   "motogp": {
+    "proxim": {
+     "nom": "Gran Premi de motos d'exemple",
+     "en_dies": 20
+    },
+    "ultim": {
+     "nom": "Gran Premi de motos anterior",
+     "guanyador": "Pilot de motos d'exemple"
+    }
+   }
+  },
+  "llum": {
+   "ara": 0.214,
+   "mitjana": 0.1877,
+   "min": {
+    "h": 14,
+    "preu": 0.131
+   },
+   "max": {
+    "h": 20,
+    "preu": 0.321
+   },
+   "barates": [
+    3,
+    13,
+    14
+   ],
+   "hores": [
+    {
+     "h": 0,
+     "preu": 0.162
+    },
+    {
+     "h": 1,
+     "preu": 0.151
+    },
+    {
+     "h": 2,
+     "preu": 0.143
+    },
+    {
+     "h": 3,
+     "preu": 0.139
+    },
+    {
+     "h": 4,
+     "preu": 0.141
+    },
+    {
+     "h": 5,
+     "preu": 0.149
+    },
+    {
+     "h": 6,
+     "preu": 0.171
+    },
+    {
+     "h": 7,
+     "preu": 0.205
+    },
+    {
+     "h": 8,
+     "preu": 0.231
+    },
+    {
+     "h": 9,
+     "preu": 0.214
+    },
+    {
+     "h": 10,
+     "preu": 0.186
+    },
+    {
+     "h": 11,
+     "preu": 0.162
+    },
+    {
+     "h": 12,
+     "preu": 0.149
+    },
+    {
+     "h": 13,
+     "preu": 0.138
+    },
+    {
+     "h": 14,
+     "preu": 0.131
+    },
+    {
+     "h": 15,
+     "preu": 0.135
+    },
+    {
+     "h": 16,
+     "preu": 0.152
+    },
+    {
+     "h": 17,
+     "preu": 0.184
+    },
+    {
+     "h": 18,
+     "preu": 0.236
+    },
+    {
+     "h": 19,
+     "preu": 0.298
+    },
+    {
+     "h": 20,
+     "preu": 0.321
+    },
+    {
+     "h": 21,
+     "preu": 0.287
+    },
+    {
+     "h": 22,
+     "preu": 0.231
+    },
+    {
+     "h": 23,
+     "preu": 0.189
+    }
+   ]
+  },
+  "aire": {
+   "ica": 24,
+   "nivell": 1,
+   "pollen": [
+    {
+     "id": "grass_pollen",
+     "valor": 14.2,
+     "nivell": 2
+    },
+    {
+     "id": "mugwort_pollen",
+     "valor": 2.1,
+     "nivell": 1
+    }
+   ]
+  },
+  "carburants": {
+   "zona": {
+    "km": 10
+   },
+   "preus": [
+    {
+     "id": "gasolina95",
+     "mitjana": 1.598,
+     "gasolineres": 412
+    },
+    {
+     "id": "gasolina98",
+     "mitjana": 1.742,
+     "gasolineres": 287
+    },
+    {
+     "id": "diesel",
+     "mitjana": 1.549,
+     "gasolineres": 405
+    }
+   ]
+  },
+  "plans": {
+   "radi_km": 20,
+   "dies": 7,
+   "per_a_tu": [
+    {
+     "titol": "[Demo] Nit de música electrònica i visuals",
+     "lloc": "Sala d'exemple",
+     "km": 3,
+     "categoria": "concerts",
+     "interessos": [
+      "electronica"
+     ],
+     "gratuit": false,
+     "enllac": "https://example.com/plans/1",
+     "en_dies": 5
+    },
+    {
+     "titol": "[Demo] Cicle de performance i cos",
+     "lloc": "Centre d'art d'exemple",
+     "km": 12,
+     "categoria": "festivals i mostres",
+     "interessos": [
+      "performance",
+      "lgtbi"
+     ],
+     "gratuit": true,
+     "enllac": "https://example.com/plans/2",
+     "fins_en_dies": 20
+    },
+    {
+     "titol": "[Demo] Contes i titelles per a tota la família",
+     "lloc": "Biblioteca d'exemple",
+     "km": 4,
+     "categoria": "infantil",
+     "interessos": [
+      "infantil"
+     ],
+     "gratuit": true,
+     "enllac": "https://example.com/plans/5",
+     "en_dies": 1
+    },
+    {
+     "titol": "[Demo] Ruta guiada pels camins de ronda",
+     "lloc": "Punt de trobada d'exemple",
+     "km": 18,
+     "categoria": "rutes i visites",
+     "interessos": [
+      "rutes",
+      "natura"
+     ],
+     "gratuit": false,
+     "enllac": "https://example.com/plans/6",
+     "en_dies": 3
+    },
+    {
+     "titol": "[Demo] Fira de Nadal d'artesania",
+     "lloc": "Plaça d'exemple",
+     "km": 6,
+     "categoria": "fires i mercats",
+     "interessos": [
+      "nadal",
+      "fires"
+     ],
+     "gratuit": true,
+     "enllac": "https://example.com/plans/7",
+     "en_dies": 4,
+     "fins_en_dies": 16
+    }
+   ],
+   "tot": [
+    {
+     "titol": "[Demo] Nit de música electrònica i visuals",
+     "lloc": "Sala d'exemple",
+     "km": 3,
+     "categoria": "concerts",
+     "interessos": [
+      "electronica"
+     ],
+     "gratuit": false,
+     "enllac": "https://example.com/plans/1",
+     "en_dies": 5
+    },
+    {
+     "titol": "[Demo] Xerrada sobre la ciutat i el futur",
+     "lloc": "Biblioteca d'exemple",
+     "km": 1,
+     "categoria": "conferencies",
+     "interessos": [],
+     "gratuit": true,
+     "enllac": "https://example.com/plans/3",
+     "en_dies": 8
+    },
+    {
+     "titol": "[Demo] Cicle de performance i cos",
+     "lloc": "Centre d'art d'exemple",
+     "km": 12,
+     "categoria": "festivals i mostres",
+     "interessos": [
+      "performance",
+      "lgtbi"
+     ],
+     "gratuit": true,
+     "enllac": "https://example.com/plans/2",
+     "fins_en_dies": 20
+    },
+    {
+     "titol": "[Demo] Exposició de fotografia contemporània",
+     "lloc": "Museu d'exemple",
+     "km": 15,
+     "categoria": "exposicions",
+     "interessos": [],
+     "gratuit": false,
+     "enllac": "https://example.com/plans/4",
+     "en_dies": 2,
+     "fins_en_dies": 69
+    },
+    {
+     "titol": "[Demo] Contes i titelles per a tota la família",
+     "lloc": "Biblioteca d'exemple",
+     "km": 4,
+     "categoria": "infantil",
+     "interessos": [
+      "infantil"
+     ],
+     "gratuit": true,
+     "enllac": "https://example.com/plans/5",
+     "en_dies": 1
+    },
+    {
+     "titol": "[Demo] Ruta guiada pels camins de ronda",
+     "lloc": "Punt de trobada d'exemple",
+     "km": 18,
+     "categoria": "rutes i visites",
+     "interessos": [
+      "rutes",
+      "natura"
+     ],
+     "gratuit": false,
+     "enllac": "https://example.com/plans/6",
+     "en_dies": 3
+    },
+    {
+     "titol": "[Demo] Fira de Nadal d'artesania",
+     "lloc": "Plaça d'exemple",
+     "km": 6,
+     "categoria": "fires i mercats",
+     "interessos": [
+      "nadal",
+      "fires"
+     ],
+     "gratuit": true,
+     "enllac": "https://example.com/plans/7",
+     "en_dies": 4,
+     "fins_en_dies": 16
+    }
+   ]
+  }
+ },
+ "pestanas": [
+  {
+   "id": "portades"
+  },
+  {
+   "id": "politica"
+  },
+  {
+   "id": "internacional"
+  },
+  {
+   "id": "tecnologia"
+  },
+  {
+   "id": "ia",
+   "filtro_periodo": true
+  },
+  {
+   "id": "salut"
+  },
+  {
+   "id": "clima"
+  },
+  {
+   "id": "motor"
+  },
+  {
+   "id": "videojocs"
+  },
+  {
+   "id": "cinema"
+  },
+  {
+   "id": "musica"
+  },
+  {
+   "id": "viatges"
+  }
+ ]
+}

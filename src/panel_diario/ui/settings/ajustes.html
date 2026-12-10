@@ -1,0 +1,59 @@
+<!doctype html>
+<!--
+  Ajustes del Panel Diario. Una sola ventana con dos modos:
+  «ajustes» (menú lateral por grupos) y «guiat» (las mismas pantallas paso a paso).
+  Python (settings/ajustes.py, ApiAjustes) da la config y el esquema; al guardar valida y aplica.
+-->
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panel Diario</title>
+<link rel="stylesheet" href="../common/tema.css">
+<link rel="stylesheet" href="ajustes.css">
+</head>
+<body class="modo-ajustes">
+  <header id="cabecera">
+    <h1 id="titulo"></h1>
+    <div class="progreso" id="progreso"></div>
+  </header>
+  <div id="cuerpo">
+    <nav id="menu"></nav>
+    <main id="contenido"></main>
+  </div>
+  <footer id="pie">
+    <button class="btn" id="btn-tancar" data-t="ajustes.boton.cerrar"></button>
+    <button class="btn" id="btn-enrere" data-t="ajustes.boton.atras"></button>
+    <span class="espacio"></span>
+    <span class="estado" id="estado"></span>
+    <button class="btn" id="btn-saltar" data-t="ajustes.boton.saltar"></button>
+    <button class="btn principal" id="btn-seguent" data-t="ajustes.boton.siguiente"></button>
+    <button class="btn principal" id="btn-desar" data-t="ajustes.boton.guardar"></button>
+  </footer>
+  <div class="dialogo oculto" id="dialogo">
+    <div class="caja">
+      <p data-t="ajustes.cerrar.pregunta"></p>
+      <div class="fila">
+        <button class="btn" id="dlg-seguir" data-t="ajustes.cerrar.seguir"></button>
+        <span class="espacio"></span>
+        <button class="btn" id="dlg-descartar" data-t="ajustes.cerrar.descartar"></button>
+        <button class="btn principal" id="dlg-desar" data-t="ajustes.cerrar.guardar"></button>
+      </div>
+    </div>
+  </div>
+
+<script src="../common/util.js"></script>
+<script src="../common/i18n.js"></script>
+<script src="../common/apariencia.js"></script>
+<script src="ajustes.js"></script>
+<script src="widgets/ciudad.js"></script>
+<script src="widgets/ical.js"></script>
+<script src="widgets/niveles.js"></script>
+<script src="widgets/valores.js"></script>
+<script src="widgets/seguidos.js"></script>
+<script src="widgets/equipos.js"></script>
+<script src="widgets/medios.js"></script>
+<script src="widgets/excluidas.js"></script>
+<script src="widgets/orden.js"></script>
+</body>
+</html>

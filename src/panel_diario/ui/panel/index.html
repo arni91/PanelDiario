@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panel Diario</title>
+<link rel="stylesheet" href="../common/tema.css">
+<link rel="stylesheet" href="panel.css">
+</head>
+<body>
+  <header>
+    <h1 id="fecha" class="arrastre" data-t-title="panel.arrastra">-</h1>
+    <span class="act arrastre" id="actualizado"></span>
+    <button class="icon-btn" id="btn-ref" data-t-title="panel.actualiza_ara">⟳</button>
+    <button class="icon-btn" id="btn-cerrar" data-t-title="panel.cerrar">✕</button>
+  </header>
+
+  <main>
+    <section class="card" id="avisos" style="display:none"></section>
+    <section class="card" id="tiempo"><h3><span data-t="tiempo.titulo"></span></h3><div class="vacio" data-t="tiempo.cargando"></div></section>
+    <section class="card" id="aire"></section>
+    <section class="card" id="agenda"></section>
+    <section class="card" id="plans"></section>
+    <section class="card" id="llum"></section>
+    <section class="card" id="carburants"></section>
+
+    <section class="card" id="indices"></section>
+    <section class="card" id="acciones"></section>
+    <section class="card" id="etf"></section>
+    <section class="card" id="cripto"></section>
+    <section class="card" id="esports"></section>
+
+    <section class="card" id="noticias"></section>
+    <div class="todas-ocultas oculta" id="todas-ocultas">
+      <div data-t="panel.todas_ocultas"></div>
+      <a data-ajustes-grupo="secciones" data-t="panel.ir_a_secciones"></a>
+    </div>
+  </main>
+
+  <footer>
+    <span id="pie" style="display:flex;gap:8px;flex:1">Panel Diario</span>
+    <button class="icon-btn pie-btn" id="btn-ajustes" data-t-title="pie.ajustes">⚙</button>
+  </footer>
+
+<script src="../common/util.js"></script>
+<script src="../common/i18n.js"></script>
+<script src="../common/apariencia.js"></script>
+<script src="../common/iconos.js"></script>
+<script src="formato.js"></script>
+<script src="caidas.js"></script>
+<script src="mercado.js"></script>
+<script src="panel.js"></script>
+</body>
+</html>

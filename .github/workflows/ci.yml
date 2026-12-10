@@ -1,0 +1,36 @@
+# Lint, tipos, tests y revisión de privacidad en cada pull request y en cada push a main.
+# Las ramas sin PR no la lanzan: ahí manda la batería local antes de cada commit (y el pre-commit).
+# En Windows (no ubuntu como la plantilla) porque el código y sus tests usan la API de Windows (ctypes, user32).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  # A mano desde GitHub o con `gh workflow run`.
+  workflow_dispatch:
+
+# Un push nuevo a un PR cancela la ejecución anterior de ese PR; en main no se cancela nada.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  comprobar:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.3.3  # este proyecto no publica la etiqueta corta (v10)
+      - name: Instalar dependencias (versiones de uv.lock)
+        run: uv sync --locked
+      # Sin .privado/ (no está en git) solo busca formas de claves y rayas, no los términos personales
+      - name: Revisión de privacidad
+        run: uv run python scripts/check_privacy.py
+      - name: Lint (ruff)
+        run: uv run python -m ruff check
+      - name: Formato (ruff)
+        run: uv run python -m ruff format --check
+      - name: Tipos (mypy)
+        run: uv run python -m mypy
+      - name: Tests (pytest)
+        run: uv run python -m pytest
