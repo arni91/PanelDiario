@@ -46,6 +46,13 @@ testpaths = ["tests"]
 [tool.ruff]
 line-length = 120
 target-version = "py312"
+# Los exclude valen también cuando pre-commit pasa los ficheros por nombre
+force-exclude = true
+
+[tool.ruff.format]
+# check_privacy.py es copia literal de la plantilla común de los proyectos, formateada a 100
+# columnas: el formato lo deja como viene para que siga idéntico (el lint sí lo revisa).
+exclude = ["scripts/check_privacy.py"]
 
 [tool.ruff.lint]
 # E/W estilo, F errores, I orden de imports, B fallos típicos, UP sintaxis moderna, BLE excepciones genéricas
