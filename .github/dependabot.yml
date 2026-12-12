@@ -9,6 +9,13 @@ updates:
     groups:
       uv:
         patterns: ["*"]
+    # mypy fijado por debajo de 1.19 (pyproject.toml): desde la 1.19 depende de librt, extensión
+    # compilada que el Control de aplicaciones de Windows (Smart App Control) bloquea en este equipo.
+    # Se quita cuando mypy vuelva a correr sin extensiones compiladas o deje de haber ese bloqueo
+    # (este-pc.md). Sin mypy en el proyecto, se borra con el resto del bloque.
+    ignore:
+      - dependency-name: "mypy"
+        versions: [">=1.19"]
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:

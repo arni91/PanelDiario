@@ -22,7 +22,9 @@ dependencies = [
 dev = [
     "pytest",
     "ruff",
-    "mypy",
+    # Por debajo de 1.19: desde la 1.19 mypy depende de librt, una extensión compilada (.pyd)
+    # que el Control de aplicaciones de Windows (Smart App Control) bloquea; ver [tool.uv].
+    "mypy>=1.17,<1.19",
     "pre-commit",
     "types-requests",
 ]
