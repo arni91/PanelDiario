@@ -5,6 +5,7 @@ import types
 from pathlib import Path
 
 import pytest
+import requests
 
 from panel_diario import i18n
 from panel_diario.sources import comun, tiempo
@@ -142,3 +143,54 @@ def test_texto_e_icono_por_codigo() -> None:
     assert tiempo.texto(61) == "Pluja feble" and tiempo.texto(None) == "Serè" and tiempo.texto(12345) == "-"
     assert i18n.t("tiempo.codigo.61", idioma="en") == "Light rain"
     assert tiempo.icono(0, es_dia=False) == "luna"
+
+
+def _copia() -> dict:
+    return json.loads(json.dumps(RESPUESTA))
+
+
+@pytest.mark.parametrize("clave", ["current", "hourly", "daily"])
+def test_una_respuesta_sin_un_bloque_lanza_para_conservar_el_ultimo_dato(
+    monkeypatch: pytest.MonkeyPatch, clave: str
+) -> None:
+    respuesta = _copia()
+    del respuesta[clave]
+    with pytest.raises(KeyError):
+        _obtener(monkeypatch, respuesta)
+
+
+def test_si_open_meteo_cae_la_excepcion_llega_a_quien_llama(monkeypatch: pytest.MonkeyPatch) -> None:
+    def caido(url: str, **k: object) -> None:
+        raise requests.ConnectionError("sin conexión")
+
+    monkeypatch.setattr(comun, "get", caido)
+    with pytest.raises(requests.ConnectionError):
+        tiempo.obtener_tiempo(CFG)
+
+
+def test_codigo_nulo_es_despejado_y_sin_is_day_se_da_por_dia(monkeypatch: pytest.MonkeyPatch) -> None:
+    respuesta = _copia()
+    respuesta["current"]["weather_code"] = None
+    del respuesta["current"]["is_day"]
+    del respuesta["current"]["relative_humidity_2m"]
+    t = _obtener(monkeypatch, respuesta)
+    assert (t["codigo"], t["es_dia"], t["icono"]) == (0, True, tiempo.icono(0, True))
+    assert t["humedad"] is None
+
+
+def test_lluvia_y_codigos_nulos_por_hora_y_dia_valen_cero(monkeypatch: pytest.MonkeyPatch) -> None:
+    respuesta = _copia()
+    respuesta["hourly"]["weather_code"][1] = None
+    respuesta["daily"]["weather_code"][1] = None
+    t = _obtener(monkeypatch, respuesta)
+    assert t["horas"][0]["codigo"] == 0 and t["horas"][0]["lluvia"] == 20
+    assert t["horas"][2]["lluvia"] == 0  # probabilidad None a las 12:00
+    assert t["dias"][1]["codigo"] == 0
+
+
+def test_con_menos_de_12_horas_por_delante_devuelve_las_que_hay(monkeypatch: pytest.MonkeyPatch) -> None:
+    respuesta = _copia()
+    respuesta["current"]["time"] = "2026-12-05T09:30"  # quedan 09:00 (pasada), 10:00 y 11:00
+    t = _obtener(monkeypatch, respuesta)
+    assert [h["hora"] for h in t["horas"]] == ["2026-12-05T09:00", "2026-12-05T10:00", "2026-12-05T11:00"]
+    assert t["lluvia_12h"] == 0

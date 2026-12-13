@@ -159,3 +159,69 @@ def test_si_cae_todo_se_lanza_para_conservar_el_ultimo_dato(espn: EspnFalso, mon
     monkeypatch.setattr(motogp, "obtener_motogp", _motogp_caido)
     with pytest.raises(RuntimeError, match="esports"):
         sports.obtener_esports({"esports": {"equips": [BARCA], "f1": True, "motogp": True}})
+
+
+@pytest.mark.parametrize(
+    "competidor, esperado",
+    [
+        ({"score": {"displayValue": "3"}}, 3),
+        ({"score": "2"}, 2),
+        ({"score": 1.0}, 1),
+        ({"score": {"displayValue": "0"}}, 0),  # un 0 es un marcador, no «sin marcador»
+        ({}, None),
+        ({"score": {}}, None),
+        ({"score": {"displayValue": "-"}}, None),
+        ({"score": "sin datos"}, None),
+    ],
+)
+def test_marcador_tolerante_a_datos_raros(competidor: dict, esperado: int | None) -> None:
+    assert sports._score(competidor) == esperado
+
+
+def _con_eventos(monkeypatch: pytest.MonkeyPatch, eventos: list[dict]) -> None:
+    monkeypatch.setattr(comun, "get", lambda url, **k: types.SimpleNamespace(json=lambda: {"events": eventos}))
+
+
+def test_equipo_sin_partidos_jugados_no_tiene_ultimo_resultado(monkeypatch: pytest.MonkeyPatch) -> None:
+    _con_eventos(monkeypatch, [_partido("3", 2, "Rival C", False)])
+    r = sports.team_games(BARCA)
+    assert r["ultim"] is None
+    assert [g["rival"] for g in r["proxims"]] == ["Rival C"]
+
+
+def test_equipo_sin_partidos_pendientes_solo_tiene_ultimo(monkeypatch: pytest.MonkeyPatch) -> None:
+    _con_eventos(monkeypatch, [_partido("1", -3, "Rival A", True, (2, 1))])
+    r = sports.team_games(BARCA)
+    assert r["proxims"] == []
+    assert r["ultim"]["resultat"] == "v" and r["ultim"]["local"] is True
+
+
+def test_partido_jugado_sin_marcador_no_da_resultado(monkeypatch: pytest.MonkeyPatch) -> None:
+    partido = _partido("1", -3, "Rival A", True, (2, 1))
+    for c in partido["competitions"][0]["competitors"]:
+        del c["score"]
+    _con_eventos(monkeypatch, [partido])
+    assert sports.team_games(BARCA)["ultim"]["resultat"] == ""
+
+
+def test_el_calendario_de_f1_sin_carreras_futuras_no_tiene_proximo(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    datos = {"leagues": [{"calendar": [{"label": "GP passat", "endDate": _iso(-5)}]}], "events": []}
+    monkeypatch.setattr(comun, "get", lambda url, **k: types.SimpleNamespace(json=lambda: datos))
+    assert sports.formula1() == {"proxim": None, "ultim": None}
+
+
+def test_f1_sin_carrera_terminada_no_tiene_ganador(monkeypatch: pytest.MonkeyPatch) -> None:
+    datos = {
+        "leagues": [{"calendar": []}],
+        "events": [{"name": "GP en curso", "competitions": [{"status": {"type": {"completed": False}}}]}],
+    }
+    monkeypatch.setattr(comun, "get", lambda url, **k: types.SimpleNamespace(json=lambda: datos))
+    assert sports.formula1()["ultim"] is None
+
+
+def test_si_solo_cae_el_unico_equipo_se_lanza(espn: EspnFalso) -> None:
+    espn.caidos = {"teams/83"}
+    with pytest.raises(RuntimeError, match="esports"):
+        sports.obtener_esports({"esports": {"equips": [BARCA]}})

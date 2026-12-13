@@ -1,6 +1,7 @@
 # Lint, tipos, tests y revisión de privacidad en cada pull request y en cada push a main.
 # Las ramas sin PR no la lanzan: ahí manda la batería local antes de cada commit (y el pre-commit).
-# En Windows (no ubuntu como la plantilla) porque el código y sus tests usan la API de Windows (ctypes, user32).
+# Casi todo corre en Linux, que arranca antes; en Windows, solo lo que usa su API (ctypes, user32):
+# los tests de tests/desktop y mypy, que comprueba los tipos de win32 como los ve Windows.
 name: CI
 
 on:
@@ -10,14 +11,18 @@ on:
   # A mano desde GitHub o con `gh workflow run`.
   workflow_dispatch:
 
+# Permisos mínimos: sin este bloque, el token de la CI hereda los permisos por defecto del repo.
+permissions:
+  contents: read
+
 # Un push nuevo a un PR cancela la ejecución anterior de ese PR; en main no se cancela nada.
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  comprobar:
-    runs-on: windows-latest
+  linux:
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10.3.3  # este proyecto no publica la etiqueta corta (v10)
@@ -30,7 +35,27 @@ jobs:
         run: uv run python -m ruff check
       - name: Formato (ruff)
         run: uv run python -m ruff format --check
+      - name: Tests (pytest, sin los de Windows)
+        run: uv run python -m pytest --ignore=tests/desktop
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.3.3
+      - name: Instalar dependencias (versiones de uv.lock)
+        run: uv sync --locked
       - name: Tipos (mypy)
         run: uv run python -m mypy
-      - name: Tests (pytest)
-        run: uv run python -m pytest
+      - name: Tests de Windows (pytest)
+        run: uv run python -m pytest tests/desktop
+
+  # «comprobar» es el check que exige la protección de main: junta las dos tareas para que la
+  # protección no cambie. Con always() falla si falla una de ellas (una tarea saltada contaría como verde).
+  comprobar:
+    needs: [linux, windows]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Linux y Windows en verde
+        run: test "${{ needs.linux.result }}" = success && test "${{ needs.windows.result }}" = success

@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any, NoReturn
 
 import pytest
+import requests
 
 from panel_diario.sources import comun, drawdown
 
@@ -223,3 +224,65 @@ def test_los_que_ya_no_se_siguen_salen_de_la_cache(tmp_path: Path, monkeypatch: 
     drawdown.obtener_drawdown(dos, cache)
     drawdown.obtener_drawdown(CFG, cache)
     assert set(json.loads(cache.read_text())["valores"]) == {"EJEMPLO.DE"}
+
+
+# --- Respuestas de Yahoo incompletas o caídas ---
+
+
+def _chart(host_caidos: set[str], pedidos: list[str]) -> Any:
+    def get(url: str, **kw: Any) -> types.SimpleNamespace:
+        host = url.split("//")[1].split(".")[0]
+        pedidos.append(host)
+        if host in host_caidos:
+            raise requests.ConnectionError("sin conexión")
+        return types.SimpleNamespace(json=lambda: {"chart": {"result": [respuesta_yahoo([1], 1)]}})
+
+    return get
+
+
+def test_si_cae_el_primer_servidor_de_yahoo_se_prueba_el_segundo(monkeypatch: pytest.MonkeyPatch) -> None:
+    pedidos: list[str] = []
+    monkeypatch.setattr(comun, "get", _chart({"query1"}, pedidos))
+    res = drawdown._yahoo_chart("EJEMPLO.DE", "5d")
+    assert pedidos == ["query1", "query2"]
+    assert res["meta"]["regularMarketPrice"] == 1
+
+
+def test_si_caen_los_dos_servidores_lanza_sin_la_url(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(comun, "get", _chart({"query1", "query2"}, []))
+    with pytest.raises(RuntimeError, match="EJEMPLO.DE") as info:
+        drawdown._yahoo_chart("EJEMPLO.DE", "5d")
+    assert "http" not in str(info.value)
+
+
+def test_una_respuesta_sin_resultado_cuenta_como_servidor_caido(monkeypatch: pytest.MonkeyPatch) -> None:
+    vacia = types.SimpleNamespace(json=lambda: {"chart": {"result": None, "error": {"code": "Not Found"}}})
+    monkeypatch.setattr(comun, "get", lambda url, **kw: vacia)
+    with pytest.raises(RuntimeError, match="no responde"):
+        drawdown._yahoo_chart("EJEMPLO.DE", "max")
+
+
+def test_sin_ningun_cierre_no_hay_maximo() -> None:
+    with pytest.raises(RuntimeError, match="cierres"):
+        drawdown.maximo_de_cierres(respuesta_yahoo([None, None], 100))
+    sin_marcas = respuesta_yahoo([100, 120], 100)
+    del sin_marcas["timestamp"]
+    with pytest.raises(RuntimeError, match="cierres"):
+        drawdown.maximo_de_cierres(sin_marcas)
+
+
+def test_listas_de_distinta_longitud_usan_los_pares_completos() -> None:
+    res = respuesta_yahoo([100, 120, 200], 100)
+    res["timestamp"] = res["timestamp"][:2]  # falta la marca del tercer cierre
+    maximo, _, _ = drawdown.maximo_de_cierres(res)
+    assert maximo == 120
+
+
+def test_un_historico_sin_cierres_no_tapa_los_demas_valores(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    cfg = {"drawdown": {**CFG["drawdown"], "seguidos": [{"simbolo": "VACIO.DE"}, {"simbolo": "EJEMPLO.DE"}]}}
+    monkeypatch.setattr(
+        drawdown,
+        "_yahoo_chart",
+        lambda t, r: respuesta_yahoo([None], 90) if t == "VACIO.DE" else respuesta_yahoo([100], 90),
+    )
+    assert [v["ticker"] for v in drawdown.obtener_drawdown(cfg, tmp_path / "dd.json")["valores"]] == ["EJEMPLO.DE"]
