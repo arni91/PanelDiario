@@ -31,6 +31,8 @@ PATTERNS = {
     "raya o semirraya (usa puntuación normal)": re.compile("[\u2014\u2013]"),
 }
 HEX = "clave hexadecimal larga"
+# Acción de GitHub fijada por commit (`uses: dueño/repo@<sha>`): el SHA es público, no una clave.
+ACTION_PIN = re.compile(r"^\s*-?\s*uses:\s*[\w.-]+/[\w./-]+@[0-9a-f]{40}\b", re.IGNORECASE)
 
 # Ficheros generados llenos de huellas públicas de paquetes: ahí no se busca hexadecimal.
 LOCK_FILES = {"uv.lock", "package-lock.json", "skills-lock.json"}
@@ -84,7 +86,12 @@ def scan_text(
             for term in terms
             if term.lower() in lower
         ]
-        skip_hex = not check_hex or binary or "sha256" in lower.replace("-", "")
+        skip_hex = (
+            not check_hex
+            or binary
+            or "sha256" in lower.replace("-", "")
+            or bool(ACTION_PIN.match(line))
+        )
         for reason, pattern in PATTERNS.items():
             if reason == HEX and skip_hex:
                 continue
