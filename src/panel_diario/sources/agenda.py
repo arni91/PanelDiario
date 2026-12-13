@@ -10,10 +10,14 @@ from __future__ import annotations
 
 import re
 from datetime import datetime, timedelta
+from typing import TYPE_CHECKING
 
 import requests
 
 from panel_diario.sources import comun
+
+if TYPE_CHECKING:  # icalendar se importa al usarlo, como recurring_ical_events
+    from icalendar import Calendar
 
 # Por qué iCal y no la API de Google: la dirección secreta solo da lectura y no exige crear
 # un proyecto en Google Cloud ni pantallas de permisos (OAuth). Para CREAR eventos sí haría falta.
@@ -23,7 +27,7 @@ class ErrorAgenda(Exception):
     """Un calendario no se puede leer. El mensaje dice cuál (por su número) y por qué, sin la dirección."""
 
 
-def _descargar(url: str, n: int) -> object:
+def _descargar(url: str, n: int) -> Calendar:
     """Descarga y lee el calendario número `n`. Los errores de requests llevan la URL: se sustituyen."""
     import icalendar  # lee el formato .ics
 
@@ -42,7 +46,7 @@ def _descargar(url: str, n: int) -> object:
 def comprobar_ical(url: str) -> int:
     """Número de eventos del calendario (lo usa Ajustes). Lanza ErrorAgenda si no se puede leer."""
     cal = _descargar(url, 1)
-    return len(cal.walk("VEVENT"))  # type: ignore[attr-defined]
+    return len(cal.walk("VEVENT"))
 
 
 def resumir_lugar(lugar: str) -> tuple[str, str]:
