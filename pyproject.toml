@@ -22,7 +22,9 @@ dependencies = [
 dev = [
     "pytest",
     "ruff",
-    "mypy",
+    # Por debajo de 1.19: desde la 1.19 mypy depende de librt, una extensión compilada (.pyd)
+    # que el Control de aplicaciones de Windows (Smart App Control) bloquea; ver [tool.uv].
+    "mypy>=1.17,<1.19",
     "pre-commit",
     "types-requests",
 ]
@@ -44,6 +46,13 @@ testpaths = ["tests"]
 [tool.ruff]
 line-length = 120
 target-version = "py312"
+# Los exclude valen también cuando pre-commit pasa los ficheros por nombre
+force-exclude = true
+
+[tool.ruff.format]
+# check_privacy.py es copia literal de la plantilla común de los proyectos, formateada a 100
+# columnas: el formato lo deja como viene para que siga idéntico (el lint sí lo revisa).
+exclude = ["scripts/check_privacy.py"]
 
 [tool.ruff.lint]
 # E/W estilo, F errores, I orden de imports, B fallos típicos, UP sintaxis moderna, BLE excepciones genéricas

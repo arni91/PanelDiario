@@ -31,9 +31,16 @@ PATTERNS = {
     "raya o semirraya (usa puntuación normal)": re.compile("[\u2014\u2013]"),
 }
 HEX = "clave hexadecimal larga"
+# Acción de GitHub fijada por commit (`uses: dueño/repo@<sha>`): el SHA es público, no una clave.
+ACTION_PIN = re.compile(r"^\s*-?\s*uses:\s*[\w.-]+/[\w./-]+@[0-9a-f]{40}\b", re.IGNORECASE)
 
 # Ficheros generados llenos de huellas públicas de paquetes: ahí no se busca hexadecimal.
 LOCK_FILES = {"uv.lock", "package-lock.json", "skills-lock.json"}
+# DXF: el valor del código de grupo 310 son datos binarios en hexadecimal (miniaturas, paquetes
+# de materiales del CAD, comprimidos): ahí no se busca hexadecimal, y un término tampoco se puede
+# encontrar, porque no está escrito como texto. Un DXF con 310 se revisa a mano antes de
+# versionarlo.
+DXF_BINARY_CODE = "310"
 
 
 def read_terms(path: Path) -> list[str]:
@@ -56,14 +63,20 @@ def tracked_files() -> list[Path]:
     return [REPO / name for name in output.split("\0") if name and (REPO / name).is_file()]
 
 
-def scan_text(text: str, terms: list[str], check_hex: bool = True) -> list[tuple[int, str]]:
+def scan_text(
+    text: str, terms: list[str], check_hex: bool = True, dxf: bool = False
+) -> list[tuple[int, str]]:
     """Devuelve (número de línea, motivo) de cada hallazgo. El motivo nunca incluye el secreto.
 
     Una línea que nombra SHA-256 es una huella pública (por ejemplo, la de una descarga que se
-    comprueba): ahí no se busca hexadecimal.
+    comprueba): ahí no se busca hexadecimal. En un DXF (`dxf`), tampoco en el valor de un código
+    de grupo 310, que son datos binarios.
     """
     findings = []
+    previous = ""
     for number, line in enumerate(text.splitlines(), start=1):
+        binary = dxf and previous.strip() == DXF_BINARY_CODE
+        previous = line
         lower = line.lower()
         findings += [
             (
@@ -73,8 +86,14 @@ def scan_text(text: str, terms: list[str], check_hex: bool = True) -> list[tuple
             for term in terms
             if term.lower() in lower
         ]
+        skip_hex = (
+            not check_hex
+            or binary
+            or "sha256" in lower.replace("-", "")
+            or bool(ACTION_PIN.match(line))
+        )
         for reason, pattern in PATTERNS.items():
-            if reason == HEX and (not check_hex or "sha256" in lower.replace("-", "")):
+            if reason == HEX and skip_hex:
                 continue
             if pattern.search(line):
                 findings.append((number, reason))
@@ -122,7 +141,9 @@ def main(argv: list[str]) -> int:
             text = path.read_text(encoding="utf-8")
         except (UnicodeDecodeError, FileNotFoundError):
             continue  # binarios (imágenes, PDF) y ficheros borrados: no hay texto que revisar
-        for number, reason in scan_text(text, terms, check_hex=path.name not in LOCK_FILES):
+        check_hex = path.name not in LOCK_FILES
+        dxf = path.suffix.lower() == ".dxf"
+        for number, reason in scan_text(text, terms, check_hex=check_hex, dxf=dxf):
             print(f"{path.relative_to(REPO).as_posix()}:{number}: {reason}")
             total += 1
     if total:
