@@ -245,3 +245,57 @@ def test_cripto_del_dia_en_usd_con_la_moneda_en_cada_fila(monkeypatch: pytest.Mo
     d = markets.obtener_lista(cfg, "cripto")
     assert d["valores"][0]["moneda"] == "EUR"
     assert [(v["simbolo"], v["moneda"]) for v in d["del_dia"][0]["valores"]] == [("EXA-USD", "USD")]
+
+
+# --- Series y respuestas incompletas de spark ---
+
+
+def test_la_serie_larga_se_reduce_conservando_primero_y_ultimo() -> None:
+    serie = [float(i) for i in range(500)]
+    r = markets._reducir(serie)
+    assert len(r) == markets.PUNTOS_SERIE
+    assert r[0] == 0.0 and r[-1] == 499.0
+    assert r == sorted(r)  # sigue el orden de la serie
+
+
+def test_la_serie_corta_se_deja_igual() -> None:
+    serie = [1.0, 2.0, 3.0]
+    assert markets._reducir(serie) == serie
+    justa = [float(i) for i in range(markets.PUNTOS_SERIE)]
+    assert markets._reducir(justa) == justa
+
+
+@pytest.mark.parametrize(
+    "item",
+    [
+        {"symbol": "X1"},
+        {"symbol": "X1", "response": []},
+        {"symbol": "X1", "response": [None]},
+        {"symbol": "X1", "response": [{"meta": {}}]},
+        {"symbol": "X1", "response": [{"meta": {"regularMarketPrice": None}}]},
+    ],
+)
+def test_un_valor_sin_precio_no_se_devuelve(item: dict) -> None:
+    assert markets._de_spark(item) is None
+
+
+def test_un_valor_sin_cierre_anterior_ni_serie_ni_hora_sigue_siendo_valido() -> None:
+    item = {"symbol": "X1", "response": [{"meta": {"regularMarketPrice": 12.5, "currency": "EUR"}}]}
+    v = markets._de_spark(item)
+    assert v is not None
+    assert (v["precio"], v["moneda"]) == (12.5, "EUR")
+    assert v["cambio_pct"] is None and v["hora"] is None and v["serie"] == []
+    assert v["nombre_fuente"] == ""
+
+
+def test_los_cierres_vacios_no_entran_en_la_serie() -> None:
+    meta = {"regularMarketPrice": 3.0}
+    quote = {"close": [1.0, None, 2.0, None]}
+    v = markets._de_spark({"response": [{"meta": meta, "indicators": {"quote": [quote]}}]})
+    assert v is not None and v["serie"] == [1.0, 2.0]
+
+
+def test_una_respuesta_de_spark_sin_resultado_no_devuelve_valores(monkeypatch: pytest.MonkeyPatch) -> None:
+    for datos in ({"spark": {"result": None}}, {"spark": None}, {}):
+        monkeypatch.setattr(comun, "get", lambda url, datos=datos, **k: types.SimpleNamespace(json=lambda: datos))
+        assert markets.cotizaciones(["SAN.MC"]) == {}
