@@ -11,7 +11,7 @@
 
   function pintar(el, a, error) {
     ultimo = { el, datos: a, error };
-    const cab = (botones) => `<div class="agenda-cab"><h3>${esc(t("agenda.titulo"))}</h3>${botones}
+    const cab = (botones) => `<div class="agenda-cab"><h3>${esc(t("agenda.titulo"))}${spanHace("agenda")}</h3>${botones}
       <button class="mini-btn" data-url="https://calendar.google.com/calendar/r">${esc(t("agenda.abrir"))}</button></div>`;
     const nota = (clave) => `<div class="nota">${esc(t(clave))}</div>`;
     el.style.display = "";
