@@ -2,7 +2,7 @@
 
 Principios innegociables del producto.
 
-**Estado**: cerrado y en mantenimiento desde 6.3.0, la última versión de funcionalidad: solo se mantienen las fuentes de datos.
+El estado del producto está en el README, en «Status».
 
 1. **Simplicidad primero**: Python 3.12 + pywebview, interfaz en HTML/CSS/JS sin framework y fuentes públicas sin clave siempre que se pueda. Se instala y arranca con `instalar.bat`; nada de servidores ni servicios en segundo plano aparte de la propia app.
 2. **Lógica separada de interfaz**: cada fuente de datos vive en `sources/` y devuelve datos neutros (fechas ISO, ids), no HTML ni textos; cada sección se define una sola vez en `sections/`; los datos públicos en `catalog/`; la interfaz en `ui/<ventana>/` y lo de Windows en `desktop/`. La red solo pasa por `comun.get` y la hora por `comun.TZ`, para poder sustituirlas en los tests.
