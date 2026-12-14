@@ -101,20 +101,17 @@ flowchart LR
 
 ## Key decisions
 
-- **A failing source never breaks the panel**: it keeps its last good value and the footer reports it, because a dashboard that empties on a network blip is worse than one that is a few minutes old.
-- **All network traffic goes through one function** (`comun.get`), so the whole test suite runs offline by replacing it in one place.
-- **Personal settings live only in `config.json`** (and its backup), outside git and written by Settings; runtime data stays in `%APPDATA%`; in `--demo` the panel reads the invented `demo.json` (never the real cache) and Settings starts from the public `config.example.json` and saves nothing to disk, so screenshots never show real settings.
+- **Screenshots never show real settings**: personal settings are written by Settings to `config.json`, and runtime data stays in `%APPDATA%`; in `--demo` the panel reads the invented `demo.json` (never the real cache) and Settings starts from the public `config.example.json` and saves nothing to disk.
 - **Sections, tabs, teams and texts come from `config.json`**, never hard-coded: the panel is configured, not edited.
-- **CI runs on Windows**, not Linux, because the code and its tests use the Win32 API.
 
-Product principles: [docs/principles.md](docs/principles.md). Known pitfalls with pywebview, Win32 and uv: [docs/trampas.md](docs/trampas.md) (in Spanish).
+The principles behind the rest of the design (failing sources, network access, personal data, tests): [docs/principles.md](docs/principles.md) (in Spanish). Known pitfalls with pywebview, Win32 and uv: [docs/trampas.md](docs/trampas.md) (in Spanish).
 
 ## Quality
 
 - **Tests**: pytest with the network mocked, laid out like `src/` (sources, sections, catalog, settings, desktop, state, app, translations and UI file references).
 - **Lint, format and types**: ruff and mypy, with type hints required on every function.
 - **Privacy check**: `scripts/check_privacy.py` blocks key-shaped strings and a local list of personal terms in every commit, because the repository is public.
-- **CI** on every pull request and push to `main` (Windows): privacy check, ruff (lint and format), mypy and pytest. pre-commit runs ruff, mypy and the privacy check before every commit.
+- **CI** on every pull request and push to `main`: privacy check, ruff (lint and format) and the tests on Linux; mypy and the tests that call the Win32 API on Windows. pre-commit runs ruff, mypy and the privacy check before every commit.
 
 ## Getting started
 
@@ -127,8 +124,6 @@ Requirements: Windows 10 or 11 and [uv](https://docs.astral.sh/uv/) (`winget ins
 3. Follow the guided Settings. Click the pill to open the panel, drag it to move it; ⚙ in the panel reopens Settings. Full `config.json` reference: [docs/configuracion.md](docs/configuracion.md) (in Spanish).
 
 Updating from a `.zip`: close the panel (tray icon → exit), unzip the new release over the same folder (replace the files) and run `instalar.bat` again. Your `config.json` lives in that folder and the `.zip` doesn't include one, so your settings stay. uv is still needed.
-
-Going back to 5.10.2: version 6.0 upgrades `config.json` the first time it starts and keeps the original as `config.json.v1.bak`. To return, close the panel (tray icon → exit), run `git checkout v5.10.2` in the folder (or download that release), copy `config.json.v1.bak` over `config.json` and run `instalar.bat` again. Changes made in 6.0 Settings are lost.
 
 Development:
 
