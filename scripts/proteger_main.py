@@ -1,4 +1,4 @@
-"""Hook pre-push de git: rechaza un push a `main` o `master` hacia un remoto que no sea una carpeta local.
+"""Hook pre-push de git: rechaza un push a `main` o `master` hacia un remoto no local.
 
 No depende de ninguna IA: frena también un push hecho a mano o desde un script. Deja pasar la
 copia `onedrive`, que es un clon en disco (su URL es una ruta local), y cualquier push a otra rama.
@@ -9,9 +9,10 @@ git le pasa el remoto y su URL como argumentos y una línea por rama en la entra
 No va por pre-commit: su pre-push solo mira la primera rama del push y se salta las que ya están
 en el remoto (`git push origin feat/x:main` pasaría). Se instala una vez por clon como hook de
 configuración de git (2.54 o posterior), que se encadena con el `.git/hooks/pre-push` que ya
-haya (el de pre-commit, por ejemplo) sin tocarlo:
+haya (el de pre-commit, por ejemplo) sin tocarlo. En el PC apunta al original de la plantilla, que
+siempre existe: con una ruta relativa, una rama o un worktree sin el script no podrían subir nada.
 
-    git config set hook.proteger-main.command "uv run --no-project python scripts/proteger_main.py"
+    git config set hook.proteger-main.command "python C:/dev/_plantilla/scripts/proteger_main.py"
     git config set --append hook.proteger-main.event pre-push
 
 Comprobarlo: `git hook list pre-push` muestra `proteger-main`. Con un git anterior a 2.54 la
