@@ -59,7 +59,7 @@
     const p = actual();
     const tabs = pestanas().map(x =>
       `<button class="tab ${x === p ? "on" : ""}" data-tab="${esc(x.id)}">${esc(nombrePestana(x))}</button>`).join("");
-    el.innerHTML = `<h3>${esc(t("noticias.titulo"))}</h3><nav class="tabs">${tabs}</nav>${lista(datos)}`;
+    el.innerHTML = `<h3>${esc(t("noticias.titulo"))}${spanHace("noticias")}</h3><nav class="tabs">${tabs}</nav>${lista(datos)}`;
     if (!el.dataset.escucha) {
       el.dataset.escucha = "1";
       el.addEventListener("click", alClic);

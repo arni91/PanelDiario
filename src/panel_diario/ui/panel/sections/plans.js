@@ -31,7 +31,7 @@
           ${chips(x).length ? `<div class="meta">${chips(x).map(i => `<span class="chip tema">${esc(i)}</span>`).join("")}</div>` : ""}
         </div></div>`).join("")
       : `<div class="nota">${esc(t("plans.ninguno", { km: fmtNum(p.radi_km, 0), dias: p.dies }))}</div>`;
-    el.innerHTML = `<div class="agenda-cab"><h3>${esc(t("plans.titulo"))} <span class="plegar-n">${lista.length}</span></h3>${botones}</div>
+    el.innerHTML = `<div class="agenda-cab"><h3>${esc(t("plans.titulo"))} <span class="plegar-n">${lista.length}</span>${spanHace("plans")}</h3>${botones}</div>
       <div>${filas}</div>
       ${error ? avisoViejo(t("plans.fuente")) : ""}`;
   }

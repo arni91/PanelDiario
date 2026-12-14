@@ -14,6 +14,13 @@ function haceISO(iso) {
   return Number.isNaN(ms) ? "" : hace(ms / 1000);
 }
 
+// El mismo «fa 12 min» como trozo del título de la sección `id` (HTML; "" sin fecha). Lo pintan las
+// secciones que se repintan solas tras un clic: si no, lo borran y panel.js solo lo pone al cargar
+function spanHace(id) {
+  const texto = haceISO(((D && D.actualizado_en) || {})[id]);
+  return texto ? `<span class="hace">${esc(texto)}</span>` : "";
+}
+
 function hace(ts) {
   if (!ts) return "";
   const m = Math.round((ahoraTs() - ts) / 60);
