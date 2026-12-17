@@ -1,12 +1,9 @@
-# Lint, tipos, tests y revisión de privacidad en cada pull request y en cada push a main.
-# Las ramas sin PR no la lanzan: ahí manda la batería local antes de cada commit (y el pre-commit).
-# Casi todo corre en Linux, que arranca antes; en Windows, solo lo que usa su API (ctypes, user32):
-# los tests de tests/desktop y mypy, que comprueba los tipos de win32 como los ve Windows.
+# La batería «Todo» (scripts/todo.py) en cada pull request. Las ramas sin PR no la lanzan:
+# ahí manda la batería local antes de cada push (hook pre-push).
+# Corre en Windows: la app usa su API (ctypes, user32) y así es la misma orden que en local.
 name: CI
 
 on:
-  push:
-    branches: [main]
   pull_request:
   # A mano desde GitHub o con `gh workflow run`.
   workflow_dispatch:
@@ -15,47 +12,21 @@ on:
 permissions:
   contents: read
 
-# Un push nuevo a un PR cancela la ejecución anterior de ese PR; en main no se cancela nada.
+# Un push nuevo a un PR cancela la ejecución anterior de ese PR.
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  linux:
-    runs-on: ubuntu-latest
+  # «comprobar» es el check que exige la protección de main: no se renombra.
+  comprobar:
+    runs-on: windows-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10.4.2  # este proyecto no publica la etiqueta corta (v10)
       - name: Instalar dependencias (versiones de uv.lock)
         run: uv sync --locked
-      # Sin .privado/ (no está en git) solo busca formas de claves y rayas, no los términos personales
-      - name: Revisión de privacidad
-        run: uv run python scripts/check_privacy.py
-      - name: Lint (ruff)
-        run: uv run python -m ruff check
-      - name: Formato (ruff)
-        run: uv run python -m ruff format --check
-      - name: Tests (pytest, sin los de Windows)
-        run: uv run python -m pytest --ignore=tests/desktop
-
-  windows:
-    runs-on: windows-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10.4.2
-      - name: Instalar dependencias (versiones de uv.lock)
-        run: uv sync --locked
-      - name: Tipos (mypy)
-        run: uv run python -m mypy
-      - name: Tests de Windows (pytest)
-        run: uv run python -m pytest tests/desktop
-
-  # «comprobar» es el check que exige la protección de main: junta las dos tareas para que la
-  # protección no cambie. Con always() falla si falla una de ellas (una tarea saltada contaría como verde).
-  comprobar:
-    needs: [linux, windows]
-    if: always()
-    runs-on: ubuntu-latest
-    steps:
-      - name: Linux y Windows en verde
-        run: test "${{ needs.linux.result }}" = success && test "${{ needs.windows.result }}" = success
+      # Sin .privado/ (no está en git) la privacidad solo busca formas de claves y rayas
+      - name: Todo
+        run: uv run python scripts/todo.py

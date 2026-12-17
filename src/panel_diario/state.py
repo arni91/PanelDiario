@@ -115,7 +115,7 @@ def minutos(seccion: Seccion, cfg: dict) -> int:
     """Cada cuántos minutos se pide la sección: el intervalo general (10 como mínimo) o el suyo."""
     if seccion.intervalo == GENERAL:
         return max(10, int(config.valor(cfg, "actualizar_minutos")))
-    assert callable(seccion.intervalo)
+    assert callable(seccion.intervalo)  # noqa: S101  solo estrecha el tipo para mypy
     return max(1, int(seccion.intervalo(cfg)))
 
 

@@ -66,7 +66,7 @@ def escritorio_virtual() -> tuple[int, int, int, int]:
             x, y, w, h = (u.GetSystemMetrics(i) for i in (76, 77, 78, 79))
             if w > 0 and h > 0:
                 return x, y, w, h
-        except Exception:  # noqa: BLE001
+        except Exception:  # noqa: BLE001, S110  si la API falla, medida de reserva
             pass
     sw, sh = tamano_pantalla()
     return 0, 0, sw, sh
@@ -96,7 +96,7 @@ def area_del_monitor(x: int, y: int) -> tuple[int, int, int, int]:
             if monitor and u.GetMonitorInfoW(monitor, ctypes.byref(info)):
                 r = info.rcWork
                 return r.left, r.top, r.right - r.left, r.bottom - r.top
-        except Exception:  # noqa: BLE001
+        except Exception:  # noqa: BLE001, S110  si la API falla, medida de reserva
             pass
     sw, sh = tamano_pantalla()
     return 0, 0, sw, sh - 40
