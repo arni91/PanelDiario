@@ -67,7 +67,7 @@ def _numero_delante(valor: str) -> int | None:
 
 def leer_cap(xml: bytes) -> dict:
     """Del detalle CAP: tipo (número de awareness_type) y, por idioma («es», «en»…), evento y descripción."""
-    raiz = ET.fromstring(xml)
+    raiz = ET.fromstring(xml)  # noqa: S314  expat no lee entidades externas
     tipo: int | None = None
     evento: dict[str, str] = {}
     descripcion: dict[str, str] = {}

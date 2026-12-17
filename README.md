@@ -111,7 +111,7 @@ The principles behind the rest of the design (failing sources, network access, p
 - **Tests**: pytest with the network mocked, laid out like `src/` (sources, sections, catalog, settings, desktop, state, app, translations and UI file references).
 - **Lint, format and types**: ruff and mypy, with type hints required on every function.
 - **Privacy check**: `scripts/check_privacy.py` blocks key-shaped strings and a local list of personal terms in every commit, because the repository is public.
-- **CI** on every pull request and push to `main`: privacy check, ruff (lint and format) and the tests on Linux; mypy and the tests that call the Win32 API on Windows. pre-commit runs ruff, mypy and the privacy check before every commit.
+- **CI** on every pull request: `scripts/todo.py` (format, lint with security rules, types, tests, privacy check and dependency audit) on Windows. pre-commit runs gitleaks, ruff, mypy and the privacy check before every commit, and `scripts/todo.py` before every push.
 
 ## Getting started
 
@@ -129,12 +129,13 @@ Development:
 
 ```bash
 uv sync                                      # dependencies and dev tools
-uv run python -m pre_commit install          # checks before every commit
+uv run python -m pre_commit install          # checks before every commit and push
 uv run python -m panel_diario --demo         # UI with invented data, no internet
 uv run python -m panel_diario --demo --asistente --idioma en   # guided Settings, in English
 uv run python -m pytest                      # tests
 uv run python -m ruff check && uv run python -m mypy
 uv run python scripts/check_privacy.py       # privacy check
+uv run python scripts/todo.py                # everything, as in CI
 ```
 
 ## Status

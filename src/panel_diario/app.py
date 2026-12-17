@@ -207,7 +207,7 @@ class Api:
         if self._visible and self._ventana:
             try:
                 self._ventana.evaluate_js("window.alMostrar && window.alMostrar()")
-            except Exception:  # noqa: BLE001
+            except Exception:  # noqa: BLE001, S110  si la ventana no responde, se repinta luego
                 pass
 
     def _recargar(self) -> None:
@@ -215,7 +215,7 @@ class Api:
         if self._visible and self._ventana:
             try:
                 self._ventana.evaluate_js("window.cargar && window.cargar()")
-            except Exception:  # noqa: BLE001
+            except Exception:  # noqa: BLE001, S110  si la ventana no responde, se repinta luego
                 pass
 
     def _colocar(self) -> None:
@@ -397,7 +397,7 @@ def posicion_inicial_ficha() -> list[int]:
         # Una guardada antes de 6.2.2 puede estar pegada al borde: se le da el margen.
         if vx <= x <= vx + vw - 40 and vy <= y <= vy + vh - 20:
             return posicion_de_ficha(x, y, ANCHO_FICHA, ALTO_FICHA)
-    except Exception:  # noqa: BLE001
+    except Exception:  # noqa: BLE001, S110  sin posición válida, la de defecto
         pass
     # Arriba a la derecha del monitor principal, con el mismo margen que al arrastrarla
     mx, my, mw, mh = area_del_monitor(0, 0)
@@ -443,7 +443,7 @@ def refrescar_ficha(ficha: ApiFicha | None) -> None:
     if ficha and ficha._ventana:
         try:
             ficha._ventana.evaluate_js("window.pintar && window.pintar()")
-        except Exception:  # noqa: BLE001
+        except Exception:  # noqa: BLE001, S110  la ficha se repinta en la vuelta siguiente
             pass
 
 

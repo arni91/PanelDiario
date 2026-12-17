@@ -169,5 +169,5 @@ class ApiAjustes:
     def abrir_config(self) -> bool:
         """Abre config.json con su programa (Ajustes › Avanzado)."""
         if config.CONFIG.exists():
-            os.startfile(config.CONFIG)
+            os.startfile(config.CONFIG)  # noqa: S606  abre el config.json propio
         return True

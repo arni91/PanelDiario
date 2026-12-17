@@ -24,7 +24,7 @@ def _degradado() -> Image.Image:
     """Fondo azul en diagonal, de claro (arriba a la izquierda) a oscuro."""
     fondo = Image.new("RGBA", (LADO, LADO))
     pixeles = fondo.load()
-    assert pixeles is not None
+    assert pixeles is not None  # noqa: S101  solo estrecha el tipo para mypy
     for y in range(LADO):
         for x in range(LADO):
             t = (x + y) / (2 * LADO)

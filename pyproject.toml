@@ -55,8 +55,16 @@ force-exclude = true
 exclude = ["scripts/check_privacy.py"]
 
 [tool.ruff.lint]
-# E/W estilo, F errores, I orden de imports, B fallos típicos, UP sintaxis moderna, BLE excepciones genéricas
-select = ["E", "W", "F", "I", "B", "UP", "BLE"]
+# E/W estilo, F errores, I orden de imports, B fallos típicos, UP sintaxis moderna, BLE excepciones genéricas,
+# S seguridad (bandit)
+select = ["E", "W", "F", "I", "B", "UP", "BLE", "S"]
+
+[tool.ruff.lint.per-file-ignores]
+# En los tests, assert es la forma de comprobar (S101) y se lanzan git y node del PATH con
+# argumentos fijos o del propio test (S603, S607).
+"tests/**" = ["S101", "S603", "S607"]
+# Copia literal de la plantilla (no se toca): llama a git del PATH con argumentos fijos.
+"scripts/check_privacy.py" = ["S607"]
 
 [tool.mypy]
 python_version = "3.12"
