@@ -44,6 +44,9 @@ rem --no-dev: sin las herramientas de desarrollo. --inexact: si ya estan (quien 
 uv sync --locked --no-dev --inexact --quiet
 if errorlevel 1 goto :error
 
+rem --- Version vX.Y.Z desde git (sin git, como en una copia del .zip, se queda la que trae) ---
+uv run --no-sync python scripts\escribir_version.py >nul 2>&1
+
 rem --- La primera vez no hay config.json: el panel abre solo Ajustes en modo guiado,
 rem que pregunta idioma, ciudad, agenda, equipos, mercados y noticias y escribe config.json (no va a git).
 

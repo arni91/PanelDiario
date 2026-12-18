@@ -3,5 +3,9 @@
 El arranque está en app.py; los datos de cada fuente, en sources/ (un módulo por fuente).
 """
 
-# Versión X.Y.Z visible abajo del panel: sube una vez por versión, en su release/X.Y.Z (pyproject.toml la lee)
-VERSION = "6.3.0"
+# Versión vX.Y.Z visible abajo del panel. Sale de git (scripts/version.py, guias/versiones.md) y la
+# escribe scripts/escribir_version.py en _version.py al instalar o empaquetar, no al arrancar.
+try:
+    from panel_diario._version import VERSION
+except ImportError:  # carpeta sin generar (clon recién hecho, tests)
+    VERSION = "v0.0.0-dev"
