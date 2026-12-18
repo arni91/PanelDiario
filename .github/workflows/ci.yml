@@ -24,6 +24,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0  # la versión sale del historial y las etiquetas (scripts/version.py)
       - uses: astral-sh/setup-uv@v10.4.2  # este proyecto no publica la etiqueta corta (v10)
       - name: Instalar dependencias (versiones de uv.lock)
         run: uv sync --locked
