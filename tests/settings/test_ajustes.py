@@ -54,7 +54,7 @@ def test_inicio_sin_apariencia_muestra_la_de_por_defecto() -> None:
     cfg = {k: v for k, v in plantilla().items() if k not in config.APARIENCIA}
     cfg["densidad"] = "enorme"
     ini = ApiAjustes(cfg, lambda c: None).inicio()
-    assert (ini["cfg"]["tema"], ini["cfg"]["acento"], ini["cfg"]["densidad"]) == ("auto", "azul", "enorme")
+    assert (ini["cfg"]["tema"], ini["cfg"]["acento"], ini["cfg"]["densidad"]) == ("auto", "salvia", "enorme")
     assert "tema" not in cfg  # la config de partida no se toca
 
 

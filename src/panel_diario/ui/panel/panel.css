@@ -1,31 +1,30 @@
-/* Panel desplegable (dirección A «Hoja de periódico»): solo var(--…) de ../common/tema.css,
-   sin colores, familias ni radios propios (lo comprueba tests/ui/test_diseno.py). Tarjetas sin caja:
-   filete grueso de tinta arriba, cuadradito de acento ante el título y filetes finos entre filas. Los
+/* Panel desplegable (diseño «Papel y salvia», revisión 6.4): solo var(--…) de ../common/tema.css,
+   sin colores, familias ni radios propios (lo comprueba tests/ui/test_diseno.py). Una sola superficie:
+   las secciones no tienen caja, las separa un filete fino, y las filas de datos también. Los
    espaciados son --esp-*, así la densidad compacta los reduce. */
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
 body {
   background: var(--bg); color: var(--text);
-  font-family: var(--serif); font-size: var(--t-m); line-height: var(--interlineado);
+  font-family: var(--sans); font-size: var(--t-m); line-height: var(--interlineado);
   display: flex; flex-direction: column; overflow: hidden;
   border: var(--filete) solid var(--line); border-radius: var(--radius);
   user-select: none;
 }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
 .muted { color: var(--muted); }
-/* Cifras: monoespaciada con cifras tabulares, para que una columna quede alineada */
+/* Cifras tabulares, para que una columna quede alineada */
 .num, .act, .hace, .temp, .hora, .dia .mx, .dia .mn, .dia .p, .ev .h, .res, .llum-ara, .llum-eix,
 .dd-caida, .dd-cab .pr, .dd-barra .tick, .dd-nivel .p, .gas b, .valor .preu, .valor .canvi, .plegar-n, .version {
-  font-family: var(--mono); font-variant-numeric: tabular-nums;
+  font-family: var(--sans); font-variant-numeric: tabular-nums;
 }
 
-/* Cabecera: la fecha como la de un diario. Sin filete debajo: la primera tarjeta ya abre con el suyo
-   (revisión 6.2.1) */
+/* Cabecera: la fecha grande, con un filete fino debajo */
 header {
   display: flex; align-items: center; gap: var(--esp-2);
-  margin: 0 var(--esp-4); padding: var(--esp-3) 0 var(--esp-2);
+  margin: 0 var(--esp-4); padding: var(--esp-3) 0 var(--esp-3); border-bottom: var(--filete) solid var(--line);
 }
-header h1 { font-size: var(--t-xl); font-weight: 600; letter-spacing: -.01em; line-height: 1.15;
+header h1 { font-size: calc(var(--t-xl) * 1.05); font-weight: 650; letter-spacing: -.03em; text-wrap: balance; line-height: 1.1;
             margin: 0; flex: 1; cursor: move; padding: var(--esp-1) 0; }
 header h1::first-letter { text-transform: uppercase; }
 header .act { cursor: move; font-size: var(--t-xs); color: var(--muted); }
@@ -38,24 +37,23 @@ header .act { cursor: move; font-size: var(--t-xs); color: var(--muted); }
 @keyframes gira { to { transform: rotate(360deg); } }
 
 /* Solo desplazamiento vertical: nada puede ensanchar el panel (overflow-x: hidden) */
-main { flex: 1; overflow-y: auto; overflow-x: hidden; padding: var(--esp-3) var(--esp-3) var(--esp-3);
-       display: flex; flex-direction: column; gap: var(--esp-3); }
+main { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 0 var(--esp-4);
+       display: flex; flex-direction: column; }
 .card { min-width: 0; overflow-wrap: anywhere; }
 main > * { flex-shrink: 0; }
 main::-webkit-scrollbar { width: 8px; }
-main::-webkit-scrollbar-thumb { background: var(--line); border-radius: var(--radius); }
+main::-webkit-scrollbar-thumb { background: var(--line); border-radius: var(--radio-control); }
 
-.card { background: var(--panel); border-top: var(--filete-grueso) solid var(--text); border-radius: var(--radius);
-        padding: var(--esp-3) var(--esp-4); }
+/* Sección: sin caja, solo un filete fino debajo */
+.card { background: none; border-bottom: var(--filete) solid var(--line); border-radius: var(--radius);
+        padding: var(--esp-4) 0 var(--esp-3); }
+.card:last-child { border-bottom: 0; }
 
-/* Título de sección: serif seminegra con el cuadradito de acento delante (sin emoji) */
-.card h3 { margin: 0 0 var(--esp-2); font-size: var(--t-l); font-weight: 600; line-height: 1.25;
+/* Título de sección: seminegro, sin adornos */
+.card h3 { margin: 0 0 var(--esp-3); font-size: var(--t-l); font-weight: 650; line-height: 1.25;
            display: flex; align-items: baseline; gap: var(--esp-2); }
-/* En la primera línea del título, también si pasa a dos */
-.card h3::before { content: ""; flex: 0 0 auto; width: 7px; height: 7px; background: var(--accent);
-                  align-self: flex-start; margin-top: calc((1.25em - 7px) / 2); }
 /* La hora del dato junto al título (cierre de mercado), en pequeño */
-.card h3 .h3-dato { font-family: var(--mono); font-size: var(--t-xs); font-weight: 400; color: var(--muted); }
+.card h3 .h3-dato { font-family: var(--sans); font-size: var(--t-xs); font-weight: 400; color: var(--muted); }
 .nota { font-size: var(--t-s); font-style: italic; color: var(--muted); }
 
 /* Avisos meteorológicos: el color oficial de su nivel y su texto (el nivel también va escrito) */
@@ -218,24 +216,24 @@ main::-webkit-scrollbar-thumb { background: var(--line); border-radius: var(--ra
 
 /* Listas de mercado: nombre, minigráfico, precio y variación (signo y ▲/▼) */
 .valores { display: flex; flex-direction: column; font-size: var(--t-s); }
-.valor { display: grid; grid-template-columns: minmax(0, 1fr) 56px 96px 76px; gap: var(--esp-2); align-items: center;
+.valor { display: grid; grid-template-columns: minmax(0, 1fr) 54px 90px 68px; gap: var(--esp-2); align-items: center;
          min-height: 24px; padding: var(--esp-1) 0; }
 .valor + .valor { border-top: var(--filete) solid var(--line); }
 .valor.enlace { cursor: pointer; }
 .valor.enlace:hover { background: var(--panel-2); }
-.valor .nom { font-size: var(--t-m); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.valor .nom small { font-family: var(--mono); font-size: var(--t-xs); color: var(--muted); margin-left: var(--esp-1); }
+.valor .nom { font-size: var(--t-m); font-weight: 550; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.valor .nom small { font-family: var(--sans); font-size: var(--t-xs); color: var(--muted); margin-left: var(--esp-1); }
 .valor .preu { text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .valor .preu small { font-size: var(--t-xs); color: var(--muted); }
-.valor .canvi { text-align: right; font-weight: 500; white-space: nowrap; }
+.valor .canvi { text-align: right; font-weight: 600; white-space: nowrap; }
 .valor .canvi.puja { color: var(--up); }
 .valor .canvi.baixa { color: var(--down); }
-.mini { display: block; width: 56px; height: 18px; }
-.mini polyline { fill: none; stroke-width: var(--trazo); stroke-linejoin: round; stroke-linecap: round; stroke: var(--text); }
-.mini.puja polyline { stroke: var(--up); }
-.mini.baixa polyline { stroke: var(--down); }
+/* Minigráfico semanal: siete barras sueltas; la última, la de hoy, en acento */
+.mini { display: flex; align-items: flex-end; gap: 3px; width: 54px; height: 20px; color: var(--muted); }
+.mini i { flex: 1; max-width: 5px; background: currentColor; opacity: .65; border-radius: var(--radius); }
+.mini i:last-child { opacity: 1; color: var(--accent); }
 .mercat-sub { font-size: var(--t-xs); font-style: italic; color: var(--muted); margin: var(--esp-3) 0 2px;
-              border-top: var(--filete) solid var(--text); padding-top: var(--esp-1); }
+              border-top: var(--filete) solid var(--line); padding-top: var(--esp-1); }
 
 /* «fa X min» a la derecha del título de cada sección */
 .card h3 .hace { margin-left: auto; padding-left: var(--esp-2); font-size: var(--t-xs); font-weight: 400; color: var(--muted);
@@ -245,10 +243,10 @@ main > .card > :first-child:has(.hace)::after { margin-left: 0; }
 /* En las cabeceras con botones (desplegada) o con el precio del ETF no cabe al lado: va debajo del
    título, para no partirlo ni empujar los botones a otra línea */
 .card:not(.plegada) .agenda-cab h3, .dd-cab h3 { flex-wrap: wrap; row-gap: 2px; }
-.card:not(.plegada) .agenda-cab h3 .hace, .dd-cab h3 .hace { flex-basis: 100%; margin-left: 0; padding-left: calc(7px + var(--esp-2)); }
+.card:not(.plegada) .agenda-cab h3 .hace, .dd-cab h3 .hace { flex-basis: 100%; margin-left: 0; padding-left: 0; }
 
 footer { margin: 0 var(--esp-4); padding: var(--esp-2) 0 var(--esp-2); font-size: var(--t-xs); color: var(--muted);
-         display: flex; align-items: center; gap: var(--esp-2); border-top: var(--filete) solid var(--text); }
+         display: flex; align-items: center; gap: var(--esp-2); border-top: var(--filete) solid var(--line); }
 footer .aviso-f { color: var(--down); cursor: help; }
 footer [data-ajustes] { cursor: pointer; text-decoration: underline dotted; }
 footer .pie-btn { margin: calc(var(--esp-1) * -1) 0; }

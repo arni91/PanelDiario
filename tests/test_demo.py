@@ -90,7 +90,7 @@ def test_demo_refresh_never_calls_the_network(monkeypatch: pytest.MonkeyPatch) -
     monkeypatch.setattr(app, "actualizar", lambda *_: pytest.fail("la demo no debe actualizar"))
     api = app.Api(app.Estado.__new__(app.Estado), {}, {}, demo=True)
     repintados: list[bool] = []
-    monkeypatch.setattr(api, "_repintar", lambda: repintados.append(True))
+    monkeypatch.setattr(api, "_recargar", lambda: repintados.append(True))
     assert api.refrescar() is True
     assert repintados == [True]
 

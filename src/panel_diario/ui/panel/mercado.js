@@ -3,19 +3,16 @@
 // con símbolo de TradingView, un clic abre su gráfico allí.
 const Mercado = (() => {
   const TRADINGVIEW = "https://www.tradingview.com/chart/?symbol=";
-  const ANCHO = 64, ALTO = 18;
+  const BARRAS = 7;
 
-  // SVG propio, sin nada de fuera: color de sube si acaba por encima de donde empezó, de baja si no;
-  // el trazo y los colores, de tema.css
+  // Siete barras de la última semana (CSS propio, sin nada de fuera): alturas relativas al mínimo y al
+  // máximo; la de hoy, la última, va en acento (panel.css). La variación se lee en su columna, con signo
   function minigrafico(serie) {
     if (!serie || serie.length < 2) return `<span class="mini"></span>`;
-    const min = Math.min(...serie), max = Math.max(...serie);
-    const alto = max - min || 1;
-    const puntos = serie.map((v, i) =>
-      `${(i / (serie.length - 1) * ANCHO).toFixed(1)},${(ALTO - 1 - (v - min) / alto * (ALTO - 2)).toFixed(1)}`).join(" ");
-    const sube = serie[serie.length - 1] >= serie[0];
-    return `<svg class="mini ${sube ? "puja" : "baixa"}" viewBox="0 0 ${ANCHO} ${ALTO}" width="${ANCHO}" height="${ALTO}" aria-hidden="true">` +
-      `<polyline points="${puntos}"/></svg>`;
+    const muestra = Array.from({ length: BARRAS }, (_, i) => serie[Math.round(i / (BARRAS - 1) * (serie.length - 1))]);
+    const min = Math.min(...muestra), alto = Math.max(...muestra) - min || 1;
+    const barras = muestra.map(v => `<i style="height:${Math.round(18 + (v - min) / alto * 82)}%"></i>`).join("");
+    return `<span class="mini" aria-hidden="true">${barras}</span>`;
   }
 
   // Precio: dos decimales y, por debajo de 1, tres cifras significativas (0,00877; 0,647): las listas

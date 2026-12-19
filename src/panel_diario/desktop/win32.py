@@ -102,6 +102,47 @@ def area_del_monitor(x: int, y: int) -> tuple[int, int, int, int]:
     return 0, 0, sw, sh - 40
 
 
+def area_del_monitor_secundario() -> tuple[int, int, int, int] | None:
+    """(x, y, ancho, alto) útil del primer monitor que no es el principal, o None si solo hay uno
+    (o si la API falla). Con un portátil y una pantalla externa, es la que no tiene la barra principal."""
+    if os.name != "nt":
+        return None
+    try:
+        import ctypes
+        from ctypes import wintypes
+
+        class MONITORINFO(ctypes.Structure):
+            """Estructura de Win32 que devuelve GetMonitorInfoW (rcWork = área sin barra de tareas)."""
+
+            _fields_ = [
+                ("cbSize", wintypes.DWORD),
+                ("rcMonitor", wintypes.RECT),
+                ("rcWork", wintypes.RECT),
+                ("dwFlags", wintypes.DWORD),
+            ]
+
+        u = _user32()
+        encontrados: list[tuple[int, int, int, int]] = []
+        MONITORINFOF_PRIMARY = 1
+        callback_t = ctypes.WINFUNCTYPE(
+            wintypes.BOOL, wintypes.HANDLE, wintypes.HDC, ctypes.POINTER(wintypes.RECT), wintypes.LPARAM
+        )
+
+        def por_monitor(monitor: int, _dc: int, _rect: object, _datos: int) -> bool:
+            info = MONITORINFO(cbSize=ctypes.sizeof(MONITORINFO))
+            if u.GetMonitorInfoW(monitor, ctypes.byref(info)) and not info.dwFlags & MONITORINFOF_PRIMARY:
+                r = info.rcWork
+                encontrados.append((r.left, r.top, r.right - r.left, r.bottom - r.top))
+            return True
+
+        u.EnumDisplayMonitors.argtypes = [wintypes.HDC, ctypes.c_void_p, callback_t, wintypes.LPARAM]
+        u.EnumDisplayMonitors.restype = wintypes.BOOL
+        u.EnumDisplayMonitors(None, None, callback_t(por_monitor), 0)
+        return encontrados[0] if encontrados else None
+    except Exception:  # noqa: BLE001, S110  si la API falla, el monitor de siempre
+        return None
+
+
 _U32 = None
 
 

@@ -1,5 +1,4 @@
 let D = null;
-let mostradoEn = 0;
 
 // --- Puente con Python (o datos de demostración en un navegador normal) ---
 // app.py abre el panel con «#app»: dentro de la aplicación se espera siempre al puente de verdad y
@@ -191,12 +190,7 @@ document.addEventListener("click", (ev) => {
   if (a) api().ajustes(a.dataset.ajustes || null, a.dataset.ajustesGrupo || null);
 });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") api().ocultar(); });
-// Se oculta al hacer clic fuera (Python ignora la pérdida de foco justo después de abrirlo)
-window.addEventListener("blur", () => {
-  if (arrastrando) return;
-  const a = api();
-  if (a.ocultar_por_foco) a.ocultar_por_foco(); else if (Date.now() - mostradoEn > 600) a.ocultar();
-});
+// El panel se queda abierto al perder el foco: solo se cierra con la ✕, Escape, la píldora o el atajo.
 
 // --- Arrastre propio: mantiene el punto agarrado bajo el cursor (se autocorrige con cualquier escalado) ---
 let arrastrando = false;
@@ -225,16 +219,15 @@ function hacerArrastrable(el) {
 }
 document.querySelectorAll(".arrastre").forEach(hacerArrastrable);
 
-window.alMostrar = () => { mostradoEn = Date.now(); plegarTodas(); cargar(); };
+window.alMostrar = () => { plegarTodas(); cargar(); };
 
 let iniciado = false;
 function iniciar() {
   if (iniciado) return;
   iniciado = true;
-  mostradoEn = Date.now();
   plegarTodas();
   cargar();
-  setInterval(() => { if (document.hasFocus()) cargar(); }, 60000);
+  setInterval(() => { if (!document.hidden) cargar(); }, 60000);
 }
 // Dentro de la aplicación arranca cuando el puente con Python está listo (sus métodos pueden llegar
 // después que window.pywebview); en un navegador normal, ya, con los datos de demostración

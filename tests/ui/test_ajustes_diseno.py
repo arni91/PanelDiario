@@ -5,7 +5,6 @@ y objetivos de clic ≥ 24 px en las dos densidades."""
 from __future__ import annotations
 
 import re
-import unicodedata
 
 import pytest
 
@@ -22,7 +21,6 @@ from tests.ui.hojas import (
     tokens_usados,
 )
 from tests.ui.pintores import UI
-from tests.ui.test_diseno import _cobertura_de_familias
 
 AJUSTES = UI / "settings"
 CSS = (AJUSTES / "ajustes.css").read_text(encoding="utf-8")
@@ -35,7 +33,7 @@ def test_ajustes_css_no_fija_colores_familias_ni_radios_propios() -> None:
     assert ":root" not in css and "prefers-color-scheme" not in css  # la paleta vieja (#0f1419…) ya no está
     assert "#fff" not in css.lower()  # el texto sobre acento es var(--sobre-acento)
     familias = declaraciones(CSS, "font-family")
-    assert familias and all(v in ("var(--serif)", "var(--mono)") for _, v in familias)
+    assert familias and all(v == "var(--sans)" for _, v in familias)
     assert [v for _, v in declaraciones(CSS, "font")] == ["inherit"]  # el atajo font, solo para heredar
     radios = declaraciones(CSS, "border-radius")
     assert radios and all(v in ("var(--radius)", "var(--radio-control)") for _, v in radios)
@@ -54,7 +52,6 @@ def test_los_tokens_que_usa_ajustes_existen_en_tema_css() -> None:
         (".chip.on", "color: var(--sobre-acento)"),
         (".progreso span.hecho", "background: var(--accent)"),
         ("nav button.on", "border-left-color: var(--accent)"),
-        ("h3.seccion::before", "background: var(--accent)"),
         ("input:focus", "border-bottom-color: var(--accent)"),
         (".chip-acento", "border-radius: var(--radio-control)"),
         ('.chip-acento[aria-checked="true"]', "border-color: var(--text)"),
@@ -99,12 +96,8 @@ def test_cada_objetivo_de_clic_mide_al_menos_24_px(selector: str) -> None:
     assert alto and float(alto.group(1)) >= 24, selector
 
 
-def test_los_signos_de_ajustes_estan_en_la_serif() -> None:
-    """←→↑↓✓ salen de Plex Mono dentro de la familia de la serif; ✎ y ⠿, que no tiene ninguna, van dibujados."""
-    texto = "".join(sin_comentarios(f.read_text(encoding="utf-8")) for f in CODIGO)
-    signos = {ord(c) for c in texto if ord(c) > 0x7F and not unicodedata.category(c).startswith("M")}
-    assert {ord("↑"), ord("↓")} <= signos  # el test no pasa en vacío
-    assert signos - _cobertura_de_familias()[("Newsreader", "normal")] == set()
+def test_los_signos_dibujados_de_ajustes() -> None:
+    """✎ y ⠿, que no tiene ninguna fuente, van dibujados."""
     assert ".marca-editar" in CSS and "clip-path: polygon(" in regla(CSS, ".marca-editar")
     assert "radial-gradient(circle, currentColor" in regla(CSS, ".orden .asa")
 

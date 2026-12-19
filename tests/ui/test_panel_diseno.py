@@ -43,7 +43,7 @@ def test_panel_css_no_fija_colores_familias_ni_radios_propios() -> None:
     assert ":root" not in sin_comentarios  # la paleta vieja (--bg: #0f1419…) ya no se redefine aquí
     assert "prefers-color-scheme" not in sin_comentarios  # el tema lo decide tema.css
     for sel, valor in _declaraciones("font-family"):
-        assert valor in ("var(--serif)", "var(--mono)"), sel
+        assert valor == "var(--sans)", sel
     assert [v for _, v in _declaraciones("font")] == ["inherit"]  # el atajo font, solo para heredar
     for sel, valor in _declaraciones("border-radius"):
         assert valor in ("var(--radius)", "var(--radio-control)"), sel
@@ -65,15 +65,13 @@ def test_los_colores_que_usa_el_panel_existen_en_tema_css() -> None:
     assert usados <= definidos
 
 
-def test_tarjeta_de_la_direccion_a() -> None:
-    """Sin caja ni esquinas: filete grueso de tinta arriba y cuadradito de acento ante el título."""
+def test_seccion_sin_caja_con_filete_fino() -> None:
+    """Sin caja ni fondo: un filete fino debajo de cada sección y el título sin adornos."""
     reglas = dict(_reglas(CSS))
-    tarjeta = next(c for s, c in _reglas(CSS) if s == ".card" and "background" in c)
-    assert "border-top: var(--filete-grueso) solid var(--text)" in tarjeta
-    assert "border-radius: var(--radius)" in tarjeta and "border:" not in tarjeta.replace("border-top", "")
-    cuadradito = reglas[".card h3::before"]
-    assert "background: var(--accent)" in cuadradito and 'content: ""' in cuadradito
-    assert "border" not in reglas["header"]  # la fecha, sin filete doble (revisión 6.2.1)
+    tarjeta = next(c for s, c in _reglas(CSS) if s == ".card" and "padding" in c)
+    assert "border-bottom: var(--filete) solid var(--line)" in tarjeta and "background: none" in tarjeta
+    assert "border-radius: var(--radius)" in tarjeta and "border-top" not in tarjeta
+    assert ".card h3::before" not in reglas
 
 
 # ---------------------------------------------------------------------------
@@ -184,11 +182,10 @@ def test_los_niveles_de_las_caidas_salen_de_la_escala_de_tema_css(datos_demo: di
     assert colores and all(re.fullmatch(r"var\(--nivel-[1-6]\)", c) for c in colores), colores
 
 
-def test_minigraficos_con_el_trazo_y_los_colores_del_sistema() -> None:
+def test_minigraficos_de_barras_con_la_ultima_en_acento() -> None:
     reglas = dict(_reglas(CSS))
-    assert "stroke-width: var(--trazo)" in reglas[".mini polyline"]
-    assert reglas[".mini.puja polyline"].strip() == "stroke: var(--up);"
-    assert reglas[".mini.baixa polyline"].strip() == "stroke: var(--down);"
+    assert "color: var(--accent)" in reglas[".mini i:last-child"]
+    assert "background: currentColor" in reglas[".mini i"]
 
 
 # ---------------------------------------------------------------------------
@@ -218,7 +215,9 @@ def test_cada_objetivo_de_clic_mide_al_menos_24_px(selector: str) -> None:
     assert alto and float(alto.group(1)) >= 24, selector
 
 
-def test_la_cabecera_no_lleva_filete_doble() -> None:
-    """Revisión 6.2.1: la fecha sin filete doble debajo (la primera tarjeta ya abre con el suyo)."""
+def test_la_cabecera_lleva_un_filete_fino() -> None:
+    """La fecha, con un filete fino debajo; nunca doble."""
     assert "double" not in CSS
-    assert not [v for sel, v in _declaraciones("border-bottom") if sel.strip() == "header"]
+    assert [v for sel, v in _declaraciones("border-bottom") if sel.strip() == "header"] == [
+        "var(--filete) solid var(--line)"
+    ]

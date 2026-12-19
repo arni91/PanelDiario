@@ -28,7 +28,7 @@ Top: alerts, weather and air quality in the light theme and the dark one. Middle
 
 Every section folds, and the panel opens with all of them folded: the headers alone tell you whether there is an alert or how many events are nearby.
 
-Appearance (Settings › General, applied without a restart): **theme** automatic (follows the Windows app mode), light or dark; **accent colour** blue (the default), vermilion, Prussian blue, bottle green, ochre or plum; **density** comfortable or compact. Weather icons and charts are drawn in the same style; the fonts, Newsreader and IBM Plex Mono, ship with the app, so nothing is loaded from the internet.
+Appearance (Settings › General, applied without a restart): **theme** automatic (follows the Windows app mode), light or dark; **accent colour** sage green (the default), blue, vermilion, Prussian blue, bottle green, ochre or plum; **density** comfortable or compact. Weather icons and charts are drawn in the same style; the text uses Segoe UI, which ships with Windows, so nothing is loaded from the internet.
 
 | Section | What it shows | Data source |
 |---|---|---|
@@ -92,7 +92,7 @@ flowchart LR
 | Python 3.12 | Sources, state, windows, settings | Readable, rich standard library, good HTTP and feed tooling | - |
 | pywebview (WebView2) | The three windows | Lightweight, uses the WebView2 already in Windows, styled with CSS | Electron (heavy), Tkinter (dated look) |
 | HTML, CSS and JavaScript, no framework | Pill, panel and Settings UI | Three small views need no build step or dependency tree | A front-end framework |
-| Newsreader and IBM Plex Mono (bundled WOFF) | Text and figures | An editorial serif and a monospace for numbers, offline and identical on every PC | System fonts (Segoe UI) |
+| Segoe UI (system font) | Text and figures | Already on every Windows PC, tabular figures, nothing to bundle | Bundled web fonts |
 | pystray, keyboard, ctypes (Win32) | Tray icon, global hotkey, window placement | Native desktop behaviour without extra services | - |
 | requests, feedparser, icalendar | HTTP, RSS and CAP alerts, calendars | Mature libraries for each format | - |
 | uv with `uv.lock` | Environment and dependencies | Reproducible and fast; downloads Python itself | pip + requirements |
@@ -144,4 +144,4 @@ Closed and in maintenance: 6.3.0 is the last feature release. All sections above
 
 ## License
 
-[MIT](LICENSE). The bundled fonts, [Newsreader](https://github.com/productiontype/Newsreader) and [IBM Plex Mono](https://github.com/IBM/plex), are under the SIL Open Font License 1.1; their licence files sit next to them in `src/panel_diario/ui/common/fuentes/`.
+[MIT](LICENSE).

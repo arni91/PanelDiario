@@ -46,6 +46,7 @@ from panel_diario.desktop.bandeja import iniciar_bandeja, refrescar_icono, rehac
 from panel_diario.desktop.win32 import (
     anclar_al_escritorio,
     area_del_monitor,
+    area_del_monitor_secundario,
     avisar_error,
     buscar_ventana,
     cambiar_ancho,
@@ -110,7 +111,6 @@ class Api:
         self._pos = [0, 0]  # posición actual del panel (la llevamos nosotros)
         self._visible = False
         self._oculto_en = 0.0
-        self._mostrado_en = 0.0
         self._lock = threading.Lock()
 
     # --- llamadas desde JS ---
@@ -144,13 +144,13 @@ class Api:
 
     def refrescar(self) -> bool:
         if self._demo:
-            self._repintar()  # los datos de la demo no se actualizan: actualizar() iría a internet
+            self._recargar()  # los datos de la demo no se actualizan: actualizar() iría a internet
             return True
 
         def tarea() -> None:
             actualizar(self._estado, self._cfg)
             refrescar_icono(self._estado, self._icono_ref)
-            self._repintar()
+            self._recargar()  # con el panel abierto, sin plegar lo que el usuario tiene desplegado
 
         threading.Thread(target=tarea, daemon=True).start()
         return True
@@ -181,14 +181,6 @@ class Api:
             except Exception as ex:  # noqa: BLE001
                 log.warning("Error al ocultar el panel: %s", ex)
         return True
-
-    def ocultar_por_foco(self) -> bool:
-        """El panel ha perdido el foco. Se ignora justo después de abrirlo: al abrirse
-        desde la ficha, el foco puede volver un instante a la ficha y lo cerraría al momento."""
-        if time.time() - self._mostrado_en < 1.0:
-            log.info("Pérdida de foco ignorada (panel recién abierto)")
-            return False
-        return self.ocultar()
 
     def mover_rel(self, dx: float, dy: float) -> bool:
         """Arrastre: mueve el panel dx, dy desde donde está."""
@@ -221,9 +213,19 @@ class Api:
     def _colocar(self) -> None:
         """Sitúa el panel al lado de la ficha (o abajo a la derecha si no hay ficha)."""
         alto = self._alto
-        if self._ficha and self._ficha.pos:
+        segundo = area_del_monitor_secundario()  # con dos pantallas, el panel se abre en la segunda
+        if segundo:
+            mx, my, mw, mh = segundo
+            fx, fy = self._ficha.pos if self._ficha and self._ficha.pos else (0, 0)
+            if self._ficha and mx <= fx < mx + mw and my <= fy < my + mh:
+                # La píldora también está ahí: junto a ella, como siempre
+                x = fx + self._ficha.ancho - ANCHO
+                y = fy + ALTO_FICHA + 8 if fy + ALTO_FICHA / 2 < my + mh / 2 else fy - alto - 8
+            else:
+                x, y = mx + mw - ANCHO - 12, my + 24  # arriba a la derecha de esa pantalla
+        elif self._ficha and self._ficha.pos:
             fx, fy = self._ficha.pos
-            # Monitor donde está la ficha (con dos pantallas, el panel se abre en la misma)
+            # Monitor donde está la ficha
             ancho_ficha = self._ficha.ancho
             mx, my, mw, mh = area_del_monitor(fx + ancho_ficha // 2, fy + ALTO_FICHA // 2)
             # Alineado con el borde derecho de la píldora; debajo si está arriba, encima si está abajo
@@ -248,7 +250,6 @@ class Api:
         if not self._ventana:
             log.warning("mostrar(): el panel aún no existe")
             return
-        self._mostrado_en = time.time()
         self._visible = True
         self._colocar()
         try:
@@ -433,7 +434,7 @@ def bucle_actualizacion(estado: Estado, cfg: dict, api: Api, icono_ref: dict, fi
         if paso_actualizacion(estado, cfg) or primera:
             primera = False
             refrescar_icono(estado, icono_ref)
-            api._repintar()
+            api._recargar()
             refrescar_ficha(ficha)
             estado.guardar()
         time.sleep(60)

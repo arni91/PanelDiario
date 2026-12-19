@@ -22,7 +22,6 @@ from tests.ui.hojas import (
     tokens_usados,
 )
 from tests.ui.pintores import UI
-from tests.ui.test_diseno import _cobertura_de_familias
 
 PILL = UI / "pill"
 CSS = (PILL / "pill.css").read_text(encoding="utf-8")
@@ -35,37 +34,29 @@ def test_pill_css_no_fija_colores_familias_ni_radios_propios() -> None:
     assert ":root" not in css and "prefers-color-scheme" not in css  # el tema lo decide tema.css
     assert "filter" not in css  # el resalte de la 6.1 (brightness) no sigue el tema: ahora con --panel-2
     familias = declaraciones(CSS, "font-family")
-    assert familias and all(v in ("var(--serif)", "var(--mono)") for _, v in familias)
+    assert familias and all(v == "var(--sans)" for _, v in familias)
     for sel, valor in declaraciones(CSS, "border-radius"):
         assert valor == "var(--radius)", sel  # sin esquinas redondeadas: el punto de aviso, cuadrado
 
 
 def test_los_tokens_que_usa_la_pildora_existen_en_tema_css() -> None:
     usados = tokens_usados(CSS)
-    assert {"--panel", "--text", "--accent", "--filete", "--mono"} <= usados
+    assert {"--panel", "--text", "--accent", "--filete", "--sans"} <= usados
     assert usados <= tokens_definidos()
 
 
 def test_papel_o_tinta_con_filete_de_1_px() -> None:
     assert "background: var(--panel)" in regla(CSS, "body")
     ficha = regla(CSS, ".ficha")
-    assert "border: var(--filete) solid var(--text)" in ficha
+    assert "border: var(--filete) solid var(--line)" in ficha
     assert "background: var(--panel)" in ficha
     assert re.search(r"--filete:\s*1px", (UI / "common" / "tema.css").read_text(encoding="utf-8"))
     assert "var(--panel-2)" in regla(CSS, ".ficha:hover")
 
 
-def test_la_temperatura_y_las_cifras_van_en_la_mono() -> None:
+def test_la_temperatura_y_las_cifras_usan_la_fuente_del_sistema() -> None:
     for selector in (".temp", ".rango", ".lluvia"):
-        assert "font-family: var(--mono)" in regla(CSS, selector), selector
-
-
-def test_los_signos_de_la_pildora_estan_en_la_mono() -> None:
-    """↑ y ↓ del rango salen de IBM Plex Mono (Newsreader no los tiene): ninguno, de la fuente de sistema."""
-    plantillas = "".join(re.findall(r"`([^`]*)`", JS))
-    signos = {ord(c) for c in plantillas if ord(c) > 0x7F}
-    assert {ord("↑"), ord("↓")} <= signos
-    assert signos <= _cobertura_de_familias()[("IBM Plex Mono", "normal")]
+        assert "font-family: var(--sans)" in regla(CSS, selector), selector
 
 
 def test_la_lluvia_probable_va_en_acento() -> None:

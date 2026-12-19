@@ -46,7 +46,7 @@ DEFAULTS_GENERALES: dict[str, Any] = {
     "atajo_teclado": "ctrl+alt+n",
     # Apariencia: sin migración, el defecto si falta
     "tema": "auto",
-    "acento": "azul",
+    "acento": "salvia",
     "densidad": "comoda",
 }
 
@@ -54,7 +54,7 @@ DEFAULTS_GENERALES: dict[str, Any] = {
 # ui/common/apariencia.js (VALORES) y en ui/common/tema.css (lo comprueba tests/ui/test_diseno.py).
 APARIENCIA: dict[str, tuple[str, ...]] = {
     "tema": ("auto", "claro", "oscuro"),
-    "acento": ("azul", "bermellon", "prusia", "botella", "ocre", "ciruela"),
+    "acento": ("salvia", "azul", "bermellon", "prusia", "botella", "ocre", "ciruela"),
     "densidad": ("comoda", "compacta"),
 }
 
