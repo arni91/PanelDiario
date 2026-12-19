@@ -11,6 +11,9 @@ __pycache__/
 .ruff_cache/
 .mypy_cache/
 
+# Versión calculada al instalar (scripts/escribir_version.py)
+src/panel_diario/_version.py
+
 # Registros
 *.log
 

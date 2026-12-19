@@ -1,7 +1,7 @@
 # Proyecto y dependencias. Las versiones exactas quedan fijadas en uv.lock (uv sync las instala).
 [project]
 name = "PanelDiario"
-dynamic = ["version"]
+version = "0.0.0"  # la real sale de git: ver src/panel_diario/__init__.py
 description = "Widget de escritorio para Windows: tiempo, avisos, agenda, fútbol, caídas de un ETF y noticias por pestañas"
 readme = "README.md"
 license = "MIT"
@@ -32,10 +32,6 @@ dev = [
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
-
-# La versión sale de VERSION en __init__.py (la que se ve abajo del panel): un solo sitio que subir
-[tool.hatch.version]
-path = "src/panel_diario/__init__.py"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/panel_diario"]
@@ -74,7 +70,7 @@ warn_unused_ignores = true
 
 # Librerías sin anotaciones de tipos
 [[tool.mypy.overrides]]
-module = ["webview.*", "pystray.*", "keyboard.*", "feedparser.*", "recurring_ical_events.*"]
+module = ["webview.*", "pystray.*", "keyboard.*", "feedparser.*", "recurring_ical_events.*", "panel_diario._version"]
 ignore_missing_imports = true
 
 [tool.uv]

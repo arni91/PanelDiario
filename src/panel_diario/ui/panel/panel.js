@@ -52,7 +52,7 @@ function pintarPie() {
     partes.push(`<span class="aviso-f" title="${esc(detalle)}">⚠ ${esc(t("pie.sin_actualizar", { secciones: nombres(fallos) }))}</span>`);
   }
   pie.innerHTML = (partes.length ? partes.join(" · ") : esc(t("pie.todo_en_orden")))
-    + `<span class="version" style="margin-left:auto">v${esc((D && D.version) || "?")}</span>`;
+    + `<span class="version" style="margin-left:auto">${esc((D && D.version) || "?")}</span>`;
 }
 
 // --- Registro de pintores: cada ui/panel/sections/<id>.js llama a
