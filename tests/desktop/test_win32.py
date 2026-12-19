@@ -81,3 +81,8 @@ def test_con_dos_monitores_se_limita_al_monitor_donde_queda(monkeypatch: pytest.
 
 def test_al_cambiar_de_ancho_respeta_el_margen() -> None:
     assert win32.x_con_borde_derecho(1920, 166, 0, 1920, margen=16) == 1920 - 16 - 166
+
+
+def test_fuera_de_windows_no_hay_monitor_secundario(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(win32.os, "name", "posix")
+    assert win32.area_del_monitor_secundario() is None
