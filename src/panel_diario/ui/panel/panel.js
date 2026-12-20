@@ -117,31 +117,17 @@ function marcarHace(id) {
   el.textContent = texto;
 }
 
-// Resumen de una línea en la cabecera plegada: lo calcula el pintor (resumen(datos)), si lo tiene.
-function marcarResumen(id, datos) {
-  const titulo = document.querySelector(`#${CSS.escape(id)} h3`);
-  const def = Secciones.pintores[id];
-  if (!titulo || !def || !def.resumen) return;
-  let texto = "";
-  try { texto = (datos && def.resumen(datos)) || ""; } catch (ex) { console.error(`Resum ${id}:`, ex); }
-  let el = titulo.querySelector(".resumen");
-  if (!texto) { if (el) el.remove(); return; }
-  if (!el) {
-    el = document.createElement("span");
-    el.className = "resumen";
-    titulo.insertBefore(el, titulo.querySelector(".hace"));   // antes de «fa X min»; sin él, al final
-  }
-  el.textContent = texto;
-}
-
-// La cabecera es un botón para teclado y lector de pantalla: Tab, Enter o Espacio, y dice si está abierta
+// Resumen, teclado y estado abierto/cerrado de la cabecera (cabeceras.js). Agenda y Planes repintan su
+// tarjeta sin pasar por cargar(), así que se vigila y se reaplica.
 function prepararCabecera(id) {
   const card = document.getElementById(id);
-  const cab = card && card.firstElementChild;
-  if (!cab || cab.matches("button, a")) return;
-  cab.tabIndex = 0;
-  cab.setAttribute("role", "button");
-  cab.setAttribute("aria-expanded", String(!card.classList.contains("plegada")));
+  if (!card) return;
+  const aplicar = () => {
+    Cabeceras.resumen(card, Secciones.pintores[id], ((D && D.secciones) || {})[id]);
+    Cabeceras.preparar(card);
+  };
+  aplicar();
+  Cabeceras.vigilar(card, aplicar);
 }
 
 // Pinta una sección sin que un fallo suyo (p. ej. datos con un formato inesperado) deje sin pintar
@@ -171,7 +157,6 @@ async function cargar() {
     const p = Secciones.pintores[id];
     if (p) pintarSeguro(id, () => p.pintar(document.getElementById(id), s[id], err[id]));
     marcarHace(id);
-    marcarResumen(id, s[id]);
     prepararCabecera(id);
   }
   pintarSeguro("pie", pintarPie);
@@ -221,12 +206,7 @@ document.addEventListener("click", (ev) => {
 });
 document.addEventListener("keydown", (ev) => {
   if (ev.key === "Escape") { api().ocultar(); return; }
-  if (ev.key !== "Enter" && ev.key !== " ") return;
-  // Cabecera de sección enfocada: pliega o despliega. Titular o plan enfocado: se abre, como con el clic.
-  const cab = ev.target.closest && ev.target.closest("[role=button][aria-expanded]");
-  if (cab && cab === ev.target) { ev.preventDefault(); alternarSeccion(cab); return; }
-  const link = ev.target.closest && ev.target.closest("[data-url][tabindex]");
-  if (link && link === ev.target) { ev.preventDefault(); link.click(); }
+  Cabeceras.tecla(ev, alternarSeccion);
 });
 // El panel se queda abierto al perder el foco: solo se cierra con la ✕, Escape, la píldora o el atajo.
 

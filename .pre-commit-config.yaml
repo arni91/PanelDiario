@@ -14,6 +14,7 @@ repos:
         entry: uv run python -c "import sys; from detect_secrets.pre_commit_hook import main; sys.exit(main())"
         language: system
         types: [text]
+        exclude: ^tests/fixtures/   # datos inventados de prueba
       - id: ruff-check
         name: ruff (lint)
         entry: uv run python -m ruff check --fix

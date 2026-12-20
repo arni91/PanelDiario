@@ -223,13 +223,12 @@ def test_la_cabecera_lleva_un_filete_fino() -> None:
     ]
 
 
-def test_las_cabeceras_y_los_titulares_se_manejan_con_teclado() -> None:
-    js = (PANEL / "panel.js").read_text(encoding="utf-8")
-    assert 'setAttribute("role", "button")' in js and "aria-expanded" in js
-    assert 'ev.key !== "Enter" && ev.key !== " "' in js
+def test_los_titulares_y_planes_son_enlaces_enfocables_con_foco_visible() -> None:
+    # El comportamiento del teclado se prueba en test_cabeceras.py; aquí, que el HTML y el CSS lo permitan
     for seccion in ("noticias", "plans"):
         assert 'tabindex="0" role="link"' in (PANEL / "sections" / f"{seccion}.js").read_text(encoding="utf-8")
     assert ":focus-visible" in CSS
+    assert "cabeceras.js" in (PANEL / "index.html").read_text(encoding="utf-8")
 
 
 def test_el_resumen_de_la_cabecera_solo_se_ve_plegada() -> None:
