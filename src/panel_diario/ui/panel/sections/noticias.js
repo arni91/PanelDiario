@@ -19,7 +19,7 @@
     const medios = [n.medio, ...(n.otros_medios || [])];
     // En las pestañas con periodo se muestra también el resumen de la fuente (dónde, cuándo, de qué va)
     const resumen = (conPeriodo ? n.resumen : "") || "";
-    return `<div class="noti ${leidos.has(n.enlace) ? "leida" : ""}" data-url="${esc(n.enlace)}"
+    return `<div class="noti ${leidos.has(n.enlace) ? "leida" : ""}" data-url="${esc(n.enlace)}" tabindex="0" role="link"
               title="${esc(medios.join("\n"))}">
       <div class="tit">${esc(n.titulo)}</div>
       ${resumen ? `<div class="resum">${esc(resumen)}</div>` : ""}

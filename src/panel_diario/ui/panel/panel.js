@@ -117,6 +117,33 @@ function marcarHace(id) {
   el.textContent = texto;
 }
 
+// Resumen de una línea en la cabecera plegada: lo calcula el pintor (resumen(datos)), si lo tiene.
+function marcarResumen(id, datos) {
+  const titulo = document.querySelector(`#${CSS.escape(id)} h3`);
+  const def = Secciones.pintores[id];
+  if (!titulo || !def || !def.resumen) return;
+  let texto = "";
+  try { texto = (datos && def.resumen(datos)) || ""; } catch (ex) { console.error(`Resum ${id}:`, ex); }
+  let el = titulo.querySelector(".resumen");
+  if (!texto) { if (el) el.remove(); return; }
+  if (!el) {
+    el = document.createElement("span");
+    el.className = "resumen";
+    titulo.insertBefore(el, titulo.querySelector(".hace"));   // antes de «fa X min»; sin él, al final
+  }
+  el.textContent = texto;
+}
+
+// La cabecera es un botón para teclado y lector de pantalla: Tab, Enter o Espacio, y dice si está abierta
+function prepararCabecera(id) {
+  const card = document.getElementById(id);
+  const cab = card && card.firstElementChild;
+  if (!cab || cab.matches("button, a")) return;
+  cab.tabIndex = 0;
+  cab.setAttribute("role", "button");
+  cab.setAttribute("aria-expanded", String(!card.classList.contains("plegada")));
+}
+
 // Pinta una sección sin que un fallo suyo (p. ej. datos con un formato inesperado) deje sin pintar
 // las demás: el error va a la consola y la sección se queda con un aviso.
 function pintarSeguro(id, fn) {
@@ -144,6 +171,8 @@ async function cargar() {
     const p = Secciones.pintores[id];
     if (p) pintarSeguro(id, () => p.pintar(document.getElementById(id), s[id], err[id]));
     marcarHace(id);
+    marcarResumen(id, s[id]);
+    prepararCabecera(id);
   }
   pintarSeguro("pie", pintarPie);
   clearTimeout(temporizador);
@@ -155,7 +184,7 @@ let temporizador = null;
 // cabecera (el primer elemento de la tarjeta). Lo abierto se marca en la <section>, que no se
 // repinta, así que sobrevive a las actualizaciones; al volver a abrir el panel, todo plegado otra vez.
 function plegarTodas() {
-  document.querySelectorAll("main > section.card").forEach(c => c.classList.add("plegada"));
+  document.querySelectorAll("main > section.card").forEach(c => { c.classList.add("plegada"); prepararCabecera(c.id); });
 }
 
 function alternarSeccion(objetivo) {
@@ -163,6 +192,7 @@ function alternarSeccion(objetivo) {
   if (!card || !card.firstElementChild || !card.firstElementChild.contains(objetivo)) return false;
   if (objetivo.closest("button, a, [data-url]")) return false;   // los botones de la cabecera hacen lo suyo
   card.classList.toggle("plegada");
+  prepararCabecera(card.id);
   return true;
 }
 
@@ -189,7 +219,15 @@ document.addEventListener("click", (ev) => {
   const a = ev.target.closest && ev.target.closest("[data-ajustes], [data-ajustes-grupo]");
   if (a) api().ajustes(a.dataset.ajustes || null, a.dataset.ajustesGrupo || null);
 });
-document.addEventListener("keydown", (e) => { if (e.key === "Escape") api().ocultar(); });
+document.addEventListener("keydown", (ev) => {
+  if (ev.key === "Escape") { api().ocultar(); return; }
+  if (ev.key !== "Enter" && ev.key !== " ") return;
+  // Cabecera de sección enfocada: pliega o despliega. Titular o plan enfocado: se abre, como con el clic.
+  const cab = ev.target.closest && ev.target.closest("[role=button][aria-expanded]");
+  if (cab && cab === ev.target) { ev.preventDefault(); alternarSeccion(cab); return; }
+  const link = ev.target.closest && ev.target.closest("[data-url][tabindex]");
+  if (link && link === ev.target) { ev.preventDefault(); link.click(); }
+});
 // El panel se queda abierto al perder el foco: solo se cierra con la ✕, Escape, la píldora o el atajo.
 
 // --- Arrastre propio: mantiene el punto agarrado bajo el cursor (se autocorrige con cualquier escalado) ---

@@ -5,13 +5,15 @@
 default_install_hook_types: [pre-commit, commit-msg, pre-push]
 default_stages: [pre-commit]
 repos:
-  # Claves y secretos en lo que se va a confirmar. Versión fija.
-  - repo: https://github.com/gitleaks/gitleaks
-    rev: v8.30.1
-    hooks:
-      - id: gitleaks
   - repo: local
     hooks:
+      # Claves y secretos en lo que se va a confirmar. detect-secrets es Python puro: gitleaks, un
+      # ejecutable sin firmar compilado por pre-commit, lo bloquea el Control de aplicaciones de Windows.
+      - id: secretos
+        name: claves y secretos
+        entry: uv run python -c "import sys; from detect_secrets.pre_commit_hook import main; sys.exit(main())"
+        language: system
+        types: [text]
       - id: ruff-check
         name: ruff (lint)
         entry: uv run python -m ruff check --fix

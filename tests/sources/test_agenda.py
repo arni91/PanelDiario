@@ -13,7 +13,7 @@ from panel_diario.sources import agenda, comun
 
 # Dirección inventada con la forma de las de Google: la parte secreta no puede salir en ningún error.
 # Se escribe por partes para que la revisión de privacidad no la tome por una dirección real.
-SECRETO = "abcdef0123456789secret"
+SECRETO = "abcdef0123456789secret"  # pragma: allowlist secret
 URL = "https://calendar.google.com/calendar/" + "ical/demo%40example.com/" + "priv" + f"ate-{SECRETO}/basic.ics"
 
 ICS = b"""BEGIN:VCALENDAR

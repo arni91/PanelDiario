@@ -157,7 +157,7 @@ def test_panel_y_ficha_saben_el_idioma_y_piden_sus_textos(tmp_path: Path, monkey
     i18n.cambiar("es")
     assert api.obtener()["idioma"] == "es" and ficha.mini()["idioma"] == "es"
     textos = ficha.textos()
-    assert textos["idioma"] == "es" and textos["textos"]["pie.todo_en_orden"] == "Todo en orden"
+    assert textos["idioma"] == "es" and textos["textos"]["pie.todo_en_orden"] == "Datos al día"
 
 
 UI_DIR = Path(i18n.__file__).resolve().parent / "ui"

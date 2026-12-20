@@ -221,3 +221,17 @@ def test_la_cabecera_lleva_un_filete_fino() -> None:
     assert [v for sel, v in _declaraciones("border-bottom") if sel.strip() == "header"] == [
         "var(--filete) solid var(--line)"
     ]
+
+
+def test_las_cabeceras_y_los_titulares_se_manejan_con_teclado() -> None:
+    js = (PANEL / "panel.js").read_text(encoding="utf-8")
+    assert 'setAttribute("role", "button")' in js and "aria-expanded" in js
+    assert 'ev.key !== "Enter" && ev.key !== " "' in js
+    for seccion in ("noticias", "plans"):
+        assert 'tabindex="0" role="link"' in (PANEL / "sections" / f"{seccion}.js").read_text(encoding="utf-8")
+    assert ":focus-visible" in CSS
+
+
+def test_el_resumen_de_la_cabecera_solo_se_ve_plegada() -> None:
+    reglas = dict(_reglas(CSS))
+    assert "display: none" in reglas[".card:not(.plegada) h3 .resumen"]
