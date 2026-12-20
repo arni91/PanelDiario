@@ -4,7 +4,7 @@
 
 # Panel Diario
 
-A Windows desktop widget that brings the day's essentials into one glanceable panel with a newspaper layout, in light or dark: weather and official alerts, calendar, nearby cultural events, markets, electricity and fuel prices, air quality, sports and news from a catalogue of 106 outlets. A small pill on the desktop shows the temperature; one click opens the panel.
+A Windows desktop widget that brings the day's essentials into one glanceable panel on a single paper-like surface, in light or dark: weather and official alerts, calendar, nearby cultural events, markets, electricity and fuel prices, air quality, sports and news from a catalogue of 106 outlets. A small pill on the desktop shows the temperature; one click opens the panel.
 
 [![CI](https://github.com/arni91/PanelDiario/actions/workflows/ci.yml/badge.svg)](https://github.com/arni91/PanelDiario/actions/workflows/ci.yml)
 
@@ -140,7 +140,7 @@ uv run python scripts/todo.py                # everything, as in CI
 
 ## Status
 
-Closed and in maintenance: 6.3.0 is the last feature release. All sections above, Settings and the tray work daily on Windows 11. From here on, changes are limited to keeping data sources working when an upstream API or feed changes.
+Closed and in maintenance: 6.4.0 is the last feature release. It keeps the panel open until you close it (✕, Escape, the pill, the hotkey or the tray) and opens it on a second screen when there is one; folded sections show a one-line summary and everything works with the keyboard. All sections above, Settings and the tray work daily on Windows 11. From here on, changes are limited to keeping data sources working when an upstream API or feed changes.
 
 ## License
 
