@@ -19,7 +19,7 @@ async function pintar() {
     lluvia.className = "lluvia" + (m.lluvia >= 40 ? " alta" : "");   // en acento si es probable
     document.getElementById("aviso").className = "aviso " + (m.aviso || "");
     ficha.title = `${m.lugar || ""}: ${m.texto || ""}\n${t("ficha.ayuda")}`;
-    await document.fonts.ready;  // medir con Newsreader y Plex Mono ya cargadas, no con la de reserva
+    await document.fonts.ready;  // medir con la fuente ya cargada
     ajustarAncho(a);
   } catch (e) { /* se reintenta en el siguiente ciclo */ }
 }

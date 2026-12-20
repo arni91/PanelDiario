@@ -3,10 +3,10 @@
 const Apariencia = (() => {
   const VALORES = {
     tema: ["auto", "claro", "oscuro"],
-    acento: ["azul", "bermellon", "prusia", "botella", "ocre", "ciruela"],
+    acento: ["salvia", "azul", "bermellon", "prusia", "botella", "ocre", "ciruela"],
     densidad: ["comoda", "compacta"],
   };
-  const DEFECTO = { tema: "auto", acento: "azul", densidad: "comoda" };
+  const DEFECTO = { tema: "auto", acento: "salvia", densidad: "comoda" };
 
   function aplicar(doc, ap) {
     const raiz = doc.documentElement;

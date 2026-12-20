@@ -1,5 +1,6 @@
 """Tests del puente con la píldora (app.py): el ancho se ajusta a lo que mide su contenido."""
 
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -158,3 +159,47 @@ def test_el_panel_recibe_donde_sale_cada_caida_y_no_su_tarjeta() -> None:
     assert d["caidas_reparto"] == {"etf": ["EXEMPLE.DE"], "cripto": ["BTC-EUR"]}
     d = app.Api(estado, {**cfg, "secciones": {"ocultas": ["etf"]}}, {}, demo=True).obtener()
     assert d["caidas_reparto"] == {"cripto": ["BTC-EUR"]}  # su lista oculta: no sale
+
+
+def _panel_con_segunda_pantalla(monkeypatch: pytest.MonkeyPatch, segunda: tuple[int, int, int, int] | None) -> app.Api:
+    """Un panel con la principal de 1920x1040 y, si se pide, una segunda pantalla."""
+    _un_monitor(monkeypatch)
+    monkeypatch.setattr(app, "area_del_monitor_secundario", lambda: segunda)
+    estado: Any = _Estado()
+    panel = app.Api(estado, {}, {})
+    panel._alto = 600
+    return panel
+
+
+def test_con_segunda_pantalla_y_la_pildora_en_la_principal_el_panel_va_arriba_a_la_derecha_de_la_segunda(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    panel = _panel_con_segunda_pantalla(monkeypatch, (-1920, 0, 1536, 816))
+    panel._ficha = _ficha()  # en [1000, 20]: la pantalla principal
+    panel._colocar()
+    assert panel._pos == [-1920 + 1536 - app.ANCHO - 12, 24]
+
+
+def test_con_segunda_pantalla_y_la_pildora_en_ella_el_panel_se_coloca_junto_a_la_pildora(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    panel = _panel_con_segunda_pantalla(monkeypatch, (1920, 0, 1536, 816))
+    ficha = _ficha()
+    ficha.pos = [2500, 20]
+    panel._ficha = ficha
+    panel._colocar()
+    assert panel._pos == [2500 + ficha.ancho - app.ANCHO, 20 + app.ALTO_FICHA + 8]
+
+
+def test_sin_segunda_pantalla_el_panel_sigue_a_la_pildora_en_la_principal(monkeypatch: pytest.MonkeyPatch) -> None:
+    panel = _panel_con_segunda_pantalla(monkeypatch, None)
+    ficha = _ficha()
+    panel._ficha = ficha
+    panel._colocar()
+    assert panel._pos == [1000 + ficha.ancho - app.ANCHO, 20 + app.ALTO_FICHA + 8]
+
+
+def test_el_panel_ya_no_se_oculta_al_perder_el_foco() -> None:
+    assert not hasattr(app.Api, "ocultar_por_foco")
+    js = (Path(__file__).parent.parent / "src/panel_diario/ui/panel/panel.js").read_text(encoding="utf-8")
+    assert 'addEventListener("blur"' not in js

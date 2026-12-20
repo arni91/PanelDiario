@@ -46,11 +46,10 @@ def test_valores_con_hora_precio_y_variacion() -> None:
     assert "Índexs · 04/12 17:35" in t and "IBEX 35 12.000,00 EUR +0,85 %" in t and "Or 2.000,00 USD -1,00 %" in t
 
 
-def test_minigrafico_verde_si_sube_y_rojo_si_baja() -> None:
+def test_minigrafico_de_siete_barras_por_valor() -> None:
     html = pintar("indices", INDICES)["html"]
-    assert html.count("<polyline") == 2
-    assert 'class="mini puja"' in html and 'class="mini baixa"' in html
-    assert "http" not in html.split("<svg", 1)[1].split("</svg>", 1)[0].replace("http://www.w3.org", "")
+    assert html.count('<span class="mini"') == 2 and html.count('<i style="height:') == 14
+    assert "<polyline" not in html and "<svg" not in html.split('class="valores"', 1)[1]
 
 
 def test_clic_a_tradingview_y_sin_simbolo_no_es_clicable() -> None:

@@ -1,15 +1,9 @@
-"""Tests del sistema de diseño: recursos locales, fuentes, contraste de los tokens y apariencia en config.
-
-Las tablas `cmap` de las fuentes se leen del WOFF con la biblioteca estándar (zlib): sin
-dependencias nuevas.
-"""
+"""Tests del sistema de diseño: recursos locales, tipografía, contraste de los tokens y apariencia en config."""
 
 from __future__ import annotations
 
 import json
 import re
-import struct
-import zlib
 from pathlib import Path
 
 import pytest
@@ -19,15 +13,9 @@ from panel_diario.settings import esquema
 
 UI = Path(__file__).resolve().parents[2] / "src" / "panel_diario" / "ui"
 TEMA = UI / "common" / "tema.css"
-FUENTES = UI / "common" / "fuentes"
 HOJAS = sorted(UI.rglob("*.css"))
 PAGINAS = sorted(UI.rglob("*.html"))
 SCRIPTS = sorted(UI.rglob("*.js"))
-
-# Las licencias de cada fuente, junto a ella
-LICENCIAS = {"newsreader": "OFL-Newsreader.txt", "plexmono": "OFL-IBMPlexMono.txt"}
-# Símbolos de botones y enlaces que salen con la fuente de símbolos de Windows
-SIMBOLOS_DE_WINDOWS = set("⚙⟳✕⚠↗")
 
 
 # ---------------------------------------------------------------------------
@@ -85,112 +73,16 @@ def test_las_urls_de_las_hojas_son_ficheros_que_existen() -> None:
 
 
 # ---------------------------------------------------------------------------
-# Fuentes: licencia, tamaño y cobertura
+# Tipografía: la fuente de sistema, sin ficheros de fuente empaquetados
 # ---------------------------------------------------------------------------
 
 
-def test_cada_fuente_lleva_su_licencia_ofl_y_suman_como_mucho_1_mb() -> None:
-    woffs = sorted(FUENTES.glob("*.woff"))
-    assert len(woffs) == 4
-    for w in woffs:
-        licencia = FUENTES / next(v for k, v in LICENCIAS.items() if w.name.startswith(k))
-        assert "SIL OPEN FONT LICENSE Version 1.1" in licencia.read_text(encoding="utf-8"), w.name
-    assert sum(w.stat().st_size for w in woffs) <= 1024 * 1024
-
-
-def _tablas_woff(ruta: Path) -> dict[str, bytes]:
-    """Las tablas de un WOFF 1.0, descomprimidas (cada una va en zlib si así ocupa menos)."""
-    b = ruta.read_bytes()
-    assert b[:4] == b"wOFF", ruta.name
-    (n,) = struct.unpack(">H", b[12:14])
-    tablas = {}
-    for i in range(n):
-        tag, off, comprimida, original, _ = struct.unpack(">4sIIII", b[44 + 20 * i : 64 + 20 * i])
-        datos = b[off : off + comprimida]
-        tablas[tag.decode("latin-1")] = zlib.decompress(datos) if comprimida < original else datos
-    return tablas
-
-
-def _cmap(ruta: Path) -> set[int]:
-    """Los puntos de código con glifo: subtablas de formato 4 (BMP) y 12 (completo)."""
-    c = _tablas_woff(ruta)["cmap"]
-    (n,) = struct.unpack(">H", c[2:4])
-    puntos: set[int] = set()
-    for i in range(n):
-        off = struct.unpack(">I", c[8 + 8 * i : 12 + 8 * i])[0]
-        (formato,) = struct.unpack(">H", c[off : off + 2])
-        if formato == 4:
-            (dos_seg,) = struct.unpack(">H", c[off + 6 : off + 8])
-            segs = dos_seg // 2
-            fines = struct.unpack(f">{segs}H", c[off + 14 : off + 14 + dos_seg])
-            inicios = struct.unpack(f">{segs}H", c[off + 16 + dos_seg : off + 16 + 2 * dos_seg])
-            puntos.update(p for a, z in zip(inicios, fines, strict=True) if a != 0xFFFF for p in range(a, z + 1))
-        elif formato == 12:
-            (grupos,) = struct.unpack(">I", c[off + 12 : off + 16])
-            for g in range(grupos):
-                a, z, _ = struct.unpack(">III", c[off + 16 + 12 * g : off + 28 + 12 * g])
-                puntos.update(range(a, z + 1))
-    return puntos
-
-
-def _rango_unicode(texto: str) -> set[int] | None:
-    """unicode-range de un @font-face («U+2190-2193, U+2713»), o None si no lo tiene (todo)."""
-    if not (m := re.search(r"unicode-range:\s*([^;]+);", texto)):
-        return None
-    puntos: set[int] = set()
-    for parte in m.group(1).split(","):
-        a, _, z = parte.strip().removeprefix("U+").partition("-")
-        puntos.update(range(int(a, 16), int(z or a, 16) + 1))
-    return puntos
-
-
-def _cobertura_de_familias() -> dict[tuple[str, str], set[int]]:
-    """(familia, estilo) → caracteres que cubren sus @font-face de tema.css, con su unicode-range."""
-    cobertura: dict[tuple[str, str], set[int]] = {}
-    for cara in re.findall(r"@font-face\s*\{([^}]*)\}", TEMA.read_text(encoding="utf-8")):
-        familia = re.search(r'font-family:\s*"([^"]+)"', cara)
-        fichero = re.search(r'url\("([^"]+)"\)', cara)
-        estilo = re.search(r"font-style:\s*(\w+)", cara)
-        assert familia and fichero and estilo, cara
-        puntos = _cmap(TEMA.parent / fichero.group(1))
-        if (rango := _rango_unicode(cara)) is not None:
-            puntos &= rango
-        cobertura.setdefault((familia.group(1), estilo.group(1)), set()).update(puntos)
-    return cobertura
-
-
-def _caracteres_de_la_interfaz() -> set[str]:
-    chars: set[str] = set()
-    for idioma in ("ca", "es", "en"):
-        for texto in json.loads((UI / "i18n" / f"{idioma}.json").read_text(encoding="utf-8")).values():
-            chars.update(texto)
-    return chars - {"\n"}
-
-
-def test_la_serif_cubre_todos_los_textos_de_la_interfaz() -> None:
-    """La redonda y la cursiva, con todo lo de ca, es y en (l·l, ç, ñ, «», −…), salvo los
-    símbolos que salen con la fuente de Windows."""
-    cobertura = _cobertura_de_familias()
-    necesarios = {ord(c) for c in _caracteres_de_la_interfaz() - SIMBOLOS_DE_WINDOWS}
-    assert {ord(c) for c in "·çñ«»"} <= necesarios  # los textos sí los usan: el test no pasa en vacío
-    for estilo in ("normal", "italic"):
-        faltan = sorted(chr(p) for p in necesarios - cobertura[("Newsreader", estilo)])
-        assert faltan == [], estilo
-
-
-def test_la_mono_cubre_las_cifras_y_los_signos_de_los_datos() -> None:
-    datos = {ord(c) for c in "0123456789.,:;%°+−-\u2013/()€$£ ·×▲▼"} - {ord("▲"), ord("▼")}  # ▲▼ se dibujan
-    datos |= set(range(0x20, 0x7F))
-    assert datos - _cobertura_de_familias()[("IBM Plex Mono", "normal")] == set()
-
-
-def test_las_familias_tienen_reserva_de_sistema() -> None:
-    """Si una fuente no carga, la de sistema equivalente; sin texto invisible (swap)."""
+def test_la_tipografia_es_la_de_windows_y_no_empaqueta_fuentes() -> None:
+    """Segoe UI con reserva de sistema; ningún @font-face ni carpeta de fuentes (no hay nada que cargar)."""
     css = TEMA.read_text(encoding="utf-8")
-    assert re.search(r'--serif:\s*"Newsreader",[^;]*\bserif;', css)
-    assert re.search(r'--mono:\s*"IBM Plex Mono",[^;]*\bmonospace;', css)
-    caras = re.findall(r"@font-face\s*\{([^}]*)\}", css)
-    assert caras and all("font-display: swap" in c for c in caras)
+    assert re.search(r'--sans:\s*"Segoe UI Variable Text",\s*"Segoe UI",[^;]*\bsans-serif;', css)
+    assert "@font-face" not in css
+    assert not (UI / "common" / "fuentes").exists()
 
 
 # ---------------------------------------------------------------------------
@@ -231,17 +123,17 @@ def contraste(a: str, b: str) -> float:
 
 
 RAIZ = _tokens(_bloque(":root"))
-ACENTOS = {"azul": RAIZ["--accent"]} | {
+ACENTOS = {"salvia": RAIZ["--accent"]} | {
     a: _tokens(_bloque(f':root[data-acento="{a}"]'))["--accent"] for a in config.APARIENCIA["acento"][1:]
 }
 TEMAS = {"claro": 0, "oscuro": 1}
 
 
-def test_la_paleta_es_la_de_6_1_0() -> None:
-    """Los valores de tema.css son la paleta de 6.1.0 (revisión 6.2.1)."""
-    assert RAIZ["--bg"] == ("#F3F5F8", "#0F1419") and RAIZ["--panel"] == ("#FFFFFF", "#171E26")
-    assert RAIZ["--text"] == ("#15202B", "#E8EDF2") and RAIZ["--accent"] == ("#1F6FAE", "#5FB3E8")
-    assert RAIZ["--up"] == ("#0F7C4D", "#3CCF8E") and RAIZ["--down"] == ("#D22C2C", "#FF6B6B")
+def test_la_paleta_es_la_de_la_plantilla_papel_y_salvia() -> None:
+    """Papel cálido y carbón verdoso, una sola superficie, acento salvia (revisión 6.4)."""
+    assert RAIZ["--bg"] == RAIZ["--panel"] == ("#FBFAF7", "#252927")
+    assert RAIZ["--text"] == ("#272B29", "#F0EDE6") and RAIZ["--accent"] == ("#335C50", "#ACD1BD")
+    assert RAIZ["--up"] == ("#287047", "#8ED3A0") and RAIZ["--down"] == ("#AC414A", "#F4A0A5")
 
 
 @pytest.mark.parametrize("tema", TEMAS)
@@ -310,8 +202,8 @@ def test_los_ids_son_los_mismos_en_python_js_y_css() -> None:
 
 def test_los_valores_por_defecto() -> None:
     defectos = config.defaults()
-    assert (defectos["tema"], defectos["acento"], defectos["densidad"]) == ("auto", "azul", "comoda")
-    assert config.apariencia({}) == {"tema": "auto", "acento": "azul", "densidad": "comoda"}
+    assert (defectos["tema"], defectos["acento"], defectos["densidad"]) == ("auto", "salvia", "comoda")
+    assert config.apariencia({}) == {"tema": "auto", "acento": "salvia", "densidad": "comoda"}
 
 
 def test_un_config_de_6_1_carga_con_la_apariencia_por_defecto_sin_reescribirse(tmp_path: Path) -> None:
@@ -325,7 +217,7 @@ def test_un_config_de_6_1_carga_con_la_apariencia_por_defecto_sin_reescribirse(t
     cfg = config.cargar_config(ruta)
     assert ruta.read_bytes() == antes and not list(tmp_path.glob("*.bak"))
     assert "tema" not in cfg
-    assert [config.valor(cfg, k) for k in ("tema", "acento", "densidad")] == ["auto", "azul", "comoda"]
+    assert [config.valor(cfg, k) for k in ("tema", "acento", "densidad")] == ["auto", "salvia", "comoda"]
 
 
 @pytest.mark.parametrize(
