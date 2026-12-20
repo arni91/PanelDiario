@@ -238,6 +238,14 @@ main::-webkit-scrollbar-thumb { background: var(--line); border-radius: var(--ra
 /* «fa X min» a la derecha del título de cada sección */
 .card h3 .hace { margin-left: auto; padding-left: var(--esp-2); font-size: var(--t-xs); font-weight: 400; color: var(--muted);
                  white-space: nowrap; }
+/* Resumen de una línea en la cabecera plegada (temperatura, próxima cita…): se oculta al desplegar */
+.card h3 .resumen { margin-left: auto; padding-left: var(--esp-2); font-size: var(--t-xs); font-weight: 600; color: var(--text);
+                    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.card h3 .resumen + .hace { margin-left: 0; }
+.card:not(.plegada) h3 .resumen { display: none; }
+/* Foco de teclado visible en cabeceras, titulares y planes */
+main > .card > :first-child:focus-visible, [data-url][tabindex]:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 2px; }
 /* Con «fa X min» (que ya empuja a la derecha), la flecha va pegada a él */
 main > .card > :first-child:has(.hace)::after { margin-left: 0; }
 /* En las cabeceras con botones (desplegada) o con el precio del ETF no cabe al lado: va debajo del

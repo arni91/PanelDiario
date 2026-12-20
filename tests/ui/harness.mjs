@@ -2,7 +2,7 @@
 // Entrada (stdin, JSON): { ficheros: [rutas a cargar en orden], id, datos, error, D, idioma, textos, clics }.
 // "clics": [{ atributo: "data-tab", valor: "x" }, ...], clics en elementos con ese data-* tras pintar
 // (los oye el elemento pintado o document, como en el panel).
-// Salida (stdout, JSON): { html, display } del elemento pintado.
+// Salida (stdout, JSON): { html, display } del elemento pintado, y su resumen de cabecera si lo tiene.
 import fs from "node:fs";
 import vm from "node:vm";
 
@@ -33,4 +33,9 @@ for (const { atributo, valor } of e.clics || []) {
   const target = { closest: (sel) => (sel.includes(`[${atributo}]`) ? objetivo : null) };
   for (const fn of oyentes) fn({ target });
 }
-process.stdout.write(JSON.stringify({ html: ctx.__el.innerHTML, display: ctx.__el.style.display ?? "" }));
+// Resumen de la cabecera plegada: solo si el pintor lo tiene y hay datos (como hace el panel)
+const salida = { html: ctx.__el.innerHTML, display: ctx.__el.style.display ?? "" };
+if (vm.runInContext(`!!Secciones.pintores[${JSON.stringify(e.id)}].resumen`, ctx) && e.datos) {
+  salida.resumen = vm.runInContext(`Secciones.pintores[${JSON.stringify(e.id)}].resumen(__args[0])`, ctx);
+}
+process.stdout.write(JSON.stringify(salida));

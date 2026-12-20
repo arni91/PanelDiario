@@ -24,7 +24,7 @@
          <button class="mini-btn ${tot ? "on" : ""}" data-plans="tot">${esc(t("plans.todo"))}</button>` : "";
     const lista = tot ? p.tot : p.per_a_tu;
     const chips = (x) => [...(x.interessos || []).map(interes), ...(x.paraules || [])];
-    const filas = lista.length ? lista.map(x => `<div class="ev plan" data-url="${esc(x.enllac)}" title="${esc(x.enllac)}">
+    const filas = lista.length ? lista.map(x => `<div class="ev plan" data-url="${esc(x.enllac)}" tabindex="0" role="link" title="${esc(x.enllac)}">
         <div class="h">${quan(x)}</div>
         <div><div class="t">${esc(x.titol)}</div>
           <div class="l">${esc(x.lloc)} · ${x.km} km${x.gratuit ? " · " + esc(t("plans.gratis")) : ""}</div>

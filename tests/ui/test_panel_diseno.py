@@ -221,3 +221,16 @@ def test_la_cabecera_lleva_un_filete_fino() -> None:
     assert [v for sel, v in _declaraciones("border-bottom") if sel.strip() == "header"] == [
         "var(--filete) solid var(--line)"
     ]
+
+
+def test_los_titulares_y_planes_son_enlaces_enfocables_con_foco_visible() -> None:
+    # El comportamiento del teclado se prueba en test_cabeceras.py; aquí, que el HTML y el CSS lo permitan
+    for seccion in ("noticias", "plans"):
+        assert 'tabindex="0" role="link"' in (PANEL / "sections" / f"{seccion}.js").read_text(encoding="utf-8")
+    assert ":focus-visible" in CSS
+    assert "cabeceras.js" in (PANEL / "index.html").read_text(encoding="utf-8")
+
+
+def test_el_resumen_de_la_cabecera_solo_se_ve_plegada() -> None:
+    reglas = dict(_reglas(CSS))
+    assert "display: none" in reglas[".card:not(.plegada) h3 .resumen"]

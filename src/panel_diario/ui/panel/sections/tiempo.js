@@ -42,5 +42,13 @@
       </div>`;
   }
 
-  Secciones.registrar("tiempo", { pintar });
+  // Cabecera plegada: temperatura y, si en las próximas horas hay lluvia probable, su porcentaje
+  function resumen(d) {
+    const lluvia = Math.max(0, ...(d.horas || []).slice(0, 6).map(h => h.lluvia || 0));
+    return lluvia >= 30
+      ? t("tiempo.resumen_lluvia", { temp: d.temp, lluvia })
+      : t("tiempo.resumen", { temp: d.temp, estado: texto(d.codigo) });
+  }
+
+  Secciones.registrar("tiempo", { pintar, resumen });
 })();

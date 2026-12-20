@@ -27,5 +27,10 @@
       ${error ? avisoViejo("Red Eléctrica") : ""}`;
   }
 
-  Secciones.registrar("llum", { pintar });
+  // Cabecera plegada: el precio de esta hora
+  function resumen(l) {
+    return l.ara === null || l.ara === undefined ? "" : t("llum.resumen", { precio: fmtEuros(l.ara) });
+  }
+
+  Secciones.registrar("llum", { pintar, resumen });
 })();

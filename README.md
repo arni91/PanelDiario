@@ -111,7 +111,7 @@ The principles behind the rest of the design (failing sources, network access, p
 - **Tests**: pytest with the network mocked, laid out like `src/` (sources, sections, catalog, settings, desktop, state, app, translations and UI file references).
 - **Lint, format and types**: ruff and mypy, with type hints required on every function.
 - **Privacy check**: `scripts/check_privacy.py` blocks key-shaped strings and a local list of personal terms in every commit, because the repository is public.
-- **CI** on every pull request: `scripts/todo.py` (format, lint with security rules, types, tests, privacy check and dependency audit) on Windows. pre-commit runs gitleaks, ruff, mypy and the privacy check before every commit, and `scripts/todo.py` before every push.
+- **CI** on every pull request: `scripts/todo.py` (format, lint with security rules, types, tests, privacy check and dependency audit) on Windows. pre-commit runs detect-secrets, ruff, mypy and the privacy check before every commit, and `scripts/todo.py` before every push.
 
 ## Getting started
 

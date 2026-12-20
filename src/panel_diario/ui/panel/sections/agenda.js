@@ -49,5 +49,17 @@
     pintar(ultimo.el, ultimo.datos, ultimo.error);
   });
 
-  Secciones.registrar("agenda", { pintar });
+  // Cabecera plegada: la próxima cita de hoy (hora y título) o que no queda nada
+  function resumen(a) {
+    const ahora = new Date(ahoraTs() * 1000);
+    const hhmm = `${String(ahora.getHours()).padStart(2, "0")}:${String(ahora.getMinutes()).padStart(2, "0")}`;
+    const hoy = (a.eventos || []).filter(e => esHoy(e.fecha));
+    const siguiente = hoy.filter(e => e.todo_el_dia || horaDe(e.inicio) >= hhmm)
+      .sort((x, y) => (x.todo_el_dia ? "" : horaDe(x.inicio)).localeCompare(y.todo_el_dia ? "" : horaDe(y.inicio)))[0];
+    if (!siguiente) return t("agenda.resumen_nada");
+    const titulo = siguiente.titulo || t("agenda.sin_titulo");
+    return siguiente.todo_el_dia ? titulo : `${horaDe(siguiente.inicio)} ${titulo}`;
+  }
+
+  Secciones.registrar("agenda", { pintar, resumen });
 })();

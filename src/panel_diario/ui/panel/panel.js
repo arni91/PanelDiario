@@ -117,6 +117,19 @@ function marcarHace(id) {
   el.textContent = texto;
 }
 
+// Resumen, teclado y estado abierto/cerrado de la cabecera (cabeceras.js). Agenda y Planes repintan su
+// tarjeta sin pasar por cargar(), así que se vigila y se reaplica.
+function prepararCabecera(id) {
+  const card = document.getElementById(id);
+  if (!card) return;
+  const aplicar = () => {
+    Cabeceras.resumen(card, Secciones.pintores[id], ((D && D.secciones) || {})[id]);
+    Cabeceras.preparar(card);
+  };
+  aplicar();
+  Cabeceras.vigilar(card, aplicar);
+}
+
 // Pinta una sección sin que un fallo suyo (p. ej. datos con un formato inesperado) deje sin pintar
 // las demás: el error va a la consola y la sección se queda con un aviso.
 function pintarSeguro(id, fn) {
@@ -144,6 +157,7 @@ async function cargar() {
     const p = Secciones.pintores[id];
     if (p) pintarSeguro(id, () => p.pintar(document.getElementById(id), s[id], err[id]));
     marcarHace(id);
+    prepararCabecera(id);
   }
   pintarSeguro("pie", pintarPie);
   clearTimeout(temporizador);
@@ -155,7 +169,7 @@ let temporizador = null;
 // cabecera (el primer elemento de la tarjeta). Lo abierto se marca en la <section>, que no se
 // repinta, así que sobrevive a las actualizaciones; al volver a abrir el panel, todo plegado otra vez.
 function plegarTodas() {
-  document.querySelectorAll("main > section.card").forEach(c => c.classList.add("plegada"));
+  document.querySelectorAll("main > section.card").forEach(c => { c.classList.add("plegada"); prepararCabecera(c.id); });
 }
 
 function alternarSeccion(objetivo) {
@@ -163,6 +177,7 @@ function alternarSeccion(objetivo) {
   if (!card || !card.firstElementChild || !card.firstElementChild.contains(objetivo)) return false;
   if (objetivo.closest("button, a, [data-url]")) return false;   // los botones de la cabecera hacen lo suyo
   card.classList.toggle("plegada");
+  prepararCabecera(card.id);
   return true;
 }
 
@@ -189,7 +204,10 @@ document.addEventListener("click", (ev) => {
   const a = ev.target.closest && ev.target.closest("[data-ajustes], [data-ajustes-grupo]");
   if (a) api().ajustes(a.dataset.ajustes || null, a.dataset.ajustesGrupo || null);
 });
-document.addEventListener("keydown", (e) => { if (e.key === "Escape") api().ocultar(); });
+document.addEventListener("keydown", (ev) => {
+  if (ev.key === "Escape") { api().ocultar(); return; }
+  Cabeceras.tecla(ev, alternarSeccion);
+});
 // El panel se queda abierto al perder el foco: solo se cierra con la ✕, Escape, la píldora o el atajo.
 
 // --- Arrastre propio: mantiene el punto agarrado bajo el cursor (se autocorrige con cualquier escalado) ---
